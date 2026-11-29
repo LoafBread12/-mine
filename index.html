@@ -145,7 +145,8 @@ main{max-width:1200px;margin:0 auto}
 .pick{display:grid;justify-items:center;gap:6px;padding:18px 10px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--g) 18%,#0f1838),#0b1230);box-shadow:inset 0 3px 0 var(--g);text-align:center}
 .pick .emb{width:60px;height:60px;border-radius:18px}
 .pick .emb svg{width:36px;height:36px}
-.pick b{font-family:var(--f-display);font-weight:400;font-size:24px;line-height:1.1}
+.pick > b{font-family:var(--f-display);font-weight:400;font-size:24px;line-height:1.1}
+.pick .hv{width:100%}
 .pick small{color:var(--ink-mut);font-size:13px}
 .pick:hover{border-color:var(--g)}
 .lock{max-width:420px;margin:24px auto;padding:22px;text-align:center;display:grid;gap:12px;justify-items:center}
@@ -167,7 +168,7 @@ main{max-width:1200px;margin:0 auto}
 .ws-title small{display:block;color:var(--ink-mut);font-size:13px}
 .crys{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--line-2)}
 .crys svg{width:26px;height:26px}
-.crys b{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1;color:#b9f3ff}
+.crys b{font-family:var(--f-display);font-weight:400;font-size:32px;line-height:1;color:#b9f3ff}
 .crys span{font-size:12px;color:var(--ink-mut);line-height:1.2}
 .scene{display:block;width:100%;height:auto;background:#050a1f}
 .scene .mod{transform-box:fill-box;transform-origin:50% 100%}
@@ -217,51 +218,178 @@ main{max-width:1200px;margin:0 auto}
 .ws-wallet span{display:inline-flex;align-items:center;gap:4px}
 .ws-wallet svg{width:13px;height:13px}
 .ws-tools{display:flex;flex-wrap:wrap;gap:8px}
-.ws-scene-art{transition:filter .6s}
-.ws-scene-art.dim{filter:saturate(.45) brightness(.8)}
-.scene .rise{transform-box:fill-box;transform-origin:50% 50%;animation:rise 4.2s ease-in infinite;opacity:0}
-@keyframes rise{0%{transform:translateY(20px) scale(.6);opacity:0}25%{opacity:.95}100%{transform:translateY(-150px) scale(1);opacity:0}}
+.ws-scene-art{position:relative}
+.ws-scene-art::after{content:"";position:absolute;inset:0;background:rgba(6,10,28,.35);opacity:0;transition:opacity .6s;pointer-events:none}
+.ws-scene-art.paused::after{opacity:1}
+.paused .scene .rise,.paused .scene .spark{animation-play-state:paused;visibility:hidden}
+.scene .rise{transform-box:fill-box;transform-origin:50% 50%;animation:rise 3.6s cubic-bezier(.4,0,.6,1) infinite;opacity:0}
+@keyframes rise{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}75%{opacity:.9}100%{transform:translate(-60px,-170px) scale(1);opacity:0}}
+.scene .spark{transform-box:fill-box;transform-origin:50% 50%;animation:spark 3.6s ease-out infinite;opacity:0}
+@keyframes spark{0%{opacity:.7;transform:scale(.4)}18%{opacity:0;transform:scale(1.5)}100%{opacity:0}}
+.scene .streak-star{animation:tw 2.6s ease-in-out infinite}
 /* ---------- الحصاد ---------- */
-.hv{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;margin-top:8px;padding:7px 10px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid color-mix(in srgb,var(--g) 45%,transparent);text-align:start}
-.hv-ic svg{width:20px;height:20px;display:block}
-.hv.on .hv-ic svg{animation:hvp 2.4s ease-in-out infinite}
-@keyframes hvp{50%{transform:translateY(-3px)}}
-.hv-t{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;font-size:13px;min-width:0}
-.hv-word{color:#b9f3ff;font-weight:700}
-.hv-n{color:var(--ink-mut);font-size:12px;white-space:nowrap}
-.hv-n span{font-family:var(--f-display);font-size:19px;color:#b9f3ff}
-.hv-bar{grid-column:1/-1;height:6px;border-radius:6px;background:rgba(0,0,0,.45);overflow:hidden}
-.hv-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#4cc3e8,#b9f3ff);transition:width 1s linear}
-.hv.paused{border-color:rgba(255,201,77,.45);background:rgba(255,201,77,.08)}
-.hv.paused .hv-word{color:#ffe7a8;font-weight:600}
-.hv.paused .hv-bar i{background:rgba(255,201,77,.55)}
-.hv.idle{grid-template-columns:1fr;color:var(--ink-dim);font-size:12px}
-#wsHarvest .hv{margin:0;border-radius:0;border-width:0 0 1px;padding:10px 14px}
-#wsHarvest .hv-t{font-size:15px}
-.map-hv{margin-top:14px;padding:14px 16px}
-.hv-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:6px}
-.hv-head svg{width:22px;height:22px}
-.hv-head b{font-family:var(--f-display);font-weight:400;font-size:20px}
-.hv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.hv-cell{padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid var(--line)}
-.hv-cell .lg-head{color:var(--g)}
+.hv{--fr:0;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 10px;margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid color-mix(in srgb,var(--g) 45%,transparent);text-align:start;transition:border-color .4s,background-color .4s}
+.hv-ic{position:relative;width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#8fe9ff calc(var(--fr) * 360deg),rgba(143,233,255,.14) 0)}
+.hv-ic::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#0b1230}
+.hv-ic svg{position:relative;width:18px;height:18px;display:block}
+.hv-ic .hv-pz{display:none}
+.hv-t{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;min-width:0}
+.hv-word{color:#b9f3ff;font:700 13px/1.35 var(--f-body)}
+.hv-n{display:inline-flex;align-items:baseline;gap:5px;color:var(--ink-mut);white-space:nowrap}
+.hv-big{display:inline-block;font-family:var(--f-display);font-weight:400;font-size:24px;line-height:1;color:#b9f3ff;font-variant-numeric:tabular-nums}
+.hv-of{font-size:12px;font-weight:600}
+.hv-big.pop{animation:pop .42s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{50%{transform:scale(1.25)}}
+.hv-plus{position:absolute;top:-4px;inset-inline-end:16px;font:700 16px var(--f-body);color:#b9f3ff;pointer-events:none;animation:plus1 .9s ease-out forwards}
+@keyframes plus1{0%{opacity:0;transform:translateY(6px)}25%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
+.hv-bar{position:relative;grid-column:1/-1;height:8px;border-radius:8px;background:rgba(0,0,0,.45);overflow:hidden}
+.hv-bar i{position:relative;display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(270deg,#4cc3e8,#b9f3ff);transition:width 1s linear;overflow:hidden}
+.hv.on .hv-bar i::after{content:"";position:absolute;top:0;bottom:0;right:0;width:40%;background:linear-gradient(270deg,transparent,rgba(255,255,255,.95),transparent);opacity:.35;animation:shim 2.4s linear infinite}
+@keyframes shim{from{transform:translateX(100%)}to{transform:translateX(-250%)}}
+.hv-goal{position:absolute;top:0;bottom:0;width:3px;margin-inline-start:-1px;background:var(--gold);box-shadow:0 0 6px rgba(255,201,77,.9)}
+.hv-shield{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;color:#c8fbe9;background:rgba(79,227,181,.12);border:1px solid rgba(79,227,181,.4)}
+.hv-shield svg{width:12px;height:12px}
+.hv-note{grid-column:1/-1;margin:0;font-size:13px;font-weight:700;color:#ffe7a8}
+.hv-note:empty{display:none}
+.hv.back .hv-note{color:#c8fbe9}
+.hv.full{border-color:rgba(79,227,181,.6)}
+.hv.full .hv-word,.hv.full .hv-big{color:#c8fbe9}
+.hv.full .hv-bar i{background:var(--mint)}
+.hv.full .hv-ic{background:conic-gradient(var(--mint) 360deg,transparent 0)}
+.hv.full:not(.seen) .hv-ic::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--mint);animation:ringo .6s ease-out forwards}
+@keyframes ringo{from{transform:scale(1);opacity:1}to{transform:scale(1.9);opacity:0}}
+.hv.paused{border-color:rgba(255,201,77,.5);background:rgba(255,201,77,.07)}
+.hv.paused .hv-word,.hv.paused .hv-big{color:#ffe7a8}
+.hv.paused .hv-ic{background:rgba(255,201,77,.16)}
+.hv.paused .hv-ic .hv-pz{display:block}
+.hv.paused .hv-ic .hv-gem{display:none}
+.hv.paused .hv-bar i{background:repeating-linear-gradient(45deg,rgba(255,201,77,.55) 0 6px,rgba(255,201,77,.3) 6px 12px);transition:none}
+.hv.warn,.hvf-warn{border-color:#ffc94d!important;animation:warnG 1.6s ease-in-out infinite}
+@keyframes warnG{0%,100%{box-shadow:0 0 0 2px rgba(255,201,77,.5),0 0 24px rgba(255,201,77,.45)}50%{box-shadow:0 0 0 2px rgba(255,201,77,.2),0 0 8px rgba(255,201,77,.15)}}
+.hvf-back{animation:backF .5s ease-out}
+@keyframes backF{from{box-shadow:0 0 0 3px #8fe9ff,0 0 26px #8fe9ff}to{box-shadow:0 0 0 0 transparent}}
+.hv.idle{border:1px dashed var(--line-2);background:rgba(0,0,0,.14)}
+.hv.idle .hv-ic{background:none;opacity:.45}
+.hv.idle .hv-ic::before{display:none}
+.hv.idle .hv-word{color:var(--ink-mut);font-weight:600}
+.hv.saved{border-color:rgba(79,227,181,.55);background:rgba(79,227,181,.1)}
+.hv.saved .hv-word{color:#c8fbe9;font-size:16px}
+.hv.saved .hv-ic{background:conic-gradient(var(--mint) 360deg,transparent 0)}
+.hv-go{grid-column:1/-1;justify-self:start;height:38px!important;font-size:14px!important}
+.hv-up{position:absolute;inset-inline-start:22%;bottom:12px;width:10px;height:60%;pointer-events:none}
+.hv-up i{position:absolute;bottom:0;left:0;width:10px;height:10px;background:#8fe9ff;clip-path:polygon(50% 0,100% 40%,50% 100%,0 40%);opacity:0}
+.hv.on .hv-up i{animation:upc 3s ease-in infinite}
+.hv-up i:nth-child(2){animation-delay:-1s!important;left:-14px}
+.hv-up i:nth-child(3){animation-delay:-2s!important;left:14px}
+@keyframes upc{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:.9}100%{transform:translateY(-110%) scale(1);opacity:0}}
+.hv-enter{animation:hvin .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes hvin{from{opacity:0;transform:translateY(12px)}}
+.hv-enter .hv-bar::before{content:"";position:absolute;inset:0;z-index:1;width:30%;background:linear-gradient(270deg,transparent,rgba(185,243,255,.7),transparent);animation:scan .8s ease-out forwards;right:0}
+@keyframes scan{from{transform:translateX(100%)}to{transform:translateX(-340%)}}
+/* أحجام كل موضع */
+.hv-ws{margin:0;border-radius:0;border-width:0 0 1px;padding:12px 14px}
+.hv-ws .hv-word{font-size:15px}
+.hv-ws .hv-big{font-size:32px}
+.hv-ws .hv-of{font-size:14px}
+.hv-ws .hv-bar{height:10px}
+.hv-row .hv-big{font-size:26px}
+.hv-plan{margin:0;padding:8px 14px 10px;font-size:14px;color:#cfefff;border-bottom:1px solid var(--line);line-height:1.7}
+.hv-plan b{font-family:var(--f-display);font-weight:400;font-size:19px;color:#b9f3ff}
+.hv-plan .ok{color:#c8fbe9;font-weight:700}
+.crys-live{display:block;margin-top:3px;font-size:12px;font-weight:700;color:#b9f3ff}
+/* وضع الفصل: صفحة الكواكب أثناء الحصاد (للعرض على الشاشة الكبيرة) */
+body.classmode .top,body.classmode main{max-width:min(1600px,94vw)}
+@media (min-width:1600px){body.classmode .top,body.classmode main{max-width:max(1500px,94vw)}}
+.cls{padding:clamp(14px,1.6vw,28px);margin-bottom:14px;border-color:rgba(143,233,255,.35)}
+.cls-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.cls-head > svg{width:clamp(26px,2.6vw,46px);height:auto;flex:none}
+.cls-title{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,2.2vw,40px);line-height:1.15}
+.cls-clock{margin-inline-start:auto;font-family:var(--f-display);font-size:clamp(18px,1.8vw,34px);line-height:1;color:var(--ink-mut);font-variant-numeric:tabular-nums}
+.cls-sub{margin:4px 0 0;color:var(--ink-mut);font-size:clamp(13px,1.05vw,19px)}
+.cls-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,18px);margin-top:clamp(10px,1vw,18px)}
+.cls-cell{position:relative;display:grid;align-content:start;gap:8px;padding:clamp(8px,.8vw,14px);border-radius:16px;background:rgba(0,0,0,.22);border:1px solid color-mix(in srgb,var(--g) 40%,transparent);box-shadow:inset 0 3px 0 var(--g);transition:border-color .4s}
+.cls-top{display:flex;align-items:center;gap:8px;min-width:0}
+.cls-top .emb{width:clamp(28px,2.4vw,44px);height:clamp(28px,2.4vw,44px);border-radius:10px}
+.cls-top .emb svg{width:60%;height:60%}
+.cls-name{font-family:var(--f-display);font-weight:400;font-size:clamp(16px,1.6vw,28px);line-height:1.1;color:var(--g);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cls-scene{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.cls-scene svg{display:block;width:100%;height:auto}
+.cls-cell .hv{margin:0;padding:clamp(8px,.8vw,14px)}
+.cls-cell .hv-ic{width:clamp(34px,3vw,56px);height:clamp(34px,3vw,56px)}
+.cls-cell .hv-ic svg{width:55%;height:55%}
+.cls-cell .hv-t{flex-direction:column;align-items:flex-start}
+.cls-cell .hv-word{font-size:clamp(13px,1.1vw,20px)}
+.cls-cell .hv-big{font-size:clamp(28px,4.2vw,72px)}
+.cls-cell .hv-of{font-size:clamp(14px,1.4vw,24px)}
+.cls-cell .hv-bar{height:clamp(8px,1vw,16px);border-radius:99px}
+.cls-cell .hv-note{font-size:clamp(13px,1.1vw,20px)}
+.cls-cell .hv-shield{font-size:clamp(11px,.9vw,16px)}
+.streak{display:inline-flex;align-items:center;gap:3px;margin-inline-start:auto;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;color:#3a2600;background:var(--gold)}
+.tank{margin-top:clamp(10px,1vw,18px);padding:clamp(8px,.8vw,14px) clamp(10px,1vw,16px);border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+.tank-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:clamp(13px,1.1vw,20px);font-weight:600;color:var(--ink-mut)}
+.tank-h > b{color:#fff;font-size:clamp(14px,1.2vw,22px)}
+.tank-h .tank-n{font-family:var(--f-display);font-weight:400;font-size:clamp(20px,2vw,36px);color:#b9f3ff}
+.tank-msg{margin-inline-start:auto}
+.tank.lit .tank-msg{color:var(--gold);font-weight:700}
+.tank-bar{position:relative;height:clamp(10px,1vw,16px);margin-top:6px;border-radius:99px;background:rgba(0,0,0,.45);overflow:hidden}
+.tank-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(270deg,#4cc3e8,#b9f3ff);transition:width 1s linear}
+.tank.lit .tank-bar i{background:linear-gradient(270deg,var(--gold-2),#ffe39a)}
+.route .lit-path{filter:drop-shadow(0 0 6px rgba(255,201,77,.8))}
+.node.lit .orb-wrap::after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:0 0 0 3px rgba(255,201,77,.7),0 0 30px rgba(255,201,77,.5);pointer-events:none}
+/* نافذة «اكتمل الحصاد» */
+.hvdone{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:12px;background:rgba(4,7,22,.84)}
+.hvd-card{position:relative;width:min(1500px,100%);max-height:calc(100vh - 24px);overflow:auto;padding:clamp(16px,2vw,34px);border-radius:22px;text-align:center;
+  background:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(79,227,181,.2),transparent 70%),linear-gradient(180deg,var(--panel-2),var(--bg));border:1px solid rgba(79,227,181,.55);box-shadow:0 30px 80px rgba(0,0,0,.6);animation:hvin .4s cubic-bezier(.2,.8,.2,1)}
+.hvd-card.one{width:min(560px,100%)}
+.hvd-title{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(30px,3.6vw,64px);line-height:1.15;color:#c8fbe9}
+.hvd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(8px,1vw,16px);margin-top:clamp(10px,1.2vw,20px)}
+.hvd-g{position:relative;display:grid;justify-items:center;gap:6px;padding:clamp(10px,1vw,18px);border-radius:16px;background:rgba(0,0,0,.25);border:1px solid color-mix(in srgb,var(--g) 50%,transparent);box-shadow:inset 0 3px 0 var(--g)}
+.hvd-name{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-size:clamp(18px,1.7vw,30px);color:var(--g)}
+.hvd-name .emb{width:clamp(30px,2.4vw,44px);height:clamp(30px,2.4vw,44px);border-radius:10px}
+.hvd-name .emb svg{width:60%;height:60%}
+.hvd-plus{font-family:var(--f-display);font-size:clamp(44px,5vw,92px);line-height:1;color:#c8fbe9;font-variant-numeric:tabular-nums}
+.hvd-sub{font-size:clamp(13px,1.1vw,19px);color:var(--ink-mut);font-weight:600}
+.hvd-wallet{font-size:clamp(14px,1.2vw,21px);font-weight:600}
+.hvd-wallet b{font-family:var(--f-display);font-weight:400;font-size:clamp(24px,2.2vw,40px);color:#b9f3ff;font-variant-numeric:tabular-nums}
+.hvd-next{font-size:clamp(13px,1.1vw,19px);color:#cfefff}
+.hvd-next.ok{color:#c8fbe9;font-weight:700}
+.hvd-cmp{padding:2px 12px;border-radius:999px;background:rgba(255,255,255,.06);font-size:clamp(13px,1.1vw,19px);font-weight:700;color:#cfefff}
+.hvd-clap{margin:14px 0 6px;font-size:clamp(15px,1.4vw,24px);font-weight:700;color:var(--gold)}
+.hvd-time{height:4px;margin:10px auto 0;max-width:320px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.hvd-time i{display:block;height:100%;background:var(--mint);transform-origin:right;animation:hvdT 15s linear forwards}
+@keyframes hvdT{to{transform:scaleX(0)}}
+.fly{position:fixed;z-index:46;width:20px;height:20px;margin:-10px 0 0 -10px;pointer-events:none;transition:transform .7s cubic-bezier(.5,0,.3,1),opacity .7s ease-in}
+.fly svg{width:100%;height:100%;display:block}
+/* لوحة الحصاد عند المعلّم */
+.hv-clock{font-family:var(--f-display);font-weight:400;font-size:36px;line-height:1;color:#cfefff;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hvStop{margin-inline-start:auto}
+.hv-result{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;margin-top:12px;padding:12px 16px;border-radius:14px;background:rgba(79,227,181,.12);border:1px solid rgba(79,227,181,.5);font-weight:700;color:#c8fbe9}
+.hv-result b{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1}
+.hv-result small{font-weight:600;color:var(--ink-mut)}
+.hv-since{font-size:13px;font-weight:700;color:#ffc94d;font-variant-numeric:tabular-nums}
+.hv-since.ok{color:#c8fbe9;font-weight:600}
+.hv-in{width:58px;height:34px;border-radius:8px;border:1px solid var(--line-2);background:rgba(0,0,0,.35);text-align:center;font-family:var(--f-display);font-size:18px}
+.hv-calm{display:inline-flex;align-items:center;gap:3px;margin-inline-start:6px;font-size:12px;font-weight:600;color:var(--ink-mut)}
+.hv-calm input{width:16px;height:16px;accent-color:var(--mint)}
 .hv-panel{padding:14px 16px;margin-top:10px}
 .hv-ctl-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;justify-content:space-between}
 .hv-ctl-top .h2{display:flex;align-items:center;gap:8px}
 .hv-ctl-top .h2 svg{width:24px;height:24px}
-.hv-ctl-top > div:first-child{flex:1 1 320px}
-.hv-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;flex:1 1 480px}
-.field .lbl{font-size:12px;font-weight:600;color:var(--ink-mut)}
-.field select{height:44px;border-radius:12px;border:1px solid var(--line-2);padding:0 10px;background:#0b1230;font-weight:600;font-size:15px}
+.hv-ctl-top > div:first-child{flex:1 1 360px}
+.hv-form{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;flex:1 1 520px}
+.hv-form .lbl{font-size:12px;font-weight:600;color:var(--ink-mut)}
+.hv-form select{height:44px;border-radius:12px;border:1px solid var(--line-2);padding:0 10px;background:rgba(0,0,0,.35);font-weight:600}
 .hv-state{margin:10px 0 0;font-size:14px;font-weight:600;color:#cfefff}
 .hv-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-.hv-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:10px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
-.hv-row .lg-head{color:var(--g)}
-.hv-row .hv{grid-column:1/-1;grid-row:2;margin:0}
-.hv-row .btn{grid-row:1;grid-column:2;height:38px}
-.hv-row .btn[aria-pressed="true"]{box-shadow:0 0 0 2px rgba(255,201,77,.5)}
-table.hv-done{min-width:560px}
-.hv-in{width:64px;height:34px;border-radius:8px;border:1px solid var(--line-2);background:rgba(0,0,0,.35);text-align:center;font-weight:700}
+.hv-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:10px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line);transition:border-color .4s}
+.hv-row-main{display:grid;gap:6px;min-width:0}
+.hv-row-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.hv-row-h .lg-head{color:var(--g)}
+.hv-row .hv{margin:0}
+.hv-row-btns{display:grid;gap:6px;align-content:center}
+.hv-row-btns .btn{height:44px;min-width:150px;justify-content:center}
+.btn:disabled{opacity:.45;filter:saturate(.3);cursor:not-allowed;box-shadow:none}
+table.hv-done{min-width:640px}
 .hq-warn{display:flex;flex-wrap:wrap;gap:6px 14px}
 .linkish{border:0;background:none;padding:0;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 
@@ -464,7 +592,8 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
   .ws{grid-template-columns:minmax(0,1fr)}
   .shop{max-height:none}
   .codes{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cls-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hv-rows{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
   :root{--rw:38px}
@@ -476,8 +605,18 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
   .pl.done::after{content:"✓";position:absolute;top:2px;inset-inline-end:5px;font-size:11px;font-weight:700;color:var(--mint)}
   .pl.has-open::before{content:"";position:absolute;bottom:5px;inset-inline-end:6px;width:6px;height:6px;border-radius:50%;background:var(--mint)}
   .gc-stats{grid-template-columns:repeat(2,1fr)}
-  .hv-grid,.hv-rows{grid-template-columns:minmax(0,1fr)}
   .hv-form .btn{flex:1 1 100%;justify-content:center}
+  .hv-form .hv-clock{font-size:30px}
+  .hv-row{grid-template-columns:minmax(0,1fr)}
+  .hv-row-btns{grid-template-columns:1fr 1fr}
+  .hv-row-btns .btn{min-width:0;padding:0 8px;font-size:14px}
+  .hv-ws .hv-big{font-size:26px}
+  .crys b{font-size:26px}
+  .cls-cell{gap:6px}
+  .cls-cell .hv-ic{width:30px;height:30px}
+  .cls-cell .hv{grid-template-columns:minmax(0,1fr)}
+  .cls-cell .hv-ic{display:none}
+  .tank-msg{margin-inline-start:0;flex-basis:100%}
   .save-badge{font-size:11.5px;padding:0 9px}
   .rank{width:26px;height:26px;font-size:12px}
   .who span{font-size:12.5px}
@@ -500,7 +639,13 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
   .custom input{width:100%}
   .pin input{width:48px;height:56px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .scene .rise{animation:none!important;opacity:.7;transform:translateY(-30px)}
+  .scene .spark,.hv-up,.hv-plus,.hv.on .hv-bar i::after,.hv-enter .hv-bar::before{display:none}
+  .hv.on{border-color:#8fe9ff}
+  .hv.warn,.hvf-warn{animation:none!important;box-shadow:0 0 0 2px rgba(255,201,77,.6)}
+}
 @media print{
   body{background:#fff!important;color:#000;padding:0}
   .sky,.tabs,.tools,.no-print,.toast,.codes-wrap{display:none!important}
@@ -541,11 +686,11 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 <main>
   <!-- ===== جهة الطالب: الكواكب الخمسة ===== -->
   <section class="view" id="view-map" hidden>
+    <section class="panel cls" id="mapHarvest" hidden aria-live="off"></section>
     <div class="map panel corners">
       <div class="map-head"><p class="kicker">رحلة الفصل</p><h2 class="h2">اختر كوكبك</h2><p class="sub">في كل كوكب لعبة ونشاط للفصل. يُفتح الكوكب حين يجهّزه المعلّم، فادخلوه والعبوا معًا.</p></div>
       <div class="route" id="route"></div>
     </div>
-    <div class="panel map-hv" id="mapHarvest" hidden aria-live="off"></div>
     <div class="map-ws panel">
       <div><b style="font-family:var(--f-display);font-weight:400;font-size:22px">ورشة بناء مجموعتكم</b><p class="sub" style="margin:0">ابنوا قاعدتكم الفضائية بالكريستالات التي كسبتموها في الكواكب، وكلما كبرت قاعدتكم حصدت لكم كريستالات أكثر أثناء الدرس.</p></div>
       <button class="btn gold" type="button" id="toWs">ادخلوا الورشة</button>
@@ -587,7 +732,7 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
           <div class="ws-title"><b id="wsName"></b><small id="wsSub"></small></div>
           <div class="crys" title="الكريستالات المتاحة للبناء">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l6 6-6 14-6-14z" fill="#8fe9ff"/><path d="M12 2l6 6H6z" fill="#d8f8ff"/><path d="M12 22L6 8h12z" fill="#4cc3e8" opacity=".7"/></svg>
-            <div><b id="wsCrys" class="num">٠</b><br><span id="wsCrysSub"></span></div>
+            <div><b id="wsCrys" class="num">٠</b><br><span id="wsCrysSub"></span><span class="crys-live" id="wsLive" hidden></span></div>
           </div>
           <div class="ws-wallet" id="wsWallet"></div>
         </div>
@@ -613,6 +758,7 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 
 </main>
 
+<div class="hvdone" id="hvDone" hidden role="dialog" aria-modal="false" aria-labelledby="hvDoneTitle"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -740,8 +886,8 @@ const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-mot
 const SYNC = CONFIG.syncUrl || "";
 let localTeacher = false, canWrite = false, token = "";
 let pub = null;                                   // الملخّص العام من السكربت: الكواكب المفتوحة، الأسماء، كريستالات الدرجات
-let HV = { live: null, done: {}, total: {} };     // الحصاد: الجاري، والمحفوظ لكل كوكب، والمجموع لكل مجموعة
-let offset = 0;                                   // فرق ساعة الجهاز عن ساعة السكربت
+let HV = { live: null, done: {}, calm: {}, lit: {}, total: {}, fill: 20, warnMs: 15000 };   // الحصاد: الجاري، والمحفوظ ودرع الهدوء لكل كوكب، والمجموع
+let offset = 0, offsetSet = false;                // فرق ساعة الجهاز عن ساعة السكربت
 const snow = () => Date.now() + offset;
 let PRICE = Object.assign({}, DEFAULT_PRICE), YIELD = Object.assign({}, DEFAULT_YIELD), priceMismatch = false;
 function blankBase(g) { return { built: [], name: "", emblem: "" }; }
@@ -781,9 +927,10 @@ async function sheetPost(body) {
 // البيانات العامة من السكربت (للطلاب والمعلّم): الأسعار، الملخّص، القواعد، الحصاد
 function gotPublic(d) {
   if (!d || !d.ok) return false;
-  if (typeof d.now === "number") offset = d.now - Date.now();
+  // فرق الساعة يتغيّر قليلًا مع كل طلب (زمن الوصول)، فلا نغيّره إلا إن ابتعد أكثر من ثانيتين، حتى لا يقفز العدّاد
+  if (typeof d.now === "number") { const o = d.now - Date.now(); if (!offsetSet || Math.abs(o - offset) > 2000) { offset = o; offsetSet = true; } }
   if (d.public) pub = d.public;
-  if (d.harvest) HV = { live: d.harvest.live || null, done: d.harvest.done || {}, total: d.harvest.total || {} };
+  if (d.harvest) { const h = d.harvest; HV = { live: h.live || null, done: h.done || {}, calm: h.calm || {}, lit: h.lit || {}, total: h.total || {}, fill: +h.fill || 20, warnMs: +h.warnMs || 15000 }; }
   if (d.prices && typeof d.prices === "object") {
     priceMismatch = MODULES.some(m => Number(d.prices[m.id]) !== DEFAULT_PRICE[m.id] || (d.yields && Number(d.yields[m.id]) !== DEFAULT_YIELD[m.id]))
       || (Array.isArray(d.order) && d.order.join() !== MODULES.map(m => m.id).join());
@@ -797,7 +944,9 @@ function gotPublic(d) {
 }
 // يُعاد الرسم فقط إن تغيّر شيء، حتى لا تختفي الأزرار تحت إصبع المستعمل كل بضع ثوانٍ
 let lastSig = "";
-function changedSig(d) { const sig = JSON.stringify([d.public, d.bases, d.harvest]); if (sig === lastSig) return false; lastSig = sig; return true; }
+// الإيقاف والتنبيه لا يعيدان الرسم: يُحدَّثان في مكانهما كل ثانية (hvUpdate)
+const harvestSig = h => { if (!h) return null; const L = h.live; return [h.done, h.calm, h.lit, L && [L.act, L.start, L.running, L.yield, L.amounts, L.calm]]; };
+function changedSig(d) { const sig = JSON.stringify([d.public, d.bases, harvestSig(d.harvest)]); if (sig === lastSig) return false; lastSig = sig; return true; }
 async function pollPublic() {
   if (!SYNC) return;
   try { const d = await sheetGet("action=state"); if (gotPublic(d) && changedSig(d)) rerender(); }
@@ -815,18 +964,6 @@ function groupStats(g) {
   return { earned, harvest, spent, left: Math.max(0, earned + harvest - spent), built: bases[g.id].built.length };
 }
 const titleOf = n => TITLES.filter(t => n >= t[0]).pop()[1];
-/* الحصاد الجاري لمجموعة: المحصول × (الدقائق غير الموقوفة ÷ المدة الكاملة)، ولا يزيد على المحصول. نفس حساب السكربت. */
-function hvGroup(gid) {
-  const H = HV.live; if (!H) return null;
-  const end = H.running ? snow() : (H.stop || snow()), full = Math.max(1, +H.dur || 30) * 60000;
-  let ms = end - H.start;
-  const list = (H.paused || {})[gid] || [];
-  list.forEach(p => { const a = Math.max(p[0], H.start), b = Math.min(p[1] == null ? end : p[1], end); if (b > a) ms -= b - a; });
-  const frac = Math.max(0, Math.min(1, ms / full)), yld = +(H.yield || {})[gid] || 0;
-  return { act: H.act, running: !!H.running, paused: !!H.running && list.length > 0 && list[list.length - 1][1] == null,
-    yld, frac, amount: Math.floor(yld * frac + 1e-9), exact: yld * frac };
-}
-
 /* ===================== التبويبات والجهتان ===================== */
 let view = "map", preview = /(^|[#&])student\b/.test(location.hash);
 const studentSide = () => !canWrite || preview;
@@ -835,23 +972,29 @@ const RENDER = { map: () => renderMap(), play: () => {}, ws: () => renderWS() };
 document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
 function show(v) {
   if (v !== "ws") { lockWS(); wsGroup = null; }
+  if (v !== "map") document.body.classList.remove("classmode");
   view = v;
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.view === v));
   ["map", "play", "hq", "ws", "eval", "report"].forEach(x => setHidden("#view-" + x, x !== v));
   if (v !== "play") { const f = $("#playFrame"); if (f.getAttribute("src")) f.removeAttribute("src"); }
   (RENDER[v] || (() => {}))();
+  hvLast = hvSig();
   window.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
 }
+// يرجع false إن لم يُعَد الرسم (اللعبة مفتوحة، أو المستعمل يكتب في خانة)
 function rerender() {
   const typing = document.activeElement && document.activeElement.matches("input,select,textarea");
-  if (view === "play") return;
-  if (typing && view !== "map") return;
+  if (view === "play") return false;
+  if (typing && view !== "map") return false;
   (RENDER[view] || (() => {}))();
+  hvLast = hvSig();
+  return true;
 }
 function applyRole() {
   const st = studentSide();
   setHidden("#tabsT", st); setHidden("#tabsS", !st);
   $("#kicker").textContent = st ? `رحلة الفصل – ${cnt(N_ACT, "planet")}` : `لوحة المعلّم – ${cnt(CONFIG.groups.length, "grp")}، ${cnt(N_ACT, "planet")}`;
+  if (!st && typeof closeHvDone === "function") closeHvDone();   // نافذة «اكتمل الحصاد» للطلاب وحدهم
   if (HOOK.applyRole) HOOK.applyRole(st);
   const okViews = st ? ["map", "play", "ws"] : ["hq", "ws", "eval", "report", "play"];
   if (!okViews.includes(view)) show(st ? "map" : "hq");
@@ -863,9 +1006,23 @@ function baseSVG(g, built, opts = {}) {
   const cls = id => `mod${fresh === id ? " new" : ""}`;
   const ghost = !opts.mini ? MODULES.filter(m => !has(m.id)).map(m => GHOST[m.id] || "").join("") : "";
   let stars = ""; for (let k = 0; k < (opts.mini ? 18 : 40); k++) stars += `<circle cx="${(k * 97) % 800}" cy="${(k * 53) % 250}" r="${k % 5 ? 1 : 1.8}" fill="#fff" opacity="${.3 + (k % 4) * .15}"/>`;
-  // أثناء الحصاد تصعد بلّورات صغيرة من الوحدات المبنيّة
-  const SPOT = { pad: 400, solar: 125, tank: 219, dome: 400, antenna: 506, lab: 590, scope: 704, tower: 274, sat: 609, beacon: 40 };
-  const rise = opts.harvest && built.length ? built.slice(0, 8).map((id, k) => `<path class="rise" style="animation-delay:${-(k * .7).toFixed(1)}s" d="M${SPOT[id] || 400} 300l6 7-6 12-6-12z" fill="#8fe9ff" opacity=".9"/>`).join("") : "";
+  // أثناء الحصاد تصعد بلّورات من قمّة كل وحدة مبنيّة نحو الخزنة، وتومض الوحدة حين تخرج منها البلّورة.
+  // عددها بقدر المحصول (٤–١٢، وأقصاها ٦ في الشاشات الصغيرة، و٤ في القواعد المصغّرة). CSS فقط.
+  let rise = "";
+  if (opts.harvest && built.length) {
+    const small = window.matchMedia && matchMedia("(max-width:500px)").matches;
+    const n = opts.mini ? Math.min(4, Math.max(2, built.length)) : Math.min(small ? 6 : 12, Math.max(4, opts.yld || 4));
+    const z = opts.mini ? 2.6 : 1.6;
+    for (let k = 0; k < n; k++) {
+      const [x, y] = SPOT[built[k % built.length]] || [400, 300], dl = `animation-delay:${(-(k * 3.6 / n)).toFixed(2)}s`;
+      const gem = q => `<path d="M${x} ${y - 7 * q}l${6 * q} ${7 * q} ${-6 * q} ${12 * q} ${-6 * q} ${-12 * q}z"`;
+      rise += `<circle class="spark" cx="${x}" cy="${y}" r="${opts.mini ? 20 : 13}" fill="#8fe9ff" style="${dl}"/>`
+        + `<g class="rise" style="${dl}">${opts.mini ? "" : gem(z * 1.7) + ' fill="#8fe9ff" opacity=".25"/>'}${gem(z)} fill="#8fe9ff"/><path d="M${x} ${y - 7 * z}l${6 * z} ${7 * z}h${-12 * z}z" fill="#e6fbff"/></g>`;
+    }
+  }
+  // سلسلة الهدوء: نجمة مضيئة فوق القاعدة لكل حصاد هادئ متتالٍ (للزينة فقط)
+  let streak = "";
+  for (let k = 0; k < Math.min(5, opts.streak || 0); k++) { const x = 772 - k * 30, y = 24; streak += `<path class="streak-star" style="animation-delay:${-k * .5}s" d="M${x} ${y - 10}l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffc94d"/>`; }
   return `<svg class="scene" viewBox="0 0 800 420" role="img" aria-label="قاعدة مجموعة ${esc(g.name)}">
   <defs>
     <linearGradient id="${p}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a1f"/><stop offset="1" stop-color="#16204e"/></linearGradient>
@@ -888,10 +1045,12 @@ function baseSVG(g, built, opts = {}) {
   ${has("lab") ? `<g class="${cls("lab")}"><path d="M472 336h70" stroke="#8a93b2" stroke-width="8"/><rect x="540" y="296" width="100" height="52" rx="10" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2"/><rect x="540" y="296" width="100" height="10" rx="5" fill="${c}"/><path d="M556 316h16v16h-16zM584 316h16v16h-16z" fill="#2a3150"/><path d="M620 296l8-22 8 22z M612 296l6-14 6 14z" fill="#8fe9ff" stroke="#4cc3e8" stroke-width="1.5"/><circle class="blink" cx="628" cy="330" r="3" fill="${c}"/></g>` : ""}
   ${has("scope") ? `<g class="${cls("scope")}"><rect x="662" y="306" width="84" height="42" rx="6" fill="#dfe4ef" stroke="#7a84a6" stroke-width="2"/><path d="M670 306 A34 34 0 0 1 738 306Z" fill="#c9d1e6" stroke="#7a84a6" stroke-width="2"/><path d="M698 276 L730 248" stroke="#5b6390" stroke-width="10" stroke-linecap="round"/><path d="M727 251 L736 243" stroke="${c}" stroke-width="12" stroke-linecap="round"/><path d="M676 330h56" stroke="${c}" stroke-width="3"/></g>` : ""}
   ${has("sat") ? `<g class="${cls("sat")}"><g class="orbit"><rect x="592" y="66" width="34" height="22" rx="4" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2"/><rect x="548" y="70" width="40" height="14" fill="#1f4fa8" stroke="#9ec6ff" stroke-width="1.5"/><rect x="630" y="70" width="40" height="14" fill="#1f4fa8" stroke="#9ec6ff" stroke-width="1.5"/><path d="M609 88v10" stroke="#7a84a6" stroke-width="2"/><circle cx="609" cy="100" r="4" fill="${c}"/><circle class="blink" cx="600" cy="72" r="2.4" fill="${c}"/></g></g>` : ""}
-  ${rise}
+  ${rise}${streak}
   ${built.length === MODULES.length ? `<g><text x="400" y="40" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="30" fill="${c}">اكتملت القاعدة!</text></g>` : ""}
   </svg>`;
 }
+// قمّة كل وحدة في الرسم: منها تصعد بلّورات الحصاد
+const SPOT = { pad: [400, 332], solar: [125, 280], tank: [219, 262], dome: [400, 270], antenna: [506, 220], lab: [628, 272], scope: [732, 244], tower: [318, 184], sat: [609, 62], beacon: [40, 138] };
 const GH = 'fill="none" stroke="rgba(160,190,255,.22)" stroke-width="2" stroke-dasharray="6 6"';
 const GHOST = {
   beacon: `<path d="M30 348 L40 160 L50 348Z" ${GH}/>`, solar: `<path d="M70 312 L120 296 L120 278 L70 294Z M130 312 L180 296 L180 278 L130 294Z" ${GH}/>`,
@@ -916,31 +1075,281 @@ function modIcon(id, c) {
   return `<svg viewBox="0 0 32 32" aria-hidden="true" style="overflow:visible">${I[id]}</svg>`;
 }
 
-/* ===================== الحصاد: عرض حيّ ===================== */
-// شريط حصاد مجموعة واحدة. العدّاد يُحدَّث كل ثانية دون إعادة رسم الصفحة (data-hv).
-function hvLine(g, compact) {
+/* ===================== الحصاد ===================== */
+/* القاعدة (نفسها في السكربت، والسكربت هو المرجع):
+     حصاد المجموعة = محصول قاعدتها × (وقتها غير الموقوف ÷ الوقت الفعلي للحصاد حتى ينهيه المعلّم)، ولا يزيد على المحصول.
+     فالمجموعة التي لم يُوقف حصادها تأخذ محصولها كاملًا، ومعه «درع الهدوء» (+١ كريستالة، ولو بلا وحدات).
+   العدّاد الحيّ يمتلئ خلال أول HV.fill دقيقة هادئة، ثم يعرض «لو انتهى الحصاد الآن». لا ينقص أبدًا: يتجمّد عند الإيقاف. */
+const TANK_SHARE = 0.8;   // خزّان الفصل: كالسكربت
+let hvShown = {}, hvKeyNow = "", hvSeenWarn = {}, hvPrevPaused = {}, hvBackUntil = {}, hvStartSeen = {};
+const hvKey = H => H ? H.act + ":" + H.start : "";
+const grpById = id => CONFIG.groups.find(x => x.id === id);
+function hvPausedMs(H, gid, end) {
+  let ms = 0;
+  ((H.paused || {})[gid] || []).forEach(p => { const a = Math.max(p[0], H.start), b = Math.min(p[1] == null ? end : p[1], end); if (b > a) ms += b - a; });
+  return ms;
+}
+function hvWarned(H, gid, paused) {
+  const at = +((H.warn || {})[gid]) || 0;
+  if (!H.running || paused || !at) return false;
+  if (!hvSeenWarn[gid] || hvSeenWarn[gid].at !== at) hvSeenWarn[gid] = { at, seen: snow() };
+  const s = hvSeenWarn[gid];
+  if (s.seen - at > 20000) return false;                           // وصل التنبيه متأخرًا جدًّا: لا نضيئه
+  return snow() < Math.max(at + HV.warnMs, s.seen + 6000);          // ١٥ ثانية، وست ثوانٍ على الأقل لمن وصله متأخرًا قليلًا
+}
+function hvGroup(gid) {
+  const H = HV.live; if (!H) return null;
+  const key = hvKey(H);
+  if (key !== hvKeyNow) { hvKeyNow = key; hvShown = {}; hvSeenWarn = {}; hvPrevPaused = {}; hvBackUntil = {}; }
+  const yld = +(H.yield || {})[gid] || 0, list = (H.paused || {})[gid] || [];
+  const paused = !!H.running && list.length > 0 && list[list.length - 1][1] == null;
+  let exact;
+  if (!H.running && H.amounts) exact = Math.min(yld, +H.amounts[gid] || 0);
+  else {
+    const end = H.running ? snow() : (H.stop || snow()), el = Math.max(0, end - H.start);
+    const u = Math.max(0, el - hvPausedMs(H, gid, end));
+    exact = yld * Math.min(1, u / Math.max(el, HV.fill * 60000, 1));
+    if (H.running) { exact = Math.max(hvShown[gid] || 0, exact); hvShown[gid] = exact; }
+  }
+  const amount = Math.min(yld, Math.floor(exact + 1e-9));
+  const calm = !H.running && H.calm ? (+H.calm[gid] ? 1 : 0) : (list.length ? 0 : 1);
+  return { act: H.act, running: !!H.running, paused, warned: hvWarned(H, gid, paused), back: Date.now() < (hvBackUntil[gid] || 0),
+    yld, exact, amount, frac: yld ? Math.min(1, exact / yld) : 0, full: yld > 0 && amount >= yld, calm, pausedSince: paused ? list[list.length - 1][0] : 0 };
+}
+// خزّان الفصل: مجموع ما حصدته المجموعات (والدروع بعد الإنهاء) من مجموع المحاصيل والدروع الممكنة
+function hvTank() {
+  const H = HV.live; let got = 0, cap = 0;
+  CONFIG.groups.forEach(g => { const h = hvGroup(g.id); if (!h) return; got += h.amount + (H.running ? 0 : h.calm); cap += h.yld + 1; });
+  const need = Math.ceil(cap * TANK_SHARE);
+  return { got, cap, need, lit: cap > 0 && got >= need };
+}
+// سلسلة الهدوء: كم حصادًا هادئًا متتاليًا حتى آخر حصاد محفوظ (أقصاها ٥، للزينة فقط)
+function calmStreak(gid) {
+  const acts = Object.keys(HV.done || {}).map(Number).sort((a, b) => a - b);
+  let n = 0;
+  for (let k = acts.length - 1; k >= 0; k--) { if (+((HV.calm[acts[k]] || {})[gid])) n++; else break; }
+  return Math.min(5, n);
+}
+const streakChip = gid => { const n = calmStreak(gid); return n >= 2 ? `<span class="streak" title="حصاد هادئ ${ar(n)} مرات متتالية">سلسلة ${ar(n)}</span>` : ""; };
+function fmtClock(ms) {
+  const t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = t % 60;
+  return ar((h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(sec).padStart(2, "0"));
+}
+const hvSavedNow = H => !!(H && !H.running && H.stop && H.amounts && snow() - H.stop < 90000);
+const PAUSE_SVG = '<svg viewBox="0 0 24 24" class="hv-pz" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.5" fill="#ffc94d"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.5" fill="#ffc94d"/></svg>';
+const SHIELD_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#4fe3b5"/><path d="M8 12l3 3 5-6" fill="none" stroke="#0b1230" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const GEM_SVG = ICON.gem.replace("<svg", '<svg class="hv-gem"');
+
+/* ---------- العرض: شريط حصاد مجموعة. الموضع (mode): ws الورشة، cls وضع الفصل، card البطاقات، row لوحة المعلّم ---------- */
+function hvWord(h, mode) {
+  if (!h.yld) return mode === "ws" ? "تبدأ قاعدتكم الحصاد في الدرس القادم بإذن الله" : "بلا وحدات عند البدء";
+  if (h.paused) return "متوقّف مؤقتًا";
+  if (h.full) return mode === "ws" || mode === "cls" ? "اكتمل حصادكم ✓" : "اكتمل ✓";
+  return mode === "ws" || mode === "cls" ? "قاعدتكم تحصد" : "تحصد";
+}
+function hvNote(h, mode) {
+  if (mode === "row") return "";
+  if (h.back) return "عاد الحصاد ✓ أحسنتم";
+  if (h.warned) return "انتبهوا… الحصاد ينتظر هدوءكم";
+  if (h.paused) return mode === "ws" ? "توقّف الحصاد قليلًا، ويعود حين تهدؤون" : mode === "cls" ? "الحصاد ينتظر هدوءكم" : "";
+  return "";
+}
+function hvCls(h, mode, el) {
+  const st = !h.yld ? "idle" : h.paused ? "paused" : h.full ? "full" : "on";
+  const seen = h.full && (el ? el.classList.contains("full") || el.classList.contains("seen") : true) ? " seen" : "";
+  return `hv hv-${mode} ${st}${seen}${h.warned ? " warn" : ""}${h.back ? " back" : ""}${h.paused && !h.yld ? " paused" : ""}`;
+}
+const hvOf = (h, mode) => mode === "card" ? `/ ${ar(h.yld)}` : `من ${cnt(h.yld, "crys")}`;
+const hvFr = h => h.full ? 1 : h.exact - Math.floor(h.exact);   // الجزء الذي امتلأ من البلّورة التالية
+function hvLine(g, mode) {
   const h = hvGroup(g.id);
   if (!h || !h.running) return "";
-  if (!h.yld) return `<div class="hv idle" style="--g:${g.color}"><span class="hv-t">${compact ? "لا حصاد في هذا الدرس" : "لا تحصد قاعدتكم في هذا الدرس: لم تكن فيها وحدات حين بدأ الحصاد. ابنوا الآن لتحصدوا في الدرس القادم."}</span></div>`;
-  return `<div class="hv ${h.paused ? "paused" : "on"}" style="--g:${g.color}" data-hvg="${g.id}">
-    <span class="hv-ic" aria-hidden="true">${ICON.gem}</span>
-    <span class="hv-t"><b class="hv-word">${h.paused ? "متوقّف – اهدؤوا ليعود الحصاد" : "يحصد"}</b>
-      <span class="hv-n num"><span data-hv="${g.id}">${ar(h.amount)}</span> من ${ar(h.yld)}</span></span>
-    <span class="hv-bar"><i data-hvbar="${g.id}" style="width:${(h.frac * 100).toFixed(1)}%"></i></span></div>`;
+  const go = mode === "ws" && !h.yld && !bases[g.id].built.length && nextModule(bases[g.id])
+    ? `<button class="btn hv-go" type="button" data-goshop>ابنوا ${esc(MODULES[0].name)} (${ar(cost(MODULES[0].id))})</button>` : "";
+  return `<div class="${hvCls(h, mode)}" style="--g:${g.color};--fr:${hvFr(h).toFixed(3)}" data-hvg="${g.id}" data-mode="${mode}">
+    <span class="hv-ic" aria-hidden="true">${GEM_SVG}${PAUSE_SVG}</span>
+    <span class="hv-t"><b class="hv-word" data-hvword>${hvWord(h, mode)}</b>
+      ${h.yld ? `<span class="hv-n"><span class="hv-big" data-hv data-n="${h.amount}">${ar(h.amount)}</span><span class="hv-of">${hvOf(h, mode)}</span></span>` : ""}
+      <span class="hv-shield" data-hvshield ${h.calm ? "" : "hidden"} title="لكل مجموعة لا يتوقّف حصادها">${SHIELD_SVG}درع الهدوء +١</span></span>
+    ${h.yld ? `<span class="hv-bar"><i data-hvbar style="width:${(h.frac * 100).toFixed(1)}%"></i>${mode === "ws" ? '<b class="hv-goal" data-hvgoal hidden></b>' : ""}</span>` : ""}
+    ${mode === "cls" && h.yld ? '<span class="hv-up" aria-hidden="true"><i></i><i></i><i></i></span>' : ""}
+    <p class="hv-note" data-hvnote>${hvNote(h, mode)}</p>${go}
+  </div>`;
 }
+// «الخزنة الآن ٣ + الحصاد ٦ = ٩ … الوحدة التالية: القبّة (٢١)»، وعلامة على الشريط حيث يكفي الحصاد للوحدة التالية
+function hvPlan(g, h) {
+  const s = groupStats(g), next = nextModule(bases[g.id]), got = h.amount + h.calm, sum = s.left + got;
+  let t = `الخزنة الآن <b>${ar(s.left)}</b> + الحصاد <b>${ar(h.amount)}</b>${h.calm ? ` + الدرع <b>١</b>` : ""} = <b>${ar(sum)}</b>`;
+  if (!next) t += " … اكتملت قاعدتكم";
+  else if (sum >= cost(next.id)) t += ` … <span class="ok">تكفي لبناء ${esc(next.name)} (${ar(cost(next.id))}) ✓</span>`;
+  else t += ` … الوحدة التالية: ${esc(next.name)} (${ar(cost(next.id))})`;
+  const need = next ? cost(next.id) - s.left - h.calm : 0;
+  return { html: t, goal: next && need > 0 && need <= h.yld && h.yld ? need / h.yld : null, live: got };
+}
+function hvSavedHTML(g) {
+  const H = HV.live, got = +(H.amounts || {})[g.id] || 0, calm = +(H.calm || {})[g.id] || 0, n = got + calm;
+  return `<div class="hv hv-ws saved" style="--g:${g.color}" data-hvsaved><span class="hv-ic" aria-hidden="true">${GEM_SVG}</span>
+    <span class="hv-t"><b class="hv-word">${n ? `+${ar(n)} ${noun(n, "crys")} حُفظت في خزنتكم ✓` : "انتهى الحصاد. في الدرس القادم بإذن الله تحصدون أكثر"}</b>
+    ${calm ? `<span class="hv-shield">${SHIELD_SVG}منها درع الهدوء +١</span>` : ""}</span></div>`;
+}
+
+/* ---------- التحديث في المكان كل ثانية: لا إعادة رسم عند الإيقاف أو التنبيه (لا تضيع كتابة الطالب ولا تُعاد الرسوم) ---------- */
 let hvLast = "";
-function hvTick() {
+function hvSig() {
   const H = HV.live;
-  const sig = H ? `${H.act}:${H.running}:${JSON.stringify(H.paused || {})}` : "";
-  if (sig !== hvLast) { hvLast = sig; if (!document.activeElement || !document.activeElement.matches("input,select")) rerender(); return; }
+  if (!H) return "";
+  return [hvKey(H), H.running, hvSavedNow(H), H.running && hvTank().lit].join(":");
+}
+function hvFlash(gid, cls, ms) {
+  document.querySelectorAll(`[data-hvframe="${gid}"]`).forEach(f => { f.classList.remove(cls); void f.offsetWidth; f.classList.add(cls); setTimeout(() => f.classList.remove(cls), ms); });
+}
+function hvUpdate() {
+  const H = HV.live;
   if (!H || !H.running) return;
+  const quiet = reduceMotion();
   CONFIG.groups.forEach(g => {
-    const h = hvGroup(g.id); if (!h) return;
-    document.querySelectorAll(`[data-hv="${g.id}"]`).forEach(e => { const t = ar(h.amount); if (e.textContent !== t) e.textContent = t; });
-    document.querySelectorAll(`[data-hvbar="${g.id}"]`).forEach(e => e.style.width = (h.frac * 100).toFixed(1) + "%");
+    const h = hvGroup(g.id);
+    if (hvPrevPaused[g.id] === true && !h.paused) { hvBackUntil[g.id] = Date.now() + 3000; hvFlash(g.id, "hvf-back", 600); }
+    hvPrevPaused[g.id] = h.paused;
   });
+  document.querySelectorAll("[data-hvg]").forEach(el => {
+    const gid = el.dataset.hvg, mode = el.dataset.mode, h = hvGroup(gid);
+    if (!h || !h.running) return;
+    const c = hvCls(h, mode, el); if (el.className !== c) el.className = c;
+    el.style.setProperty("--fr", hvFr(h).toFixed(3));
+    const w = el.querySelector("[data-hvword]"), tw = hvWord(h, mode); if (w && w.textContent !== tw) w.textContent = tw;
+    const nt = el.querySelector("[data-hvnote]"), tn = hvNote(h, mode); if (nt && nt.textContent !== tn) nt.textContent = tn;
+    const sh = el.querySelector("[data-hvshield]"); if (sh) sh.hidden = !h.calm;
+    const bar = el.querySelector("[data-hvbar]"); if (bar) bar.style.width = (h.frac * 100).toFixed(1) + "%";
+    const big = el.querySelector("[data-hv]");
+    if (big && +big.dataset.n !== h.amount) {
+      const up = h.amount > +big.dataset.n;
+      big.dataset.n = h.amount; big.textContent = ar(h.amount);
+      if (up && !quiet) {
+        big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop");
+        const f = document.createElement("span"); f.className = "hv-plus"; f.textContent = "+" + ar(1); el.appendChild(f); setTimeout(() => f.remove(), 950);
+      }
+    }
+  });
+  CONFIG.groups.forEach(g => {
+    const h = hvGroup(g.id);
+    document.querySelectorAll(`[data-hvframe="${g.id}"]`).forEach(f => f.classList.toggle("hvf-warn", h.warned));
+    document.querySelectorAll(`[data-hvscene="${g.id}"]`).forEach(f => f.classList.toggle("paused", h.paused));
+    document.querySelectorAll(`[data-hvplan="${g.id}"]`).forEach(p => {
+      const pl = hvPlan(g, h);
+      if (p.innerHTML !== pl.html) p.innerHTML = pl.html;
+      const goal = document.querySelector(`[data-hvg="${g.id}"][data-mode="ws"] [data-hvgoal]`);
+      if (goal) { goal.hidden = pl.goal == null; if (pl.goal != null) goal.style.insetInlineStart = (pl.goal * 100).toFixed(1) + "%"; goal.title = "حين يصل الحصاد إلى هنا تكفي الكريستالات للوحدة التالية"; }
+      const lv = $("#wsLive"); if (lv && lv.dataset.hvlive === g.id) { lv.hidden = false; lv.textContent = `+${ar(pl.live)} قيد الحصاد`; }
+    });
+  });
+  const el = snow() - H.start;
+  document.querySelectorAll("[data-hvclock]").forEach(c => { const t = "مضى " + fmtClock(el); if (c.textContent !== t) c.textContent = t; });
+  const tt = $("[data-hvtitle]");
+  if (tt) { const t = Date.now() < (hvStartSeen[hvKey(H)] || 0) + 3000 ? "بدأ الحصاد!" : `الحصاد جارٍ في كوكب ${CONFIG.planets[H.act].name}`; if (tt.textContent !== t) tt.textContent = t; }
+  const tk = $("[data-hvtank]");
+  if (tk) {
+    const T = hvTank();
+    tk.classList.toggle("lit", T.lit);
+    tk.querySelector("[data-tank-n]").textContent = ar(T.got);
+    tk.querySelector("[data-tank-bar]").style.width = (T.cap ? Math.min(100, T.got / T.cap * 100) : 0).toFixed(1) + "%";
+    tk.querySelector("[data-tank-msg]").textContent = T.lit ? "أضاء طريق الكواكب ✓" : `عند ${ar(T.need)} يضيء طريق الكواكب`;
+  }
+  if (HOOK.hvUpdate) HOOK.hvUpdate();
+}
+function hvTick() {
+  const sig = hvSig();
+  if (sig !== hvLast) rerender();   // rerender يسجّل التغيير معروضًا بعد أن يُرسم فعلًا فقط
+  hvUpdate();
+  hvCheckDone();
+  if (HOOK.hvTick) HOOK.hvTick();
 }
 setInterval(hvTick, 1000);
+// يُسجَّل أول ظهور للحصاد على هذا الجهاز: «بدأ الحصاد!» وحركة الدخول لمن رآه في أول نصف دقيقة
+function hvFresh(H) {
+  const k = hvKey(H);
+  if (!(k in hvStartSeen)) hvStartSeen[k] = snow() - H.start < 30000 ? Date.now() : 0;
+  return Date.now() - hvStartSeen[k] < 1500;
+}
+
+/* ---------- لحظة «اكتمل الحصاد!»: نافذة ١٥ ثانية عند الطلاب ---------- */
+let hvDoneShown = "", hvDoneTimer = 0;
+function hvCheckDone() {
+  const H = HV.live;
+  if (!hvSavedNow(H) || !studentSide() || view === "play" || !$("#hvDone").hidden) return;
+  const key = "done:" + hvKey(H);
+  if (hvDoneShown === key || ssGet("hv-done") === key) return;
+  hvDoneShown = key; ssSet("hv-done", key);
+  const one = view === "ws" && wsGroup && (wsUnlocked === wsGroup || !studentSide()) ? grpById(wsGroup) : null;
+  openHvDone(H, one);
+}
+function hvDoneCard(g, H) {
+  const got = +(H.amounts || {})[g.id] || 0, calm = +(H.calm || {})[g.id] || 0, total = got + calm, yld = +(H.yield || {})[g.id] || 0;
+  const pa = Object.keys(HV.done || {}).map(Number).filter(a => a < H.act).sort((a, b) => b - a)[0];
+  const prev = pa == null ? null : (+(HV.done[pa] || {})[g.id] || 0) + (+((HV.calm[pa] || {})[g.id]) || 0);
+  const s = groupStats(g), next = nextModule(bases[g.id]);
+  const nextTxt = !next ? "اكتملت القاعدة كلها" : s.left >= cost(next.id) ? `تستطيعون الآن بناء ${esc(next.name)} ✓` : `الوحدة التالية: ${esc(next.name)} (${ar(cost(next.id))})، بقي ${cnt(cost(next.id) - s.left, "crys")}`;
+  return `<div class="hvd-g" style="--g:${g.color}">
+    <span class="hvd-name"><span class="emb">${embSVG(embOf(g))}</span>${esc(g.name)}${streakChip(g.id)}</span>
+    <span class="hvd-plus" data-count="${total}" data-prefix="+">+${ar(reduceMotion() ? total : 0)}</span>
+    <span class="hvd-sub">${!yld ? "بلا وحدات عند البدء" : `حصاد ${ar(got)} من ${cnt(yld, "crys")}`}</span>
+    ${calm ? `<span class="hv-shield">${SHIELD_SVG}درع الهدوء +١</span>` : ""}
+    <span class="hvd-wallet">الخزنة الآن <b data-count="${s.left}" data-from="${Math.max(0, s.left - total)}">${ar(reduceMotion() ? s.left : Math.max(0, s.left - total))}</b></span>
+    <span class="hvd-next ${next && s.left >= cost(next.id) ? "ok" : ""}">${nextTxt}</span>
+    ${prev != null && total >= prev ? `<span class="hvd-cmp">الماضي ${ar(prev)} ← اليوم ${ar(total)}${total > prev ? " ↑" : " (مثله)"}</span>` : ""}
+  </div>`;
+}
+function openHvDone(H, one) {
+  const el = $("#hvDone"), groups = one ? [one] : CONFIG.groups;
+  el.innerHTML = `<div class="hvd-card ${one ? "one" : ""}">
+    <p class="kicker">كوكب ${esc(CONFIG.planets[H.act].name)}</p><h2 class="hvd-title" id="hvDoneTitle">اكتمل الحصاد!</h2>
+    <div class="hvd-grid">${groups.map(g => hvDoneCard(g, H)).join("")}</div>
+    <p class="hvd-clap">${one ? "تصفيق صامت لمجموعتكم!" : "تصفيق صامت لكل المجموعات!"}</p>
+    <button class="btn gold" type="button" id="hvDoneClose">متابعة</button>
+    <div class="hvd-time" aria-hidden="true"><i></i></div></div>`;
+  el.hidden = false;
+  el.dataset.one = one ? one.id : "";
+  $("#hvDoneClose").onclick = closeHvDone;
+  clearTimeout(hvDoneTimer); hvDoneTimer = setTimeout(closeHvDone, 15000);
+  if (reduceMotion()) return;
+  el.querySelectorAll(".hvd-plus").forEach(n => countUp(n, 0, +n.dataset.count, 1200, "+"));
+  setTimeout(() => el.querySelectorAll(".hvd-g").forEach(card => {
+    const from = card.querySelector(".hvd-plus"), to = card.querySelector(".hvd-wallet b");
+    if (+from.dataset.count > 0) flyGems(from, to, Math.min(8, Math.max(6, +from.dataset.count)), () => countUp(to, +to.dataset.from, +to.dataset.count, 900));
+  }), 1250);
+}
+function closeHvDone() {
+  const el = $("#hvDone"); if (el.hidden) return;
+  clearTimeout(hvDoneTimer); el.hidden = true;
+  const gid = el.dataset.one, w = $("#wsCrys");
+  // في الورشة: يعدّ رقم الخزنة صعودًا إلى قيمته الجديدة
+  if (gid && view === "ws" && wsGroup === gid && w && !reduceMotion()) {
+    const H = HV.live, n = (+((H && H.amounts) || {})[gid] || 0) + (+((H && H.calm) || {})[gid] || 0), left = groupStats(grpById(gid)).left;
+    countUp(w, Math.max(0, left - n), left, 900);
+  }
+}
+function countUp(el, from, to, ms, prefix = "") {
+  const t0 = performance.now(), ease = t => 1 - Math.pow(1 - t, 3);   // قريب من cubic-bezier(.2,.8,.2,1)
+  const step = now => { const t = Math.min(1, (now - t0) / ms); el.textContent = prefix + ar(Math.round(from + (to - from) * ease(t))); if (t < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function flyGems(fromEl, toEl, n, done) {
+  const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+  for (let k = 0; k < n; k++) {
+    const f = document.createElement("span"); f.className = "fly"; f.innerHTML = ICON.gem;
+    f.style.left = (a.left + a.width / 2 + (k - n / 2) * 6) + "px"; f.style.top = (a.top + a.height / 2) + "px";
+    f.style.transitionDelay = (k * 40) + "ms";
+    document.body.appendChild(f);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      f.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2 + (k - n / 2) * 6)}px,${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(.6)`;
+      f.style.opacity = ".2";
+    }));
+    setTimeout(() => f.remove(), 760 + k * 40);
+  }
+  setTimeout(done, 700 + n * 40);
+}
+$("#hvDone").addEventListener("click", e => { if (e.target.id === "hvDone") closeHvDone(); });
+document.addEventListener("click", e => { if (e.target.closest("[data-goshop]")) { const s = $("#shop"); s.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); const b = s.querySelector(".buy:not(:disabled)"); if (b) b.focus({ preventScroll: true }); } });
 
 /* ===================== جهة الطالب: الخريطة واللعب ===================== */
 const LOCK_SVG = '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4" style="stroke:var(--ink-mut)"/></svg>';
@@ -963,11 +1372,28 @@ function renderMap() {
       <small>${open ? esc(planetTitle(a)) : "لم يُجهَّز بعد"}</small>
       ${open ? '<span class="go">ادخل الكوكب</span>' : '<span class="soon">مقفل</span>'}</button>`;
   }).join("");
-  $("#route").innerHTML = `<svg class="path" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M900 80 C800 80 780 170 700 170 S580 80 500 80 S380 170 300 170 S180 80 100 80" fill="none" stroke="rgba(160,190,255,.28)" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/></svg>` + nodes;
-  const H = HV.live;
-  $("#mapHarvest").innerHTML = H && H.running ? `<div class="hv-head">${ICON.gem}<b>الحصاد جارٍ في ${esc("كوكب " + CONFIG.planets[H.act].name)}</b><span class="sub" style="margin:0">كل قاعدة تحصد كريستالات ما دام الفصل هادئًا.</span></div>
-    <div class="hv-grid">${CONFIG.groups.map(g => `<div class="hv-cell" style="--g:${g.color}"><span class="lg-head" style="margin:0"><span class="emb">${embSVG(embOf(g))}</span>${esc(g.name)}</span>${hvLine(g, true) || '<span class="sub">لا حصاد بعد</span>'}</div>`).join("")}</div>` : "";
-  $("#mapHarvest").hidden = !(H && H.running);
+  const H = HV.live, running = !!(H && H.running);
+  // طريق الكواكب يضيء عند كل كوكب بلغ فيه «خزّان الفصل» حدّه (للزينة فقط)
+  const lit = CONFIG.planets.map((p, a) => !!(+(HV.lit || {})[a]) || (running && H.act === a && hvTank().lit));
+  const D = "M900 80 C800 80 780 170 700 170 S580 80 500 80 S380 170 300 170 S180 80 100 80";
+  const dash = lit.slice(0, N_ACT - 1).map(x => x ? "1 0" : "0 1").join(" ");
+  $("#route").innerHTML = `<svg class="path" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="${D}" fill="none" stroke="rgba(160,190,255,.28)" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>${lit.some(Boolean) ? `<path class="lit-path" d="${D}" pathLength="${N_ACT - 1}" fill="none" stroke="#ffc94d" stroke-width="5" stroke-linecap="round" stroke-dasharray="${dash}"/>` : ""}</svg>` + nodes;
+  lit.forEach((x, a) => { const n = $(`#route [data-planet="${a}"]`); if (n) n.classList.toggle("lit", x); });
+  document.body.classList.toggle("classmode", running && view === "map");
+  const el = $("#mapHarvest");
+  el.hidden = !running;
+  if (!running) { el.innerHTML = ""; return; }
+  const fresh = hvFresh(H), T = hvTank();
+  el.classList.toggle("hv-enter", fresh);
+  el.innerHTML = `<div class="cls-head">${ICON.gem}<b class="cls-title" data-hvtitle>${Date.now() < (hvStartSeen[hvKey(H)] || 0) + 3000 ? "بدأ الحصاد!" : `الحصاد جارٍ في كوكب ${esc(CONFIG.planets[H.act].name)}`}</b><span class="cls-clock" data-hvclock>مضى ${fmtClock(snow() - H.start)}</span></div>
+    <p class="cls-sub">كل قاعدة تحصد ما دام الفصل هادئًا. المجموعة التي لا يتوقّف حصادها تأخذ محصولها كاملًا ودرع الهدوء.</p>
+    <div class="cls-grid">${CONFIG.groups.map(g => { const h = hvGroup(g.id);
+      return `<div class="cls-cell" style="--g:${g.color}" data-hvframe="${g.id}">
+        <div class="cls-top"><span class="emb">${embSVG(embOf(g))}</span><b class="cls-name">${esc(bases[g.id].name || g.name)}</b>${streakChip(g.id)}</div>
+        <div class="cls-scene ${h.paused ? "paused" : ""}" data-hvscene="${g.id}">${baseSVG(g, bases[g.id].built, { mini: true, harvest: h.yld > 0, streak: calmStreak(g.id) })}</div>
+        ${hvLine(g, "cls").replace('class="hv ', `class="${fresh ? "hv-enter " : ""}hv `)}</div>`; }).join("")}</div>
+    <div class="tank ${T.lit ? "lit" : ""}" data-hvtank><div class="tank-h"><b>خزّان الفصل</b><span><span class="tank-n" data-tank-n>${ar(T.got)}</span> من ${ar(T.cap)}</span><span class="tank-msg" data-tank-msg>${T.lit ? "أضاء طريق الكواكب ✓" : `عند ${ar(T.need)} يضيء طريق الكواكب`}</span></div>
+      <div class="tank-bar"><i data-tank-bar style="width:${(T.cap ? Math.min(100, T.got / T.cap * 100) : 0).toFixed(1)}%"></i><b class="hv-goal" style="inset-inline-start:${(T.cap ? T.need / T.cap * 100 : 80).toFixed(1)}%"></b></div></div>`;
 }
 $("#route").addEventListener("click", e => {
   const b = e.target.closest("[data-planet]"); if (!b) return;
@@ -1025,29 +1451,36 @@ function renderWS() {
   $("#wsPick").hidden = !!g; $("#lock").hidden = true; $("#ws").hidden = true;
   if (!g) {
     $("#pickGrid").innerHTML = CONFIG.groups.map(x => { const s = groupStats(x);
-      return `<button class="pick" type="button" data-g="${x.id}" style="--g:${x.color}"><span class="emb">${embSVG(embOf(x))}</span><b>${esc(x.name)}</b><small>${cnt(s.left, "crys")}، ${ar(s.built)} من ${cnt(MODULES.length, "unit")}</small>${hvLine(x, true)}</button>`; }).join("");
+      return `<button class="pick" type="button" data-g="${x.id}" data-hvframe="${x.id}" style="--g:${x.color}"><span class="emb">${embSVG(embOf(x))}</span><b>${esc(x.name)}</b><small>${cnt(s.left, "crys")}، ${ar(s.built)} من ${cnt(MODULES.length, "unit")}</small>${hvLine(x, "card")}</button>`; }).join("");
     $("#wsNoSync").hidden = !!SYNC || !studentSide();
     return;
   }
   if (studentSide() && wsUnlocked !== g.id) { showLock(g); return; }
   const s = groupStats(g), b = bases[g.id], next = nextModule(b), yld = baseYield(b);
-  const H = HV.live, hv = hvGroup(g.id);
+  const H = HV.live, hv = hvGroup(g.id), running = !!(hv && hv.running);
   $("#ws").hidden = false; $("#ws").style.setProperty("--g", g.color);
+  $("#ws .ws-scene").dataset.hvframe = g.id;
   $("#wsEmb").innerHTML = embSVG(embOf(g));
   $("#wsName").textContent = b.name || `قاعدة ${g.name}`;
   $("#wsSub").textContent = canWrite && !preview ? `مجموعة ${g.name}: ${g.members.map(i => CONFIG.students[i].split(" ")[0]).join("، ")}` : `مجموعة ${g.name}`;
   $("#wsCrys").textContent = ar(s.left);
   $("#wsCrysSub").textContent = `${noun(s.left, "crys")} متاحة للبناء`;
   $("#wsWallet").innerHTML = `<span>${ICON.gem}${cnt(s.earned, "crys")} مكتسبة من الدرجات</span><span>${ICON.gem}${cnt(s.harvest, "crys")} من الحصاد</span><span>صُرف ${ar(s.spent)}</span>`;
-  $("#wsHarvest").innerHTML = hv && hv.running ? hvLine(g) : "";
-  $("#wsScene").innerHTML = baseSVG(g, b.built, { fresh, harvest: hv && hv.running && !hv.paused && hv.yld > 0 });
-  $("#wsScene").classList.toggle("dim", !!(hv && hv.paused));
-  $("#wsTitleChip").textContent = titleOf(s.built);
+  // أثناء الحصاد: العدّاد، وسطر «الخزنة الآن + الحصاد = …»، و«+٨ قيد الحصاد» تحت الخزنة. بعده ٩٠ ثانية: «حُفظت في خزنتكم»
+  const plan = running ? hvPlan(g, hv) : null;
+  $("#wsHarvest").innerHTML = running ? hvLine(g, "ws").replace('class="hv ', `class="${hvFresh(H) ? "hv-enter " : ""}hv `) + (hv.yld || hv.calm ? `<p class="hv-plan" data-hvplan="${g.id}">${plan.html}</p>` : "")
+    : hvSavedNow(H) ? hvSavedHTML(g) : "";
+  $("#wsLive").hidden = !running; $("#wsLive").dataset.hvlive = g.id;
+  if (running) $("#wsLive").textContent = `+${ar(plan.live)} قيد الحصاد`;
+  $("#wsScene").innerHTML = baseSVG(g, b.built, { fresh, harvest: running && hv.yld > 0, yld: hv ? hv.yld : 0, streak: calmStreak(g.id) });
+  $("#wsScene").dataset.hvscene = g.id;
+  $("#wsScene").classList.toggle("paused", !!(running && hv.paused));
+  $("#wsTitleChip").innerHTML = esc(titleOf(s.built)) + (calmStreak(g.id) >= 2 ? ` · سلسلة الهدوء ${ar(calmStreak(g.id))}` : "");
   if (document.activeElement !== $("#baseName")) $("#baseName").value = b.name;
   $("#embPick").innerHTML = Object.keys(EMBLEMS).map(k => `<button type="button" data-emb="${k}" aria-pressed="${embOf(g) === k}" aria-label="شعار">${embSVG(k, "currentColor")}</button>`).join("");
   $("#shopCount").textContent = `${ar(s.built)} من ${ar(MODULES.length)}`;
   $("#yieldBox").innerHTML = `<b>حصاد قاعدتكم: ${yld ? `${cnt(yld, "crys")} في كل درس` : "لا شيء بعد"}</b>
-    <span>حين يبدأ المعلّم الحصاد في الدرس، تحصد كل وحدة مبنيّة كريستالات تُضاف إلى خزنتكم. الوحدات الأكبر تحصد أكثر. وإذا علت الضوضاء أوقف المعلّم حصاد المجموعة حتى تهدأ.</span>`;
+    <span>حين يبدأ المعلّم الحصاد، تحصد قاعدتكم محصولها كاملًا ما دمتم هادئين، ومعه درع الهدوء (+١) إن لم يتوقّف حصادكم أبدًا. وإن علت الضوضاء نبّهكم المعلّم، ثم قد يوقف حصادكم قليلًا فينقص بقدر وقت التوقّف.</span>`;
   const last = MODULES.find(m => m.id === fresh) || next || MODULES[MODULES.length - 1];
   $("#fact").innerHTML = `<b>هل تعلم؟</b> ${esc(last.fact)}`;
   let prevName = "";
@@ -1165,12 +1598,14 @@ function toast(msg, undo) {
 setConn(false);
 applyRole();
 show(studentSide() ? "map" : "hq");
-// لوحة المعلّم تتحدّث كل ٣ ثوانٍ، وأجهزة الطلاب كل ١٥ ثانية حتى لا يزدحم السكربت، ولا تحديث والصفحة مخفية
+// لوحة المعلّم تتحدّث كل ٣ ثوانٍ، وأجهزة الطلاب كل ١٥ ثانية حتى لا يزدحم السكربت، ولا تحديث والصفحة مخفية.
+// أثناء الحصاد تتحدّث صفحة الكواكب (شاشة العرض) كل ٥ ثوانٍ، فيصل الإيقاف والتنبيه سريعًا.
+const pollEvery = () => canWrite && token ? 3000 : view === "map" && HV.live && HV.live.running ? 5000 : 15000;
 if (SYNC) {
   let polling = false, last = 0;
   const once = async () => { polling = true; last = Date.now(); try { await (canWrite && token && HOOK.poll ? HOOK.poll() : pollPublic()); } finally { polling = false; } };
   const loop = async () => {
-    if (!document.hidden && !polling && Date.now() - last >= (canWrite && token ? 3000 : 15000)) await once();
+    if (!document.hidden && !polling && Date.now() - last >= pollEvery()) await once();
     setTimeout(loop, 500);
   };
   loop();

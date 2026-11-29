@@ -162,7 +162,7 @@ function handle_(d) {
     const st = grades_();
     write_("grades2", { rev: st.rev + 1, epoch: newId_().slice(0, 8), m: {} });
     GIDS.forEach(g => write_("base:" + g, { built: [], name: "", emblem: "" }));
-    write_("harvest", { live: null, done: {} });
+    write_("harvest", { live: null, done: {}, calm: {}, lit: {} });
     const p = read_("public") || {};
     write_("public", cleanPublic_({ open: p.open, titles: [], earned: {} }));
     return { ok: true };
@@ -177,7 +177,11 @@ function handle_(d) {
       write_("base:" + g, { built: (Array.isArray(o.built) ? o.built : []).filter((x, i, a) => COSTS[x] != null && a.indexOf(x) === i),
         name: cleanName_(o.name), emblem: EMBLEMS.indexOf(o.emblem) >= 0 ? o.emblem : "" });
     });
-    if (d.harvestDone && typeof d.harvestDone === "object") write_("harvest", { live: null, done: cleanDone_(d.harvestDone) });
+    if (d.harvestDone && typeof d.harvestDone === "object") {
+      const done = cleanDone_(d.harvestDone);
+      // نسخة قديمة بلا درع الهدوء: لا دروع
+      write_("harvest", { live: null, done: done, calm: cleanCalm_(d.harvestCalm || {}, done), lit: cleanLit_(d.harvestLit || {}, done) });
+    }
     if (d.public && typeof d.public === "object") write_("public", cleanPublic_(d.public));
     return { ok: true, rev: st.rev, epoch: st.epoch };
   }
@@ -311,12 +315,23 @@ function since_(st, since) {
 }
 
 /* ---------------- الحصاد ---------------- */
-// live: { act, running, start, stop, dur (دقائق)، yield: {g: محصول القاعدة}, paused: {g: [[من، إلى أو null]]} }
-// done: { "<الكوكب>": { g1: n, ... } } كريستالات الحصاد المحفوظة لكل مجموعة في كل كوكب
+// قاعدة الحصاد (العدل للمجموعة الهادئة):
+//   حصاد المجموعة = محصول قاعدتها × (وقتها غير الموقوف ÷ الوقت الفعلي للحصاد من البدء حتى ينهيه المعلّم)
+//   فالمجموعة التي لم يُوقف حصادها أبدًا تأخذ محصولها كاملًا مهما كان طول الحصاد، ولا يزيد أحد على محصوله.
+//   ودرع الهدوء: كريستالة واحدة لكل مجموعة لم يُوقف حصادها أبدًا في هذا الحصاد، ولو لم تكن لها وحدات.
+//   «التنبيه» يضيء إطار المجموعة عند الطلاب ١٥ ثانية، بلا أي خصم.
+// live: { act, running, start, stop, yield: {g: محصول القاعدة عند البدء}, paused: {g: [[من، إلى أو null]]},
+//         warn: {g: وقت آخر تنبيه}, amounts: {g} و calm: {g: 0/1} بعد الإنهاء }
+// done: { "<الكوكب>": { g1: n, ... } } كريستالات الحصاد المحفوظة، calm: { "<الكوكب>": { g1: 0/1 } } درع الهدوء،
+// lit: { "<الكوكب>": 1 } بلغ «خزّان الفصل» ٨٠٪ فأضاء طريق الكواكب (للزينة فقط)
+const FILL_MIN = 20;        // العدّاد الحيّ عند الطلاب يمتلئ خلال أول ٢٠ دقيقة هادئة (للعرض فقط، لا يغيّر الحساب)
+const WARN_MS = 15000;      // مدة إضاءة التنبيه
+const TANK_SHARE = 0.8;     // خزّان الفصل: نسبة مجموع المحاصيل والدروع التي تضيء طريق الكواكب
 
 function harvestStore_() {
   const h = read_("harvest") || {};
-  return { live: h.live || null, done: cleanDone_(h.done || {}) };
+  const done = cleanDone_(h.done || {});
+  return { live: h.live || null, done: done, calm: cleanCalm_(h.calm || {}, done), lit: cleanLit_(h.lit || {}, done) };
 }
 
 function cleanDone_(done) {
@@ -328,38 +343,64 @@ function cleanDone_(done) {
   });
   return out;
 }
+function cleanCalm_(calm, done) {
+  const out = {};
+  Object.keys(done).forEach(a => { out[a] = {}; GIDS.forEach(g => { out[a][g] = Number(((calm || {})[a] || {})[g]) ? 1 : 0; }); });
+  return out;
+}
+function cleanLit_(lit, done) {
+  const out = {};
+  Object.keys(done).forEach(a => { if (Number((lit || {})[a])) out[a] = 1; });
+  return out;
+}
 
 function harvestTotals_() {
   const h = harvestStore_(), t = {};
   GIDS.forEach(g => { t[g] = 0; });
-  Object.keys(h.done).forEach(a => GIDS.forEach(g => { t[g] += h.done[a][g] || 0; }));
+  Object.keys(h.done).forEach(a => GIDS.forEach(g => { t[g] += (h.done[a][g] || 0) + (h.calm[a][g] || 0); }));
   return t;
 }
 
 function publicHarvest_() {
   const h = harvestStore_();
-  return { live: h.live, done: h.done, total: harvestTotals_() };
+  return { live: h.live, done: h.done, calm: h.calm, lit: h.lit, total: harvestTotals_(), fill: FILL_MIN, warnMs: WARN_MS };
 }
 
-// نفس الحساب في الصفحة: المحصول × (الدقائق غير الموقوفة ÷ المدة الكاملة)، ولا يزيد على المحصول
+function pausedMs_(H, g, end) {
+  let ms = 0;
+  ((H.paused || {})[g] || []).forEach(p => {
+    const a = Math.max(p[0], H.start), b = Math.min(p[1] == null ? end : p[1], end);
+    if (b > a) ms += b - a;
+  });
+  return ms;
+}
+
+// المحصول × (الوقت غير الموقوف ÷ الوقت الفعلي للحصاد)، ولا يزيد على المحصول. الصفحة تعرض النتيجة نفسها.
 function harvestAmounts_(H, now) {
-  const end = H.running ? now : (H.stop || now), full = Math.max(1, Number(H.dur) || 30) * 60000, out = {};
+  const end = H.running ? now : (H.stop || now), el = Math.max(0, end - H.start), out = {};
   GIDS.forEach(g => {
-    let ms = end - H.start;
-    ((H.paused || {})[g] || []).forEach(p => {
-      const a = Math.max(p[0], H.start), b = Math.min(p[1] == null ? end : p[1], end);
-      if (b > a) ms -= b - a;
-    });
-    const frac = Math.max(0, Math.min(1, ms / full));
-    out[g] = Math.floor((Number((H.yield || {})[g]) || 0) * frac + 1e-9);
+    const y = Math.max(0, Number((H.yield || {})[g]) || 0);
+    const frac = el > 0 ? Math.max(0, Math.min(1, (el - pausedMs_(H, g, end)) / el)) : 1;
+    out[g] = Math.min(y, Math.floor(y * frac + 1e-9));
   });
   return out;
+}
+// درع الهدوء: ١ لكل مجموعة لم يُوقف حصادها ولا مرة
+function harvestCalm_(H) {
+  const out = {};
+  GIDS.forEach(g => { out[g] = ((H.paused || {})[g] || []).length ? 0 : 1; });
+  return out;
+}
+// خزّان الفصل: هل بلغ مجموع الحصاد والدروع ٨٠٪ من مجموع المحاصيل والدروع الممكنة؟
+function tankLit_(H, amounts, calm) {
+  let got = 0, cap = 0;
+  GIDS.forEach(g => { got += (amounts[g] || 0) + (calm[g] || 0); cap += (Number((H.yield || {})[g]) || 0) + 1; });
+  return cap > 0 && got >= Math.ceil(cap * TANK_SHARE) ? 1 : 0;
 }
 
 function harvestOp_(d) {
   const h = harvestStore_(), now = Date.now(), op = String(d.op || "");
   const H = h.live;
-  const mins = m => Math.max(1, Math.min(240, Math.round(Number(m) || 30)));
   if (op === "start") {
     const act = Math.round(Number(d.act));
     if (!(act >= 0 && act < N_ACT)) return { ok: false, error: "act" };
@@ -367,33 +408,38 @@ function harvestOp_(d) {
     if (h.done[act]) return { ok: false, error: "done" };   // حصاد واحد لكل كوكب. للإعادة: تراجع أولًا
     const yld = {};
     GIDS.forEach(g => { yld[g] = base_(g).built.reduce((s, x) => s + (YIELDS[x] || 0), 0); });
-    h.live = { act: act, running: true, start: now, stop: 0, dur: mins(d.minutes), yield: yld, paused: {} };
-  } else if (op === "pause" || op === "resume") {
+    h.live = { act: act, running: true, start: now, stop: 0, yield: yld, paused: {}, warn: {} };
+  } else if (op === "pause" || op === "resume" || op === "warn") {
     const g = String(d.group || "");
     if (!H || !H.running) return { ok: false, error: "notrunning" };
     if (!GROUP_CODES[g]) return { ok: false, error: "group" };
+    H.paused = H.paused || {}; H.warn = H.warn || {};
     const list = H.paused[g] = H.paused[g] || [];
     const open = list.length && list[list.length - 1][1] == null;
-    if (op === "pause" && !open) list.push([now, null]);
+    if (op === "warn") { if (open) return { ok: false, error: "paused" }; H.warn[g] = now; }
+    if (op === "pause" && !open) { list.push([now, null]); delete H.warn[g]; }
     if (op === "resume" && open) list[list.length - 1][1] = now;
-  } else if (op === "duration") {
-    if (!H || !H.running) return { ok: false, error: "notrunning" };
-    H.dur = mins(d.minutes);
   } else if (op === "stop") {
     if (!H || !H.running) return { ok: false, error: "notrunning" };
-    GIDS.forEach(g => { const l = H.paused[g] || []; if (l.length && l[l.length - 1][1] == null) l[l.length - 1][1] = now; });
-    H.running = false; H.stop = now;
+    GIDS.forEach(g => { const l = (H.paused || {})[g] || []; if (l.length && l[l.length - 1][1] == null) l[l.length - 1][1] = now; });
+    H.running = false; H.stop = now; H.warn = {};
     H.amounts = harvestAmounts_(H, now);
+    H.calm = harvestCalm_(H);
     h.done[H.act] = H.amounts;
+    h.calm[H.act] = H.calm;
+    if (tankLit_(H, H.amounts, H.calm)) h.lit[H.act] = 1; else delete h.lit[H.act];
   } else if (op === "undo") {
     const act = Math.round(Number(d.act));
     if (H && H.running && H.act === act) h.live = null;   // إلغاء حصاد جارٍ دون حفظ
-    delete h.done[act];
+    delete h.done[act]; delete h.calm[act]; delete h.lit[act];
     if (h.live && !h.live.running && h.live.act === act) h.live = null;
-  } else if (op === "set") {
+  } else if (op === "set") {   // تصحيح المعلّم: كريستالات الحصاد ودرع الهدوء لكل مجموعة
     const act = Math.round(Number(d.act));
     if (!(act >= 0 && act < N_ACT) || !h.done[act]) return { ok: false, error: "act" };
-    GIDS.forEach(g => { if (d.amounts && g in d.amounts) h.done[act][g] = Math.max(0, Math.min(500, Math.round(Number(d.amounts[g]) || 0))); });
+    GIDS.forEach(g => {
+      if (d.amounts && g in d.amounts) h.done[act][g] = Math.max(0, Math.min(500, Math.round(Number(d.amounts[g]) || 0)));
+      if (d.calm && g in d.calm) h.calm[act][g] = Number(d.calm[g]) ? 1 : 0;
+    });
   } else return { ok: false, error: "op" };
   write_("harvest", h);
   return { ok: true, harvest: publicHarvest_(), now: now };
