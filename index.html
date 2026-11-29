@@ -50,7 +50,15 @@ button{cursor:pointer}
 .brand h1{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(28px,4.6vw,42px);line-height:1.05;color:#fff}
 .brand h1 span{color:var(--gold)}
 .status{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--ink-mut)}
-.status i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint);animation:tw 2s infinite}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--rose);box-shadow:0 0 8px var(--rose)}
+.status[data-st="on"] i{background:var(--mint);box-shadow:0 0 8px var(--mint);animation:tw 2s infinite}
+.status[data-st="lost"] i{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.status[data-st="none"] i{background:var(--ink-dim);box-shadow:none}
+.status[data-st="off"],.status[data-st="lost"]{color:#ffd0da}
+.save-badge{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:rgba(0,0,0,.3);font-size:12.5px;font-weight:700;white-space:nowrap;color:var(--ink-mut)}
+.save-badge[data-st="ok"]{color:#c8fbe9;border-color:rgba(79,227,181,.55);background:rgba(79,227,181,.12)}
+.save-badge[data-st="busy"]{color:#ffe7a8;border-color:rgba(255,201,77,.5)}
+.save-badge[data-st="bad"]{color:#fff;border-color:var(--rose);background:rgba(255,107,139,.28)}
 .tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--line)}
 .tab{border:0;background:none;padding:8px 14px;border-radius:10px;font-weight:600;font-size:15px;color:var(--ink-mut);display:flex;align-items:center;gap:7px;white-space:nowrap}
 .tab svg{width:18px;height:18px}
@@ -82,10 +90,10 @@ main{max-width:1200px;margin:0 auto}
 .gc-rank.r1{color:var(--gold);text-shadow:0 0 16px rgba(255,201,77,.6)}
 .gc-mini{margin:10px -6px 6px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .gc-mini svg{display:block;width:100%;height:auto}
-.gc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.gc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
 .gc-stats div{padding:5px 2px;border-radius:10px;background:rgba(0,0,0,.25)}
 .gc-stats b{display:block;font-family:var(--f-display);font-weight:400;font-size:20px;line-height:1.2}
-.gc-stats span{font-size:11px;color:var(--ink-mut)}
+.gc-stats span{font-size:11px;color:var(--ink-mut);line-height:1.25;display:block}
 .gc-bar{height:6px;border-radius:6px;background:rgba(0,0,0,.4);overflow:hidden;margin-top:8px}
 .gc-bar i{display:block;height:100%;background:var(--g);border-radius:6px;transition:width 1.4s cubic-bezier(.25,.9,.3,1)}
 
@@ -114,6 +122,7 @@ main{max-width:1200px;margin:0 auto}
 .rank.r3{background:linear-gradient(180deg,#ffcfa6,#d9884a);color:#3b1c05;border-color:transparent}
 .who{border:0;background:none;padding:0;text-align:start;min-width:0;display:grid;line-height:1.25}
 .who span{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .short{display:none}
 .who small{font-size:12px;color:var(--gold);font-weight:600}
 .who:hover span{text-decoration:underline;text-decoration-color:var(--g)}
 .track{position:relative;height:34px;border-radius:10px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
@@ -194,23 +203,67 @@ main{max-width:1200px;margin:0 auto}
 .item.built{border-color:color-mix(in srgb,var(--g) 50%,transparent);background:color-mix(in srgb,var(--g) 10%,transparent)}
 .item.built .ic{background:color-mix(in srgb,var(--g) 25%,transparent)}
 .done-tag{font-size:13px;font-weight:700;color:var(--g);white-space:nowrap}
-.my-perks{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--g) 12%,transparent);border:1px solid color-mix(in srgb,var(--g) 45%,transparent);font-size:13px;line-height:1.6}
-.my-perks b{font-size:15px;color:var(--g)}
-.my-perks span{color:var(--ink-mut)}
-.perks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.my-perks .perks{margin-top:0}
-.perk{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid color-mix(in srgb,var(--g) 60%,transparent);background:color-mix(in srgb,var(--g) 18%,transparent);color:#fff}
-button.perk{cursor:pointer}
-.perk.used{opacity:.45;text-decoration:line-through;background:transparent}
+.my-yield{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--g) 12%,transparent);border:1px solid color-mix(in srgb,var(--g) 45%,transparent);font-size:13px;line-height:1.6}
+.my-yield b{font-size:15px;color:var(--g)}
+.my-yield span{color:var(--ink-mut)}
+.item .yield-line{color:#cfefff;display:flex;align-items:center;gap:4px}
+.item .yield-line svg{width:13px;height:13px;flex:none}
+.item.next{border-color:color-mix(in srgb,var(--sky) 55%,transparent)}
 .update-bar{position:fixed;top:12px;left:50%;translate:-50% 0;z-index:40;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-radius:14px;background:#0f1838;border:1px solid var(--mint);box-shadow:0 12px 30px rgba(0,0,0,.5);font-weight:600;max-width:calc(100vw - 24px)}
 .update-bar button{height:36px;padding:0 14px;border:0;border-radius:10px;font-weight:700;cursor:pointer;color:#06372a;background:var(--mint)}
-.perk-act{margin:0 0 10px;font-size:13px;color:var(--ink-mut)}
-.perk-act b{color:var(--gold)}
-.perk-none{font-size:12px;color:var(--ink-dim)}
-.item .perk-line{color:#d9e4ff}
-.item .perk-line b{display:inline;font-size:inherit;color:var(--g);font-weight:700}
 .fact{margin:0;padding:10px 12px;border-radius:12px;background:rgba(108,196,255,.08);border:1px dashed rgba(108,196,255,.35);font-size:13px;color:#cfe8ff}
 .fact b{color:var(--sky)}
+.ws-wallet{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-mut)}
+.ws-wallet span{display:inline-flex;align-items:center;gap:4px}
+.ws-wallet svg{width:13px;height:13px}
+.ws-tools{display:flex;flex-wrap:wrap;gap:8px}
+.ws-scene-art{transition:filter .6s}
+.ws-scene-art.dim{filter:saturate(.45) brightness(.8)}
+.scene .rise{transform-box:fill-box;transform-origin:50% 50%;animation:rise 4.2s ease-in infinite;opacity:0}
+@keyframes rise{0%{transform:translateY(20px) scale(.6);opacity:0}25%{opacity:.95}100%{transform:translateY(-150px) scale(1);opacity:0}}
+/* ---------- الحصاد ---------- */
+.hv{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;margin-top:8px;padding:7px 10px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid color-mix(in srgb,var(--g) 45%,transparent);text-align:start}
+.hv-ic svg{width:20px;height:20px;display:block}
+.hv.on .hv-ic svg{animation:hvp 2.4s ease-in-out infinite}
+@keyframes hvp{50%{transform:translateY(-3px)}}
+.hv-t{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;font-size:13px;min-width:0}
+.hv-word{color:#b9f3ff;font-weight:700}
+.hv-n{color:var(--ink-mut);font-size:12px;white-space:nowrap}
+.hv-n span{font-family:var(--f-display);font-size:19px;color:#b9f3ff}
+.hv-bar{grid-column:1/-1;height:6px;border-radius:6px;background:rgba(0,0,0,.45);overflow:hidden}
+.hv-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#4cc3e8,#b9f3ff);transition:width 1s linear}
+.hv.paused{border-color:rgba(255,201,77,.45);background:rgba(255,201,77,.08)}
+.hv.paused .hv-word{color:#ffe7a8;font-weight:600}
+.hv.paused .hv-bar i{background:rgba(255,201,77,.55)}
+.hv.idle{grid-template-columns:1fr;color:var(--ink-dim);font-size:12px}
+#wsHarvest .hv{margin:0;border-radius:0;border-width:0 0 1px;padding:10px 14px}
+#wsHarvest .hv-t{font-size:15px}
+.map-hv{margin-top:14px;padding:14px 16px}
+.hv-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:6px}
+.hv-head svg{width:22px;height:22px}
+.hv-head b{font-family:var(--f-display);font-weight:400;font-size:20px}
+.hv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.hv-cell{padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid var(--line)}
+.hv-cell .lg-head{color:var(--g)}
+.hv-panel{padding:14px 16px;margin-top:10px}
+.hv-ctl-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;justify-content:space-between}
+.hv-ctl-top .h2{display:flex;align-items:center;gap:8px}
+.hv-ctl-top .h2 svg{width:24px;height:24px}
+.hv-ctl-top > div:first-child{flex:1 1 320px}
+.hv-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;flex:1 1 480px}
+.field .lbl{font-size:12px;font-weight:600;color:var(--ink-mut)}
+.field select{height:44px;border-radius:12px;border:1px solid var(--line-2);padding:0 10px;background:#0b1230;font-weight:600;font-size:15px}
+.hv-state{margin:10px 0 0;font-size:14px;font-weight:600;color:#cfefff}
+.hv-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.hv-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:10px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+.hv-row .lg-head{color:var(--g)}
+.hv-row .hv{grid-column:1/-1;grid-row:2;margin:0}
+.hv-row .btn{grid-row:1;grid-column:2;height:38px}
+.hv-row .btn[aria-pressed="true"]{box-shadow:0 0 0 2px rgba(255,201,77,.5)}
+table.hv-done{min-width:560px}
+.hv-in{width:64px;height:34px;border-radius:8px;border:1px solid var(--line-2);background:rgba(0,0,0,.35);text-align:center;font-weight:700}
+.hq-warn{display:flex;flex-wrap:wrap;gap:6px 14px}
+.linkish{border:0;background:none;padding:0;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- evaluation ---------- */
 .eval-bar{display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding:14px 16px}
@@ -228,6 +281,8 @@ button.perk{cursor:pointer}
 .rule .ri{width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
 .rule .ri svg{width:15px;height:15px}
 .rule b{color:var(--gold)}
+.rule > span:last-child{min-width:0}
+@media (max-width:640px){.rule{border-radius:14px}}
 .ev-group{margin-top:18px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 .ev{padding:12px 14px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:inset 3px 0 0 var(--g)}
@@ -252,6 +307,22 @@ button.perk{cursor:pointer}
 .star.on svg{fill:var(--gold)}
 .roster-note{margin:8px 0 0;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:600;line-height:1.6;background:rgba(255,201,77,.1);border:1px solid rgba(255,201,77,.45);color:#ffe7a8}
 .roster-note.ok{background:rgba(79,227,181,.1);border-color:rgba(79,227,181,.45);color:#c8fbe9}
+.roster-note.bad{background:rgba(255,107,139,.16);border-color:var(--rose);color:#ffe0e7}
+.roster-note.bad::before{content:"⚠ ";font-weight:700}
+.eval-warn{margin:10px 0 0;padding:8px 12px;border-radius:12px;font-size:14px;font-weight:600}
+.eval-warn:empty{display:none}
+.eval-warn.warn{background:rgba(255,201,77,.1);border:1px solid rgba(255,201,77,.45);color:#ffe7a8}
+.eval-warn.ok{color:#c8fbe9}
+.ev-flag{flex:none;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;color:#3a2600;background:var(--gold);white-space:nowrap}
+.ev.missing{border-color:rgba(255,201,77,.55)}
+.ev-clear{flex:none;height:28px;padding:0 9px;border-radius:8px;border:1px solid var(--line-2);background:rgba(0,0,0,.25);font-size:12px;font-weight:600;color:var(--ink-mut)}
+.ev-clear:hover{color:#fff;border-color:var(--rose)}
+.ev-toggle{border:0;background:none;padding:0;cursor:pointer;font:inherit;font-weight:700;font-size:14px;color:var(--g)}
+.ev-toggle .chev{display:inline-block;transition:transform .2s;color:var(--ink-mut)}
+.ev-group.closed .chev{transform:rotate(90deg)}
+.left-count{font-size:12.5px;font-weight:700;color:#c8fbe9}
+.left-count.warn{color:#ffe7a8}
+#evalGroups.blocked .cards{opacity:.45}
 .res-note{font-size:13px;font-weight:600;color:var(--ink-mut)}
 .gres-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-bottom:8px;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--g) 10%,transparent);border:1px solid color-mix(in srgb,var(--g) 35%,transparent)}
 .gres{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink-mut)}
@@ -267,6 +338,16 @@ th{font-size:12px;font-weight:600;color:var(--ink-mut);background:rgba(0,0,0,.3)
 td.nm{text-align:start;font-weight:600;white-space:nowrap}
 td.nm button{border:0;background:none;padding:0;font-weight:600}
 td.tot{font-family:var(--f-display);font-size:19px;color:var(--gold)}
+td.miss{color:#ffe7a8}
+td.miss sup{color:var(--gold);font-weight:700;margin-inline-start:2px}
+.rchips{display:inline-flex;flex-wrap:wrap;gap:3px;justify-content:center}
+.rchip{display:inline-block;min-width:34px;padding:1px 6px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(255,255,255,.06);color:var(--ink-dim)}
+.rchip.r-w{background:rgba(79,227,181,.2);color:#c8fbe9}
+.rchip.r-d{background:rgba(255,201,77,.18);color:#ffe7a8}
+.rchip.r-x{background:rgba(255,107,139,.18);color:#ffd0da}
+.ask{max-width:520px;margin:auto}
+.ask p{line-height:1.8;font-size:15px}
+.ask-in{width:100%;height:48px;border-radius:12px;border:1px solid var(--line-2);background:rgba(0,0,0,.4);text-align:center;font-size:20px;font-weight:700}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--g);margin-inline-end:6px;vertical-align:middle}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .codes.links{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -304,6 +385,8 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 
 .toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:30;padding:10px 18px;border-radius:14px;font-weight:600;background:rgba(11,18,48,.96);border:1px solid var(--gold);box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(16px);transition:.3s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
 .toast.show{opacity:1;transform:none}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px}
+.toast-undo{height:32px;padding:0 12px;border:0;border-radius:9px;font-weight:700;color:#251700;background:var(--gold)}
 
 /* ---------- جهة الطالب: خريطة الكواكب واللعب ---------- */
 .role-btn{border:1px dashed var(--line-2);background:rgba(0,0,0,.3);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink-mut);display:flex;align-items:center;gap:6px}
@@ -381,10 +464,21 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
   .ws{grid-template-columns:minmax(0,1fr)}
   .shop{max-height:none}
   .codes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
   :root{--rw:38px}
-  .lane,.scale{grid-template-columns:26px 92px minmax(0,1fr);gap:6px}
+  .lane,.scale{grid-template-columns:26px 112px minmax(0,1fr);gap:6px}
+  .who .full{display:none}
+  .who .short{display:block}
+  .pl .game-dot{display:none}
+  .pl.done{border-color:rgba(79,227,181,.6)}
+  .pl.done::after{content:"✓";position:absolute;top:2px;inset-inline-end:5px;font-size:11px;font-weight:700;color:var(--mint)}
+  .pl.has-open::before{content:"";position:absolute;bottom:5px;inset-inline-end:6px;width:6px;height:6px;border-radius:50%;background:var(--mint)}
+  .gc-stats{grid-template-columns:repeat(2,1fr)}
+  .hv-grid,.hv-rows{grid-template-columns:minmax(0,1fr)}
+  .hv-form .btn{flex:1 1 100%;justify-content:center}
+  .save-badge{font-size:11.5px;padding:0 9px}
   .rank{width:26px;height:26px;font-size:12px}
   .who span{font-size:12.5px}
   .race{padding:12px 10px}
@@ -429,7 +523,7 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
       <g class="ring"><ellipse cx="28" cy="28" rx="26" ry="8" fill="none" stroke="#ffc94d" stroke-width="2.4" transform="rotate(-20 28 28)"/><circle cx="52" cy="22" r="2.6" fill="#ffc94d"/></g>
     </svg>
     <div>
-      <p class="kicker" id="kicker">جهة الطالب · ٤ مجموعات · ٥ كواكب</p>
+      <p class="kicker" id="kicker">رحلة الفصل – ٥ كواكب</p>
       <h1>مهمة <span>الكواكب الخمسة</span></h1>
     </div>
   </div>
@@ -439,7 +533,7 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
       <button class="tab" role="tab" data-view="ws" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20v-6h5v6M10 20V9l5-4 4 4v11" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" fill="none"/></svg>ورشة البناء</button>
     </nav>
     <span style="display:flex;gap:10px;align-items:center">
-      <span class="status"><i></i><span id="statusTxt">الأنظمة تعمل</span></span>
+      <span class="status" id="status" data-st="off"><i></i><span id="statusTxt">غير متّصل</span></span>
     </span>
   </div>
 </header>
@@ -448,11 +542,12 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
   <!-- ===== جهة الطالب: الكواكب الخمسة ===== -->
   <section class="view" id="view-map" hidden>
     <div class="map panel corners">
-      <div class="map-head"><p class="kicker">رحلة الفصل</p><h2 class="h2">اختر كوكبك</h2><p class="sub">كل كوكب نشاط. يُفتح الكوكب حين يجهّزه المعلّم، فادخلوه والعبوا معًا.</p></div>
+      <div class="map-head"><p class="kicker">رحلة الفصل</p><h2 class="h2">اختر كوكبك</h2><p class="sub">في كل كوكب لعبة ونشاط للفصل. يُفتح الكوكب حين يجهّزه المعلّم، فادخلوه والعبوا معًا.</p></div>
       <div class="route" id="route"></div>
     </div>
+    <div class="panel map-hv" id="mapHarvest" hidden aria-live="off"></div>
     <div class="map-ws panel">
-      <div><b style="font-family:var(--f-display);font-weight:400;font-size:22px">ورشة بناء مجموعتكم</b><p class="sub" style="margin:0">ابنوا قاعدتكم الفضائية بالكريستالات التي كسبتموها في الأنشطة.</p></div>
+      <div><b style="font-family:var(--f-display);font-weight:400;font-size:22px">ورشة بناء مجموعتكم</b><p class="sub" style="margin:0">ابنوا قاعدتكم الفضائية بالكريستالات التي كسبتموها في الكواكب، وكلما كبرت قاعدتكم حصدت لكم كريستالات أكثر أثناء الدرس.</p></div>
       <button class="btn gold" type="button" id="toWs">ادخلوا الورشة</button>
     </div>
   </section>
@@ -473,6 +568,7 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
     <div id="wsPick">
       <div class="sec" style="margin-top:8px"><div><h2 class="h2">ورشة البناء</h2><p class="sub">اختاروا مجموعتكم، وأدخلوا رمز الدخول، وابنوا قاعدتكم الفضائية بالكريستالات التي كسبتموها.</p></div></div>
       <div class="ws-pick" id="pickGrid"></div>
+      <p class="roster-note warn" id="wsNoSync" hidden>الورشة تحتاج اتصالًا بجدول Google للتحقّق من رمز المجموعة، فلا يمكن البناء في هذه النسخة.</p>
     </div>
     <form class="lock panel corners" id="lock" hidden novalidate>
       <span class="emb" id="lockEmb"></span>
@@ -493,20 +589,22 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l6 6-6 14-6-14z" fill="#8fe9ff"/><path d="M12 2l6 6H6z" fill="#d8f8ff"/><path d="M12 22L6 8h12z" fill="#4cc3e8" opacity=".7"/></svg>
             <div><b id="wsCrys" class="num">٠</b><br><span id="wsCrysSub"></span></div>
           </div>
+          <div class="ws-wallet" id="wsWallet"></div>
         </div>
-        <div id="wsScene"></div>
+        <div id="wsHarvest" aria-live="off"></div>
+        <div id="wsScene" class="ws-scene-art"></div>
         <div class="ws-foot">
           <span class="title-chip" id="wsTitleChip"></span>
           <div class="custom">
             <input id="baseName" maxlength="24" placeholder="سمّوا قاعدتكم" aria-label="اسم القاعدة" autocomplete="off">
             <div class="emb-pick" id="embPick" role="group" aria-label="شعار المجموعة"></div>
           </div>
-          <button class="btn" type="button" id="wsLeave" style="margin-inline-start:auto">خروج</button>
+          <button class="btn" type="button" id="wsLeave" style="margin-inline-start:auto">خروج وقفل الورشة</button>
         </div>
       </div>
       <aside class="panel shop">
         <div class="shop-h"><b>قائمة البناء</b><span class="label" id="shopCount"></span></div>
-        <div class="my-perks" id="myPerks"></div>
+        <div class="my-yield" id="yieldBox"></div>
         <p class="fact" id="fact"></p>
         <div id="shop" style="display:grid;gap:8px"></div>
       </aside>
@@ -520,18 +618,14 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 <script>
 /* ===================== الإعدادات ===================== */
 const CONFIG = {
-  students: [
-    "سامي ناصر الهاشمي", "ياسر فهد المهيري", "مازن طارق السعدي", "رائد سالم الكندي", "باسل وليد الزهراني",
-    "نواف ماجد العتيبي", "هاني جاسم البلوشي", "زياد رامي الشامسي", "أنس كمال الحربي", "طلال منير القحطاني",
-    "عمار حسن الفارسي", "خالد سعيد المري", "يزن عادل الشمري", "معاذ راشد النعيمي", "فارس إياد المزروعي",
-    "حمزة بدر السويدي", "سلطان عمر الرميثي", "مهند فيصل الغامدي", "إياد صالح المطيري", "قصي نبيل الجابري"
-  ],
-  // أربع مجموعات: members أرقام الطلاب في القائمة أعلاه (من ٠)، code رمز دخول ورشة البناء
+  // أسماء وهمية تظهر فقط قبل أن تصل الأسماء الحقيقية من جدول «تقييم الفصل». لا يُحفظ عليها أي تقييم.
+  students: Array.from({ length: 20 }, (_, i) => "طالب وهمي " + String(i + 1).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d])),
+  // أربع مجموعات: members أرقام الطلاب في القائمة أعلاه (من ٠). رموز دخول الورشة في سكربت Google وحده.
   groups: [
-    { id: "g1", name: "الشهاب",  color: "#4fb8ff", code: "4821", emblem: "comet",   members: [0, 1, 2, 3, 4] },
-    { id: "g2", name: "المجرّة", color: "#b48cff", code: "7395", emblem: "galaxy",  members: [5, 6, 7, 8, 9] },
-    { id: "g3", name: "النيزك",  color: "#ff9a4d", code: "2164", emblem: "diamond", members: [10, 11, 12, 13, 14] },
-    { id: "g4", name: "السديم",  color: "#48e0a8", code: "5937", emblem: "star",    members: [15, 16, 17, 18, 19] }
+    { id: "g1", name: "الشهاب",  color: "#4fb8ff", emblem: "comet",   members: [0, 1, 2, 3, 4] },
+    { id: "g2", name: "المجرّة", color: "#b48cff", emblem: "galaxy",  members: [5, 6, 7, 8, 9] },
+    { id: "g3", name: "النيزك",  color: "#ff9a4d", emblem: "diamond", members: [10, 11, 12, 13, 14] },
+    { id: "g4", name: "السديم",  color: "#48e0a8", emblem: "star",    members: [15, 16, 17, 18, 19] }
   ],
   // game: صفحة لعبة الكوكب (بجانب هذه الصفحة). الكوكب بلا لعبة يبقى مقفلًا عند الطلاب حتى توضع فيه لعبة.
   planets: [
@@ -542,29 +636,29 @@ const CONFIG = {
     { name: "الكهرمان", c1: "#fff0b8", c2: "#ffb22e", c3: "#9a4e05", ring: false },
     { name: "اللؤلؤ",   c1: "#ffffff", c2: "#c9c2ff", c3: "#5b4bb5", ring: true  }
   ],
-  // بصمة الرقم السري للمعلّم خارج Claude (مثل GitHub)، لا الرقم نفسه. لتغييره: احسب بصمة الرقم الجديد بالدالة pinHash.
-  // رابط تطبيق الويب من Google Apps Script (ينتهي بـ /exec). إن وُضع، تُشارَك الكريستالات والقواعد والكواكب المفتوحة
-  // بين كل الأجهزة خارج Claude، ويصير الرقم السري للمعلّم هو المكتوب في السكربت. انظر google-apps-script.gs
-  // روابط الموقع على GitHub Pages، تظهر للمعلّم في قسم التقرير ليرسلها
+  // رابط صفحة الطلاب على GitHub Pages، يظهر للمعلّم في قسم التقرير ليرسله
   studentUrl: "https://loafbread12.github.io/-mine/",
-  teacherUrl: "https://loafbread12.github.io/-mine/teacher.html",
+  // رابط تطبيق الويب من Google Apps Script (ينتهي بـ /exec). منه تأتي الأسعار والكواكب المفتوحة والقواعد والحصاد. انظر google-apps-script.gs
   syncUrl: "https://script.google.com/macros/s/AKfycbxOvdI8cHAP2AwdEEdtCLE-USef_SQJvj362a_cNWW8SO1euBuqOyt1ZyGTWWerPQsDQw/exec",
   points: { att: { p: 3, l: 1, a: 0 }, morMax: 3, res: { w: 3, d: 2, x: 1 } }   // الحضور، الانضباط (نجوم)، نتيجة المجموعة
 };
-/* وحدات القاعدة الفضائية: كل نقطة = كريستالة واحدة، ومجموع الأسعار ٢١٠ من ٢٢٥ ممكنة */
+/* وحدات القاعدة الفضائية بترتيب البناء. cost السعر، yield ما تحصده الوحدة في درس حصاد كامل.
+   هذه قيم احتياطية فقط: السكربت هو المرجع، والصفحة تأخذ أسعاره حين تتّصل (انظر sim.py لضبطها). */
 const MODULES = [
-  { id: "pad",   name: "منصّة الهبوط",     cost: 10, perk: "أوّل الدور", perkText: "تختار المجموعة دورها في النشاط: تبدأ أوّلًا أو تؤجّل.", fact: "منصّة الهبوط أول ما يُبنى في أي قاعدة، فعليها تهبط المركبات بأمان." },
-  { id: "solar", name: "الألواح الشمسية",  cost: 12, perk: "طاقة إضافية", perkText: "دقيقتان إضافيتان في تحدٍّ واحد.", fact: "الألواح الشمسية تحوّل ضوء الشمس إلى كهرباء، وهي مصدر الطاقة في الفضاء." },
-  { id: "tank",  name: "خزّان الماء",      cost: 14, perk: "محاولة ثانية", perkText: "إعادة محاولة سؤال أو مهمة أخطأت فيها المجموعة.", fact: "الماء في الفضاء ثمين جدًّا، ويُعاد تنقيته واستعماله مرّات كثيرة." },
-  { id: "dome",  name: "القبّة الرئيسية",  cost: 16, perk: "درع القاعدة", perkText: "تُلغى خسارة نقطة واحدة في التحدّي.", fact: "القبّة شكل قويّ يتحمّل الضغط، لذلك تُصمَّم بها كثير من المباني." },
-  { id: "antenna", name: "هوائي الاتصال",  cost: 18, perk: "اتصال بالقيادة", perkText: "تلميح واحد من المعلّم.", fact: "الإشارة من القمر إلى الأرض تستغرق ثانية وثُلثًا تقريبًا." },
-  { id: "lab",   name: "مختبر الكريستال",  cost: 20, perk: "تبديل السؤال", perkText: "تستبدل المجموعة سؤالًا صعبًا بسؤال آخر.", fact: "الكريستالات تنمو بأشكال منتظمة لأن ذرّاتها تترتّب في نظام دقيق." },
-  { id: "scope", name: "المرصد",           cost: 22, perk: "رؤية بعيدة", perkText: "تعرف المجموعة موضوع النشاط القادم قبل غيرها.", fact: "التلسكوب يجمع ضوء النجوم البعيدة فنراها أوضح بكثير من العين." },
-  { id: "tower", name: "برج الإطلاق",      cost: 26, perk: "إطلاق مبكر", perkText: "تختار المجموعة المحطة أو التحدّي الذي تبدأ به.", fact: "تنطلق الصواريخ نحو الشرق غالبًا لتستفيد من دوران الأرض." },
-  { id: "sat",   name: "القمر الصناعي",    cost: 32, perk: "حذف إجابتين", perkText: "يحذف المعلّم إجابتين خاطئتين من سؤال اختيار.", fact: "الأقمار الصناعية تدور حول الأرض وتنقل الاتصالات وصور الطقس." },
-  { id: "beacon",name: "منارة النجوم",     cost: 40, perk: "حرّاس المجرّة", perkText: "لقب الشرف وشهادة من المعلّم في نهاية الفصل، ومضاعفة نقاط فوز المجموعة في تحدٍّ واحد.", fact: "المنارة تُرشد المركبات في الظلام، وهي تاج القاعدة المكتملة." }
+  { id: "pad",   name: "منصّة الهبوط",     cost: 13, yield: 2, fact: "منصّة الهبوط أول ما يُبنى في أي قاعدة، فعليها تهبط المركبات بأمان." },
+  { id: "solar", name: "الألواح الشمسية",  cost: 16, yield: 3, fact: "الألواح الشمسية تحوّل ضوء الشمس إلى كهرباء، وهي مصدر الطاقة في الفضاء." },
+  { id: "tank",  name: "خزّان الماء",      cost: 19, yield: 3, fact: "الماء في الفضاء ثمين جدًّا، ويُعاد تنقيته واستعماله مرّات كثيرة." },
+  { id: "dome",  name: "القبّة الرئيسية",  cost: 21, yield: 4, fact: "القبّة شكل قويّ يتحمّل الضغط، لذلك تُصمَّم بها كثير من المباني." },
+  { id: "antenna", name: "هوائي الاتصال",  cost: 24, yield: 4, fact: "الإشارة من القمر إلى الأرض تستغرق ثانية وثُلثًا تقريبًا." },
+  { id: "lab",   name: "مختبر الكريستال",  cost: 27, yield: 5, fact: "الكريستالات تنمو بأشكال منتظمة لأن ذرّاتها تترتّب في نظام دقيق." },
+  { id: "scope", name: "المرصد",           cost: 29, yield: 5, fact: "التلسكوب يجمع ضوء النجوم البعيدة فنراها أوضح بكثير من العين." },
+  { id: "tower", name: "برج الإطلاق",      cost: 34, yield: 6, fact: "تنطلق الصواريخ نحو الشرق غالبًا لتستفيد من دوران الأرض." },
+  { id: "sat",   name: "القمر الصناعي",    cost: 43, yield: 7, fact: "الأقمار الصناعية تدور حول الأرض وتنقل الاتصالات وصور الطقس." },
+  { id: "beacon",name: "منارة النجوم",     cost: 54, yield: 8, fact: "المنارة تُرشد المركبات في الظلام، وهي تاج القاعدة المكتملة." }
 ];
-const TITLES = [[0, "أرض خالية"], [1, "معسكر البداية"], [3, "محطّة ناشئة"], [5, "قاعدة متقدّمة"], [8, "مدينة فضائية"], [10, "عاصمة المجرّة"]];
+const DEFAULT_PRICE = {}, DEFAULT_YIELD = {};
+MODULES.forEach(m => { DEFAULT_PRICE[m.id] = m.cost; DEFAULT_YIELD[m.id] = m.yield; });
+const TITLES = [[0, "أرض خالية"], [1, "معسكر البداية"], [3, "محطّة ناشئة"], [5, "قاعدة متقدّمة"], [8, "مدينة فضائية"], [10, "عاصمة الفضاء"]];
 const EMBLEMS = {
   star: '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/>',
   comet: '<circle cx="15.5" cy="8.5" r="5"/><path d="M12 12L3 21M10.5 9.5 4 13M14.5 13.5 11 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none" style="stroke:inherit"/>',
@@ -576,25 +670,47 @@ const EMBLEMS = {
 };
 const N_ACT = CONFIG.planets.length, P = CONFIG.points;
 const MAX_ACT = Math.max(...Object.values(P.att)) + P.morMax + Math.max(...Object.values(P.res));
-const MAX_ALL = MAX_ACT * N_ACT;
+const MAX_ALL = MAX_ACT * N_ACT, CREW = 5;
 const MAX = { att: Math.max(...Object.values(P.att)) * N_ACT, mor: P.morMax * N_ACT, res: Math.max(...Object.values(P.res)) * N_ACT };
 const LABEL = { att: { p: "حاضر", l: "متأخر", a: "غائب" }, res: { w: "فاز", d: "تعادل", x: "خسر" }, mor: ["", "يحتاج إلى تحسين", "جيد", "ممتاز"] };
 const groupOf = i => CONFIG.groups.find(g => g.members.includes(i)) || CONFIG.groups[0];
-/* أسماء الطلاب الحقيقية تأتي من جدول «تقييم الفصل» (العمود H، والمجموعة في G) عبر السكربت، للمعلّم فقط.
-   لا تُكتب في هذا الملف، وتُحفظ على جهاز المعلّم وحده. */
-let rosterOn = false;
+const HOOK = {};   // دوال لوحة المعلّم (تُضاف في جزء المعلّم فقط)
 
 /* ===================== أدوات ===================== */
 const $ = s => document.querySelector(s);
-const ar = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const ar = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]).replace(/\./g, "٫");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* العدد والمعدود: ١ «كريستالة واحدة»، ٢ «كريستالتان»، ٣–١٠ جمع، ١١–٩٩ مفرد منصوب، والمئات تتبع آخر رقمين.
+   الصيغ: [واحد، مثنّى، جمع، مفرد ١١–٩٩، مفرد بعد المئة والصفر] */
+const W = {
+  pt:     ["نقطة واحدة", "نقطتان", "نقاط", "نقطة", "نقطة"],
+  crys:   ["كريستالة واحدة", "كريستالتان", "كريستالات", "كريستالة", "كريستالة"],
+  unit:   ["وحدة واحدة", "وحدتان", "وحدات", "وحدة", "وحدة"],
+  st:     ["طالب واحد", "طالبان", "طلاب", "طالبًا", "طالب"],
+  min:    ["دقيقة واحدة", "دقيقتان", "دقائق", "دقيقة", "دقيقة"],
+  planet: ["كوكب واحد", "كوكبان", "كواكب", "كوكبًا", "كوكب"],
+  grp:    ["مجموعة واحدة", "مجموعتان", "مجموعات", "مجموعة", "مجموعة"],
+  edit:   ["تعديل واحد", "تعديلان", "تعديلات", "تعديلًا", "تعديل"]
+};
+function formOf(n) {
+  n = Math.abs(Math.round(n));
+  if (n === 1) return 0;
+  if (n === 2) return 1;
+  const r = n >= 100 ? n % 100 : n;
+  if (n === 0 || (n >= 100 && r <= 2)) return 4;
+  return r <= 10 ? 2 : 3;
+}
+// العدد مع معدوده: cnt(٧، "pt") ← «٧ نقاط»
+function cnt(n, w) { const f = formOf(n); return f < 2 ? W[w][f] : `${ar(n)} ${W[w][f]}`; }
+// المعدود وحده حين يُكتب العدد منفصلًا فوقه: noun(١، "crys") ← «كريستالة»
+function noun(n, w) { const f = formOf(n); return f === 0 ? W[w][4] : W[w][f]; }
 const ICON = {
   star: '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-  heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="currentColor"/></svg>',
   shield: '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="currentColor"/><path d="M8 12l3 3 5-6" fill="none" stroke="#0b1230" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   cup: '<svg viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0zM7 5H4v1a3 3 0 0 0 3 3M17 5h3v1a3 3 0 0 1-3 3M10 14h4v3h-4zM8 20h8" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-  crys: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l6 6-6 14-6-14z" fill="#062430"/></svg>'
+  crys: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l6 6-6 14-6-14z" fill="#062430"/></svg>',
+  gem: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l6 6-6 14-6-14z" fill="#8fe9ff"/><path d="M12 2l6 6H6z" fill="#d8f8ff"/><path d="M12 22L6 8h12z" fill="#4cc3e8" opacity=".7"/></svg>'
 };
 const embSVG = (k, col) => `<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:${col || "var(--g)"};stroke:${col || "var(--g)"}">${EMBLEMS[k] || EMBLEMS.star}</svg>`;
 function rocketSVG(color, cls = "") {
@@ -614,195 +730,131 @@ function planetSVG(pl, cls = "orb") {
     <circle cx="30" cy="30" r="20" fill="url(#${id})"/><circle cx="23" cy="23" r="4" fill="#fff" opacity=".35"/>
     ${pl.ring ? `<path d="M57 22 A28 8 -18 0 1 3 36" fill="none" stroke="${pl.c1}" stroke-width="3"/>` : ""}</svg>`;
 }
+function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function ssGet(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } }
+function ssSet(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ===================== الحالة والحفظ ===================== */
-const KEY = "mohimmat-alkawakib-v2", OLD_KEY = "rehlat-alkawakib-v1", BKEY = "mohimmat-bases-v2";
-function blank() {
-  return { titles: Array(N_ACT).fill(""), dates: Array(N_ACT).fill(""),
-    gres: Array.from({ length: N_ACT }, () => ({})),   // نتيجة كل مجموعة في كل مهمة: w / d / x
-    open: Array(N_ACT).fill(true),                     // هل يرى الطلاب لعبة الكوكب
-    names: CONFIG.students.slice(),                    // لمطابقة الدرجات بالأسماء إن تغيّر ترتيب الطلاب
-    used: Array.from({ length: N_ACT }, () => ({})),   // القدرات التي استعملتها كل مجموعة في كل نشاط
-    s: CONFIG.students.map(() => Array.from({ length: N_ACT }, () => ({ att: null, mor: null }))) };
-}
-function normalize(d) {
-  const b = blank();
-  for (let a = 0; a < N_ACT; a++) { b.titles[a] = String((d.titles || [])[a] || ""); b.dates[a] = String((d.dates || [])[a] || ""); b.open[a] = (d.open || [])[a] !== false; }
-  // الدرجات تُطابَق بالاسم؛ ودرجات نسخة قديمة بلا أسماء لا تُنقل إلى قائمة الجدول
-  const from = i => Array.isArray(d.names) ? d.names.indexOf(CONFIG.students[i]) : (rosterOn ? -1 : i);
-  b.s.forEach((row, i) => row.forEach((e, a) => {
-    const k = from(i), o = (k < 0 ? null : (((d.s || [])[k] || [])[a])) || {};
-    e.att = o.att in P.att ? o.att : null;
-    e.mor = Number.isInteger(o.mor) && o.mor >= 0 ? Math.min(o.mor, P.morMax) : null;
-  }));
-  for (let a = 0; a < N_ACT; a++) CONFIG.groups.forEach(g => {
-    const u = ((d.used || [])[a] || {})[g.id];
-    if (Array.isArray(u)) b.used[a][g.id] = u.filter((x, k, arr) => MODULES.some(m => m.id === x) && arr.indexOf(x) === k);
-  });
-  for (let a = 0; a < N_ACT; a++) CONFIG.groups.forEach(g => {
-    let r = ((d.gres || [])[a] || {})[g.id];
-    if (!(r in P.res)) { // نسخة قديمة: النتيجة كانت لكل طالب، فنأخذ الأكثر تكرارًا في المجموعة
-      const c = {}; g.members.forEach(i => { const v = (((d.s || [])[i] || [])[a] || {}).res; if (v in P.res) c[v] = (c[v] || 0) + 1; });
-      r = Object.keys(c).sort((x, y) => c[y] - c[x])[0];
-    }
-    if (r in P.res) b.gres[a][g.id] = r;
-  });
-  return b;
-}
-function blankBase(g) { return { built: [], name: "", emblem: g.emblem }; }
+/* ===================== الحالة المشتركة ===================== */
+const SYNC = CONFIG.syncUrl || "";
+let localTeacher = false, canWrite = false, token = "";
+let pub = null;                                   // الملخّص العام من السكربت: الكواكب المفتوحة، الأسماء، كريستالات الدرجات
+let HV = { live: null, done: {}, total: {} };     // الحصاد: الجاري، والمحفوظ لكل كوكب، والمجموع لكل مجموعة
+let offset = 0;                                   // فرق ساعة الجهاز عن ساعة السكربت
+const snow = () => Date.now() + offset;
+let PRICE = Object.assign({}, DEFAULT_PRICE), YIELD = Object.assign({}, DEFAULT_YIELD), priceMismatch = false;
+function blankBase(g) { return { built: [], name: "", emblem: "" }; }
 function normBase(g, o) {
   o = o || {};
   const ids = MODULES.map(m => m.id);
   return { built: Array.isArray(o.built) ? o.built.filter((x, k, a) => ids.includes(x) && a.indexOf(x) === k) : [],
-    name: typeof o.name === "string" ? o.name.slice(0, 24) : "", emblem: o.emblem in EMBLEMS ? o.emblem : g.emblem };
+    name: typeof o.name === "string" ? o.name.slice(0, 24) : "", emblem: o.emblem in EMBLEMS ? o.emblem : "" };
 }
-function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
-function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-// الأسماء الحقيقية لا تُحفظ على الجهاز: تُحفظ الدرجات بلا أسماء، والأسماء تأتي من الجدول عند كل دخول
-const saveLocal = () => lsSet(KEY, rosterOn ? Object.assign({}, state, { names: [] }) : state);
-let state = (() => { const d = lsGet(KEY) || lsGet(OLD_KEY); return d && Array.isArray(d.s) ? normalize(d) : blank(); })();
+const BKEY = "mohimmat-bases-v3";
 let bases = (() => { const d = lsGet(BKEY) || {}; const o = {}; CONFIG.groups.forEach(g => o[g.id] = normBase(g, d[g.id])); return o; })();
-
-/* من المعلّم؟ داخل Claude: من يملك صلاحية تعديل الصفحة. خارجه (GitHub أو ملف على الجهاز): الكل طالب،
-   إلا من أدخل رقم المعلّم السري في هذا التبويب. */
-const inClaude = !!(window.claude && window.claude.use);
-let localTeacher = false;
-let remoteDb = null, canWrite = localTeacher, pushTimer = 0, gradesChain = Promise.resolve(), lastJSON = "";
-const baseChain = {}, baseJSON = {};
-function save() { saveLocal(); pushGrades(); pushPublic(); pushSheet(); }
-
-/* ===================== ربط جدول Google (خارج Claude) ===================== */
-const SYNC = !inClaude && CONFIG.syncUrl ? CONFIG.syncUrl : "";
-let teacherPin = "", pub = null;
+const embOf = g => bases[g.id].emblem || g.emblem;
 const pendingBase = {};
+
+/* حالة الاتصال: «غير متّصل» حتى أول تحديث ناجح، ثم تعكس كل نجاح وفشل */
+let everConnected = false;
+function setConn(ok) {
+  const el = $("#status"); if (!el) return;
+  if (ok) everConnected = true;
+  const st = !SYNC ? "none" : ok ? "on" : everConnected ? "lost" : "off";
+  el.dataset.st = st;
+  $("#statusTxt").textContent = { none: "غير مربوط بالجدول", on: "متّصل بجدول Google", lost: "انقطع الاتصال، نحاول من جديد", off: "غير متّصل" }[st];
+}
+
 async function sheetGet(q) {
   const r = await fetch(SYNC + (SYNC.includes("?") ? "&" : "?") + q + "&t=" + Date.now(), { cache: "no-store" });
   return r.json();
 }
 async function sheetPost(body) {
-  const r = await fetch(SYNC, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
-  return r.json();
-}
-async function pollSheet() {
-  if (!SYNC) return;
+  const ctl = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 25000) : 0;
   try {
-    const d = await sheetGet("action=state");
-    if (!d || !d.ok) return;
-    $("#statusTxt").textContent = "متّصل بجدول Google";
-    if (d.public) pub = d.public;
-    let changed = !canWrite;
-    if (d.bases) CONFIG.groups.forEach(g => {
-      if (!d.bases[g.id] || pendingBase[g.id]) return;
-      const nb = normBase(g, d.bases[g.id]);
-      if (JSON.stringify(nb) !== JSON.stringify(bases[g.id])) { bases[g.id] = nb; changed = true; }
-    });
-    lsSet(BKEY, bases);
-    if (changed) rerender();
-  } catch (e) { $("#statusTxt").textContent = "غير متّصل بالجدول"; }
+    const r = await fetch(SYNC, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined });
+    return await r.json();
+  } finally { clearTimeout(timer); }
 }
-function saveBase(gid) {
-  lsSet(BKEY, bases);
-  if (SYNC) {
-    const g = CONFIG.groups.find(x => x.id === gid);
-    pendingBase[gid] = (pendingBase[gid] || 0) + 1;
-    const done = () => { pendingBase[gid]--; };
-    return sheetPost({ type: "base", group: gid, base: bases[gid], code: g.code, key: localTeacher ? teacherPin : "" })
-      .then(d => { done(); if (d && d.ok) return true; if (d && d.error === "crystals") toast("الكريستالات لا تكفي حسب الجدول"); return false; }, () => { done(); return false; });
+// البيانات العامة من السكربت (للطلاب والمعلّم): الأسعار، الملخّص، القواعد، الحصاد
+function gotPublic(d) {
+  if (!d || !d.ok) return false;
+  if (typeof d.now === "number") offset = d.now - Date.now();
+  if (d.public) pub = d.public;
+  if (d.harvest) HV = { live: d.harvest.live || null, done: d.harvest.done || {}, total: d.harvest.total || {} };
+  if (d.prices && typeof d.prices === "object") {
+    priceMismatch = MODULES.some(m => Number(d.prices[m.id]) !== DEFAULT_PRICE[m.id] || (d.yields && Number(d.yields[m.id]) !== DEFAULT_YIELD[m.id]))
+      || (Array.isArray(d.order) && d.order.join() !== MODULES.map(m => m.id).join());
+    MODULES.forEach(m => { if (Number(d.prices[m.id]) >= 0) PRICE[m.id] = Number(d.prices[m.id]); if (d.yields && Number(d.yields[m.id]) >= 0) YIELD[m.id] = Number(d.yields[m.id]); });
+    if (priceMismatch && !gotPublic.warned) { gotPublic.warned = true; console.warn("أسعار السكربت أو محصوله تختلف عن القيم المكتوبة في الصفحة: تُستعمل قيم السكربت."); }
   }
-  if (!remoteDb) return Promise.resolve(true);
-  const json = JSON.stringify(bases[gid]);
-  baseJSON[gid] = json;
-  const p = (baseChain[gid] || Promise.resolve()).then(() => remoteDb.doc("bases/" + gid).set({ json, at: Date.now() })).then(() => true, () => false);
-  baseChain[gid] = p;
-  return p;
+  if (d.bases) CONFIG.groups.forEach(g => { if (d.bases[g.id] && !pendingBase[g.id]) bases[g.id] = normBase(g, d.bases[g.id]); });
+  lsSet(BKEY, bases);
+  setConn(true);
+  return true;
 }
-function rerender() {
-  const typing = document.activeElement && document.activeElement.matches("input");
-  if (view === "hq") renderHQ();
-  else if (view === "map") renderMap();
-  else if (view === "ws") { if (!typing) renderWS(); }
-  else if (view === "eval") { if (!typing) renderEval(); }
-  else if (view === "report") renderReport();
-}
-/* الجهتان: المعلّم (من يملك التعديل) يرى لوحة المعلّم، والطالب يرى الكواكب وورشة البناء فقط */
-let preview = /(^|[#&])student\b/.test(location.hash);
-const studentSide = () => !canWrite || preview;
-const setHidden = (q, v) => { const e = $(q); if (e) e.hidden = v; };
-function applyRole() {
-  const st = studentSide();
-  setHidden("#tabsT", st); setHidden("#tabsS", !st);
-  $("#kicker").textContent = st ? "جهة الطالب · ٤ مجموعات · ٥ كواكب" : "لوحة المعلّم · ٤ مجموعات · ٥ مهمات";
-  setHidden("#roleBtn", !canWrite);
-  setHidden("#teacherEntry", inClaude || canWrite || !SYNC);
-  setHidden("#teacherOut", !localTeacher);
-  if ($("#roleBtn")) $("#roleBtn").innerHTML = st ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>العودة إلى لوحة المعلّم'
-    : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>معاينة جهة الطالب';
-  ["#importBtn", "#resetBtn", "#codesWrap"].forEach(q => setHidden(q, !canWrite));
-  const okViews = st ? ["map", "play", "ws"] : ["hq", "ws", "eval", "report", "play"];
-  if (!okViews.includes(view)) show(st ? "map" : "hq");
+// يُعاد الرسم فقط إن تغيّر شيء، حتى لا تختفي الأزرار تحت إصبع المستعمل كل بضع ثوانٍ
+let lastSig = "";
+function changedSig(d) { const sig = JSON.stringify([d.public, d.bases, d.harvest]); if (sig === lastSig) return false; lastSig = sig; return true; }
+async function pollPublic() {
+  if (!SYNC) return;
+  try { const d = await sheetGet("action=state"); if (gotPublic(d) && changedSig(d)) rerender(); }
+  catch (e) { setConn(false); }
 }
 
-/* ===================== الحساب ===================== */
-const ptsWord = n => n === 1 ? "نقطة واحدة" : n === 2 ? "نقطتان" : n === 0 ? "بلا نقاط" : `${ar(n)} نقاط`;
-const gRes = (i, a) => state.gres[a][groupOf(i).id] || null;   // نتيجة مجموعة الطالب في المهمة
-const pts = (i, a) => { const e = state.s[i][a], r = gRes(i, a);
-  const here = e.att === "p" || e.att === "l";   // نتيجة المجموعة لمن حضر فقط (حاضر أو متأخر)
-  return { att: e.att ? P.att[e.att] : 0, mor: e.att === "a" ? 0 : (e.mor || 0), res: here && r ? P.res[r] : 0 }; };
-const graded = (i, a) => { const e = state.s[i][a]; return e.att != null || e.mor != null; };
-const actTotal = (i, a) => { const p = pts(i, a); return p.att + p.mor + p.res; };
-function totals(i) {
-  const t = { att: 0, mor: 0, res: 0, wins: 0, presentAll: true, gradedCount: 0, morSum: 0, morCount: 0 };
-  state.s[i].forEach((e, a) => {
-    const p = pts(i, a); t.att += p.att; t.mor += p.mor; t.res += p.res;
-    if (graded(i, a)) { t.gradedCount++; if (e.att !== "p") t.presentAll = false; }
-    if (gRes(i, a) === "w" && e.att && e.att !== "a") t.wins++;
-    if (e.att && e.att !== "a" && e.mor != null) { t.morSum += e.mor; t.morCount++; }
-  });
-  t.total = t.att + t.mor + t.res;
-  return t;
-}
-function rankOf(list) { // list of {k, t} sorted desc → map k → rank (ties share)
-  const r = {}; list.forEach((o, n) => r[o.k] = n > 0 && list[n - 1].t === o.t ? r[list[n - 1].k] : n + 1); return r;
-}
-function ranking() {
-  const list = CONFIG.students.map((_, i) => ({ k: i, t: totals(i).total })).sort((a, b) => b.t - a.t || a.k - b.k);
-  return { list, rank: rankOf(list) };
-}
-/* كريستالات المجموعة = متوسّط نقاط أفرادها × ٥، فتتساوى المجموعات مهما اختلف عدد طلابها (أقصاها ٢٢٥) */
-const CREW = 5;
-function groupEarned(g) {
-  if (!g.members.length) return 0;
-  return Math.round(g.members.reduce((s, i) => s + totals(i).total, 0) * CREW / g.members.length);
-}
+/* ===================== الحساب المشترك ===================== */
+const cost = id => PRICE[id];
+const nextModule = b => MODULES.find(m => !b.built.includes(m.id)) || null;
+const baseYield = b => b.built.reduce((s, id) => s + (YIELD[id] || 0), 0);
 function groupStats(g) {
-  const earned = !canWrite && (remoteDb || SYNC) ? ((pub && pub.earned && +pub.earned[g.id]) || 0) : groupEarned(g);
-  const spent = bases[g.id].built.reduce((s, id) => s + (MODULES.find(m => m.id === id) || { cost: 0 }).cost, 0);
-  return { earned, spent, left: Math.max(0, earned - spent), built: bases[g.id].built.length };
-}
-function groupRanking() {
-  const list = CONFIG.groups.map(g => ({ k: g.id, t: groupStats(g).earned })).sort((a, b) => b.t - a.t);
-  return rankOf(list);
+  const earned = canWrite && HOOK.earned ? HOOK.earned(g) : (+((pub && pub.earned) || {})[g.id] || 0);
+  const harvest = +(HV.total || {})[g.id] || 0;
+  const spent = bases[g.id].built.reduce((s, id) => s + (cost(id) || 0), 0);
+  return { earned, harvest, spent, left: Math.max(0, earned + harvest - spent), built: bases[g.id].built.length };
 }
 const titleOf = n => TITLES.filter(t => n >= t[0]).pop()[1];
-const actDone = a => state.s.some((r, i) => graded(i, a)) || Object.keys(state.gres[a]).length > 0;
-const actName = a => state.titles[a] || `المهمة ${ar(a + 1)}`;
+/* الحصاد الجاري لمجموعة: المحصول × (الدقائق غير الموقوفة ÷ المدة الكاملة)، ولا يزيد على المحصول. نفس حساب السكربت. */
+function hvGroup(gid) {
+  const H = HV.live; if (!H) return null;
+  const end = H.running ? snow() : (H.stop || snow()), full = Math.max(1, +H.dur || 30) * 60000;
+  let ms = end - H.start;
+  const list = (H.paused || {})[gid] || [];
+  list.forEach(p => { const a = Math.max(p[0], H.start), b = Math.min(p[1] == null ? end : p[1], end); if (b > a) ms -= b - a; });
+  const frac = Math.max(0, Math.min(1, ms / full)), yld = +(H.yield || {})[gid] || 0;
+  return { act: H.act, running: !!H.running, paused: !!H.running && list.length > 0 && list[list.length - 1][1] == null,
+    yld, frac, amount: Math.floor(yld * frac + 1e-9), exact: yld * frac };
+}
 
-/* ===================== التبويبات ===================== */
-let view = "map";
+/* ===================== التبويبات والجهتان ===================== */
+let view = "map", preview = /(^|[#&])student\b/.test(location.hash);
+const studentSide = () => !canWrite || preview;
+const setHidden = (q, v) => { const e = $(q); if (e) e.hidden = v; };
+const RENDER = { map: () => renderMap(), play: () => {}, ws: () => renderWS() };
 document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
 function show(v) {
+  if (v !== "ws") { lockWS(); wsGroup = null; }
   view = v;
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.view === v));
   ["map", "play", "hq", "ws", "eval", "report"].forEach(x => setHidden("#view-" + x, x !== v));
   if (v !== "play") { const f = $("#playFrame"); if (f.getAttribute("src")) f.removeAttribute("src"); }
-  ({ map: () => renderMap(), play: () => {}, hq: () => renderHQ(), ws: () => renderWS(), eval: () => renderEval(), report: () => renderReport() })[v]();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  (RENDER[v] || (() => {}))();
+  window.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
 }
-function renderPlanets(el, pressed) {
-  el.innerHTML = CONFIG.planets.map((pl, a) => `
-    <button class="pl ${actDone(a) ? "done" : ""}" type="button" data-act="${a}" ${pressed ? `aria-pressed="${a === cur}"` : ""}>
-      ${planetSVG(pl)}<span><b>كوكب ${esc(pl.name)}</b><small>${esc(actName(a))}</small></span>
-      <span class="st">${actDone(a) ? "✓ تمّت" : ar(a + 1)}</span>${pl.game ? `<span class="game-dot">${state.open[a] !== false ? "● لعبة مفتوحة" : "○ لعبة مغلقة"}</span>` : ""}</button>`).join("");
+function rerender() {
+  const typing = document.activeElement && document.activeElement.matches("input,select,textarea");
+  if (view === "play") return;
+  if (typing && view !== "map") return;
+  (RENDER[view] || (() => {}))();
+}
+function applyRole() {
+  const st = studentSide();
+  setHidden("#tabsT", st); setHidden("#tabsS", !st);
+  $("#kicker").textContent = st ? `رحلة الفصل – ${cnt(N_ACT, "planet")}` : `لوحة المعلّم – ${cnt(CONFIG.groups.length, "grp")}، ${cnt(N_ACT, "planet")}`;
+  if (HOOK.applyRole) HOOK.applyRole(st);
+  const okViews = st ? ["map", "play", "ws"] : ["hq", "ws", "eval", "report", "play"];
+  if (!okViews.includes(view)) show(st ? "map" : "hq");
 }
 
 /* ===================== القاعدة الفضائية (رسم) ===================== */
@@ -811,6 +863,9 @@ function baseSVG(g, built, opts = {}) {
   const cls = id => `mod${fresh === id ? " new" : ""}`;
   const ghost = !opts.mini ? MODULES.filter(m => !has(m.id)).map(m => GHOST[m.id] || "").join("") : "";
   let stars = ""; for (let k = 0; k < (opts.mini ? 18 : 40); k++) stars += `<circle cx="${(k * 97) % 800}" cy="${(k * 53) % 250}" r="${k % 5 ? 1 : 1.8}" fill="#fff" opacity="${.3 + (k % 4) * .15}"/>`;
+  // أثناء الحصاد تصعد بلّورات صغيرة من الوحدات المبنيّة
+  const SPOT = { pad: 400, solar: 125, tank: 219, dome: 400, antenna: 506, lab: 590, scope: 704, tower: 274, sat: 609, beacon: 40 };
+  const rise = opts.harvest && built.length ? built.slice(0, 8).map((id, k) => `<path class="rise" style="animation-delay:${-(k * .7).toFixed(1)}s" d="M${SPOT[id] || 400} 300l6 7-6 12-6-12z" fill="#8fe9ff" opacity=".9"/>`).join("") : "";
   return `<svg class="scene" viewBox="0 0 800 420" role="img" aria-label="قاعدة مجموعة ${esc(g.name)}">
   <defs>
     <linearGradient id="${p}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a1f"/><stop offset="1" stop-color="#16204e"/></linearGradient>
@@ -833,6 +888,7 @@ function baseSVG(g, built, opts = {}) {
   ${has("lab") ? `<g class="${cls("lab")}"><path d="M472 336h70" stroke="#8a93b2" stroke-width="8"/><rect x="540" y="296" width="100" height="52" rx="10" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2"/><rect x="540" y="296" width="100" height="10" rx="5" fill="${c}"/><path d="M556 316h16v16h-16zM584 316h16v16h-16z" fill="#2a3150"/><path d="M620 296l8-22 8 22z M612 296l6-14 6 14z" fill="#8fe9ff" stroke="#4cc3e8" stroke-width="1.5"/><circle class="blink" cx="628" cy="330" r="3" fill="${c}"/></g>` : ""}
   ${has("scope") ? `<g class="${cls("scope")}"><rect x="662" y="306" width="84" height="42" rx="6" fill="#dfe4ef" stroke="#7a84a6" stroke-width="2"/><path d="M670 306 A34 34 0 0 1 738 306Z" fill="#c9d1e6" stroke="#7a84a6" stroke-width="2"/><path d="M698 276 L730 248" stroke="#5b6390" stroke-width="10" stroke-linecap="round"/><path d="M727 251 L736 243" stroke="${c}" stroke-width="12" stroke-linecap="round"/><path d="M676 330h56" stroke="${c}" stroke-width="3"/></g>` : ""}
   ${has("sat") ? `<g class="${cls("sat")}"><g class="orbit"><rect x="592" y="66" width="34" height="22" rx="4" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2"/><rect x="548" y="70" width="40" height="14" fill="#1f4fa8" stroke="#9ec6ff" stroke-width="1.5"/><rect x="630" y="70" width="40" height="14" fill="#1f4fa8" stroke="#9ec6ff" stroke-width="1.5"/><path d="M609 88v10" stroke="#7a84a6" stroke-width="2"/><circle cx="609" cy="100" r="4" fill="${c}"/><circle class="blink" cx="600" cy="72" r="2.4" fill="${c}"/></g></g>` : ""}
+  ${rise}
   ${built.length === MODULES.length ? `<g><text x="400" y="40" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="30" fill="${c}">اكتملت القاعدة!</text></g>` : ""}
   </svg>`;
 }
@@ -860,15 +916,42 @@ function modIcon(id, c) {
   return `<svg viewBox="0 0 32 32" aria-hidden="true" style="overflow:visible">${I[id]}</svg>`;
 }
 
+/* ===================== الحصاد: عرض حيّ ===================== */
+// شريط حصاد مجموعة واحدة. العدّاد يُحدَّث كل ثانية دون إعادة رسم الصفحة (data-hv).
+function hvLine(g, compact) {
+  const h = hvGroup(g.id);
+  if (!h || !h.running) return "";
+  if (!h.yld) return `<div class="hv idle" style="--g:${g.color}"><span class="hv-t">${compact ? "لا حصاد في هذا الدرس" : "لا تحصد قاعدتكم في هذا الدرس: لم تكن فيها وحدات حين بدأ الحصاد. ابنوا الآن لتحصدوا في الدرس القادم."}</span></div>`;
+  return `<div class="hv ${h.paused ? "paused" : "on"}" style="--g:${g.color}" data-hvg="${g.id}">
+    <span class="hv-ic" aria-hidden="true">${ICON.gem}</span>
+    <span class="hv-t"><b class="hv-word">${h.paused ? "متوقّف – اهدؤوا ليعود الحصاد" : "يحصد"}</b>
+      <span class="hv-n num"><span data-hv="${g.id}">${ar(h.amount)}</span> من ${ar(h.yld)}</span></span>
+    <span class="hv-bar"><i data-hvbar="${g.id}" style="width:${(h.frac * 100).toFixed(1)}%"></i></span></div>`;
+}
+let hvLast = "";
+function hvTick() {
+  const H = HV.live;
+  const sig = H ? `${H.act}:${H.running}:${JSON.stringify(H.paused || {})}` : "";
+  if (sig !== hvLast) { hvLast = sig; if (!document.activeElement || !document.activeElement.matches("input,select")) rerender(); return; }
+  if (!H || !H.running) return;
+  CONFIG.groups.forEach(g => {
+    const h = hvGroup(g.id); if (!h) return;
+    document.querySelectorAll(`[data-hv="${g.id}"]`).forEach(e => { const t = ar(h.amount); if (e.textContent !== t) e.textContent = t; });
+    document.querySelectorAll(`[data-hvbar="${g.id}"]`).forEach(e => e.style.width = (h.frac * 100).toFixed(1) + "%");
+  });
+}
+setInterval(hvTick, 1000);
+
 /* ===================== جهة الطالب: الخريطة واللعب ===================== */
 const LOCK_SVG = '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4" style="stroke:var(--ink-mut)"/></svg>';
 const planetOpen = a => {
   if (!CONFIG.planets[a].game) return false;
-  const o = canWrite || !(remoteDb || SYNC) ? state.open : (pub && pub.open) || [];
-  return o[a] !== false;
+  if (canWrite && HOOK.open) return HOOK.open(a);
+  if (!SYNC) return true;
+  return ((pub && pub.open) || [])[a] !== false && !!pub;
 };
 const planetTitle = a => {
-  const t = canWrite || !(remoteDb || SYNC) ? state.titles[a] : ((pub && pub.titles) || [])[a];
+  const t = canWrite && HOOK.title ? HOOK.title(a) : ((pub && pub.titles) || [])[a];
   return t || CONFIG.planets[a].gameName || "";
 };
 function renderMap() {
@@ -881,6 +964,10 @@ function renderMap() {
       ${open ? '<span class="go">ادخل الكوكب</span>' : '<span class="soon">مقفل</span>'}</button>`;
   }).join("");
   $("#route").innerHTML = `<svg class="path" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M900 80 C800 80 780 170 700 170 S580 80 500 80 S380 170 300 170 S180 80 100 80" fill="none" stroke="rgba(160,190,255,.28)" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/></svg>` + nodes;
+  const H = HV.live;
+  $("#mapHarvest").innerHTML = H && H.running ? `<div class="hv-head">${ICON.gem}<b>الحصاد جارٍ في ${esc("كوكب " + CONFIG.planets[H.act].name)}</b><span class="sub" style="margin:0">كل قاعدة تحصد كريستالات ما دام الفصل هادئًا.</span></div>
+    <div class="hv-grid">${CONFIG.groups.map(g => `<div class="hv-cell" style="--g:${g.color}"><span class="lg-head" style="margin:0"><span class="emb">${embSVG(embOf(g))}</span>${esc(g.name)}</span>${hvLine(g, true) || '<span class="sub">لا حصاد بعد</span>'}</div>`).join("")}</div>` : "";
+  $("#mapHarvest").hidden = !(H && H.running);
 }
 $("#route").addEventListener("click", e => {
   const b = e.target.closest("[data-planet]"); if (!b) return;
@@ -897,7 +984,7 @@ function openPlanet(a, fromTeacher) {
   $("#playBack").lastChild.textContent = fromTeacher ? "لوحة التقييم" : "الكواكب";
   $("#playOrb").innerHTML = planetSVG(pl);
   $("#playName").textContent = `كوكب ${pl.name}`;
-  $("#playSub").textContent = planetTitle(a) + (pl.gameDesc ? " · " + pl.gameDesc : "");
+  $("#playSub").textContent = planetTitle(a) + (pl.gameDesc ? "، " + pl.gameDesc : "");
   show("play");
   $("#playFrame").setAttribute("src", gameUrl(pl.game));
 }
@@ -920,110 +1007,174 @@ $("#playFull").addEventListener("click", () => {
 });
 
 /* ===================== ورشة البناء ===================== */
-let wsGroup = null, fresh = null;
-const unlocked = new Set();
-try { (JSON.parse(sessionStorage.getItem("ws-unlocked")) || []).forEach(x => unlocked.add(x)); } catch (e) {}
+/* الرمز لا يُكتب في الصفحة: الطلاب يكتبونه، والسكربت يتحقّق منه. يبقى في الذاكرة لهذه الجلسة فقط،
+   ويُقفل عند الخروج من الورشة أو بعد ٣ دقائق بلا استعمال، فلا تجده المجموعة التالية على الجهاز نفسه. */
+let wsGroup = null, fresh = null, wsUnlocked = null, wsCode = "", wsActiveAt = 0;
+const WS_IDLE = 3 * 60 * 1000;
+function lockWS() { wsUnlocked = null; wsCode = ""; }
+["pointerdown", "keydown"].forEach(t => document.addEventListener(t, () => { wsActiveAt = Date.now(); }, true));
+setInterval(() => {
+  if (wsUnlocked && Date.now() - wsActiveAt > WS_IDLE) {
+    lockWS(); wsGroup = null;
+    if (view === "ws") { renderWS(); toast("أُقفلت الورشة بعد ٣ دقائق بلا استعمال"); }
+  }
+}, 5000);
+function wsAuth(body) { if (canWrite && token && !preview) body.token = token; else body.code = wsCode; return body; }
 function renderWS() {
   const g = CONFIG.groups.find(x => x.id === wsGroup);
   $("#wsPick").hidden = !!g; $("#lock").hidden = true; $("#ws").hidden = true;
   if (!g) {
     $("#pickGrid").innerHTML = CONFIG.groups.map(x => { const s = groupStats(x);
-      return `<button class="pick" type="button" data-g="${x.id}" style="--g:${x.color}"><span class="emb">${embSVG(bases[x.id].emblem)}</span><b>${esc(x.name)}</b><small>${ar(s.left)} كريستالة · ${ar(s.built)} من ${ar(MODULES.length)} وحدات</small></button>`; }).join("");
+      return `<button class="pick" type="button" data-g="${x.id}" style="--g:${x.color}"><span class="emb">${embSVG(embOf(x))}</span><b>${esc(x.name)}</b><small>${cnt(s.left, "crys")}، ${ar(s.built)} من ${cnt(MODULES.length, "unit")}</small>${hvLine(x, true)}</button>`; }).join("");
+    $("#wsNoSync").hidden = !!SYNC || !studentSide();
     return;
   }
-  if (studentSide() && !unlocked.has(g.id)) { showLock(g); return; }
-  const s = groupStats(g), b = bases[g.id];
+  if (studentSide() && wsUnlocked !== g.id) { showLock(g); return; }
+  const s = groupStats(g), b = bases[g.id], next = nextModule(b), yld = baseYield(b);
+  const H = HV.live, hv = hvGroup(g.id);
   $("#ws").hidden = false; $("#ws").style.setProperty("--g", g.color);
-  $("#wsEmb").innerHTML = embSVG(b.emblem);
+  $("#wsEmb").innerHTML = embSVG(embOf(g));
   $("#wsName").textContent = b.name || `قاعدة ${g.name}`;
-  $("#wsSub").textContent = canWrite && !preview ? `مجموعة ${g.name} · ${g.members.map(i => CONFIG.students[i].split(" ")[0]).join("، ")}` : `مجموعة ${g.name}`;
+  $("#wsSub").textContent = canWrite && !preview ? `مجموعة ${g.name}: ${g.members.map(i => CONFIG.students[i].split(" ")[0]).join("، ")}` : `مجموعة ${g.name}`;
   $("#wsCrys").textContent = ar(s.left);
-  $("#wsCrysSub").textContent = `كريستالة متاحة من ${ar(s.earned)}`;
-  $("#wsScene").innerHTML = baseSVG(g, b.built, { fresh });
+  $("#wsCrysSub").textContent = `${noun(s.left, "crys")} متاحة للبناء`;
+  $("#wsWallet").innerHTML = `<span>${ICON.gem}${cnt(s.earned, "crys")} مكتسبة من الدرجات</span><span>${ICON.gem}${cnt(s.harvest, "crys")} من الحصاد</span><span>صُرف ${ar(s.spent)}</span>`;
+  $("#wsHarvest").innerHTML = hv && hv.running ? hvLine(g) : "";
+  $("#wsScene").innerHTML = baseSVG(g, b.built, { fresh, harvest: hv && hv.running && !hv.paused && hv.yld > 0 });
+  $("#wsScene").classList.toggle("dim", !!(hv && hv.paused));
   $("#wsTitleChip").textContent = titleOf(s.built);
   if (document.activeElement !== $("#baseName")) $("#baseName").value = b.name;
-  $("#embPick").innerHTML = Object.keys(EMBLEMS).map(k => `<button type="button" data-emb="${k}" aria-pressed="${b.emblem === k}" aria-label="شعار">${embSVG(k, "currentColor")}</button>`).join("");
+  $("#embPick").innerHTML = Object.keys(EMBLEMS).map(k => `<button type="button" data-emb="${k}" aria-pressed="${embOf(g) === k}" aria-label="شعار">${embSVG(k, "currentColor")}</button>`).join("");
   $("#shopCount").textContent = `${ar(s.built)} من ${ar(MODULES.length)}`;
-  const mine = MODULES.filter(m => b.built.includes(m.id));
-  $("#myPerks").innerHTML = mine.length
-    ? `<b>قدرات مجموعتكم</b><span>كل قدرة تُستعمل مرة واحدة في كل نشاط. اطلبوها من المعلّم في وقتها.</span><div class="perks">${mine.map(m => `<span class="perk" title="${esc(m.perkText)}">${esc(m.perk)}</span>`).join("")}</div>`
-    : `<b>لماذا نبني؟</b><span>كل وحدة تبنونها تفتح لمجموعتكم قدرة تستعملونها في الأنشطة: تلميح، أو محاولة ثانية، أو وقت إضافي، وغيرها. ابدؤوا بمنصّة الهبوط.</span>`;
-  const last = MODULES.find(m => m.id === fresh) || MODULES.find(m => !b.built.includes(m.id)) || MODULES[MODULES.length - 1];
+  $("#yieldBox").innerHTML = `<b>حصاد قاعدتكم: ${yld ? `${cnt(yld, "crys")} في كل درس` : "لا شيء بعد"}</b>
+    <span>حين يبدأ المعلّم الحصاد في الدرس، تحصد كل وحدة مبنيّة كريستالات تُضاف إلى خزنتكم. الوحدات الأكبر تحصد أكثر. وإذا علت الضوضاء أوقف المعلّم حصاد المجموعة حتى تهدأ.</span>`;
+  const last = MODULES.find(m => m.id === fresh) || next || MODULES[MODULES.length - 1];
   $("#fact").innerHTML = `<b>هل تعلم؟</b> ${esc(last.fact)}`;
-  const needPad = !b.built.includes("pad");
+  let prevName = "";
   $("#shop").innerHTML = MODULES.map(m => {
-    const has = b.built.includes(m.id), lockedByPad = needPad && m.id !== "pad";
-    const can = !has && !lockedByPad && s.left >= m.cost;
-    const why = lockedByPad ? "ابنوا منصّة الهبوط أولًا" : (!has && s.left < m.cost ? `تحتاجون ${ar(m.cost - s.left)} كريستالة أخرى` : "");
-    return `<div class="item ${has ? "built" : ""}"><span class="ic">${modIcon(m.id, g.color)}</span>
-      <span><b>${esc(m.name)}</b><small class="perk-line">${has ? "قدرتكم" : "تفتح قدرة"}: <b>${esc(m.perk)}</b>، ${esc(m.perkText)}</small>${why ? `<small>${esc(why)}</small>` : ""}</span>
-      ${has ? `<span class="done-tag">✓ مبنيّة</span>` : `<button class="buy num" type="button" data-buy="${m.id}" ${can ? "" : "disabled"}>${ICON.crys}${ar(m.cost)}</button>`}</div>`;
+    const has = b.built.includes(m.id), isNext = next && next.id === m.id;
+    const can = isNext && s.left >= cost(m.id);
+    const why = has ? "" : !isNext ? `تُبنى بعد ${prevName}` : s.left < cost(m.id) ? `تحتاجون ${cnt(cost(m.id) - s.left, "crys")} أخرى` : "";
+    prevName = m.name;
+    return `<div class="item ${has ? "built" : ""} ${isNext ? "next" : ""}"><span class="ic">${modIcon(m.id, g.color)}</span>
+      <span><b>${esc(m.name)}</b><small class="yield-line">${ICON.gem}يحصد ${cnt(YIELD[m.id], "crys")} في كل درس</small>${why ? `<small>${esc(why)}</small>` : ""}</span>
+      ${has ? `<span class="done-tag">✓ مبنيّة</span>` : `<button class="buy num" type="button" data-buy="${m.id}" ${can ? "" : "disabled"} aria-label="ابنوا ${esc(m.name)} بـ ${cnt(cost(m.id), "crys")}">${ICON.crys}${ar(cost(m.id))}</button>`}</div>`;
   }).join("");
+  if (HOOK.wsTeacher) HOOK.wsTeacher(g);
   fresh = null;
 }
 function showLock(g) {
   $("#wsPick").hidden = true; $("#lock").hidden = false; $("#lock").style.setProperty("--g", g.color);
-  $("#lockEmb").innerHTML = embSVG(bases[g.id].emblem); $("#lockTitle").textContent = `مجموعة ${g.name}`; $("#lockMsg").textContent = "";
-  const ins = [...document.querySelectorAll("#pin input")]; ins.forEach(x => x.value = ""); setTimeout(() => ins[0].focus(), 50);
+  $("#lockEmb").innerHTML = embSVG(embOf(g)); $("#lockTitle").textContent = `مجموعة ${g.name}`;
+  $("#lockMsg").textContent = SYNC ? "" : "الورشة تحتاج اتصالًا بجدول Google، فلا يمكن فتحها في هذه النسخة.";
+  const ins = [...document.querySelectorAll("#pin input")]; ins.forEach(x => { x.value = ""; x.disabled = false; }); setTimeout(() => ins[0].focus(), 50);
 }
-$("#pickGrid").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) { wsGroup = b.dataset.g; renderWS(); } });
+$("#pickGrid").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) { lockWS(); wsGroup = b.dataset.g; renderWS(); } });
 $("#lockBack").addEventListener("click", () => { wsGroup = null; renderWS(); });
-$("#wsLeave").addEventListener("click", () => { if (studentSide()) { unlocked.delete(wsGroup); try { sessionStorage.setItem("ws-unlocked", JSON.stringify([...unlocked])); } catch (e) {} } wsGroup = null; renderWS(); });
-$("#pin").addEventListener("input", e => {
+$("#wsLeave").addEventListener("click", () => { lockWS(); wsGroup = null; renderWS(); });
+function shakeLock(msg) {
+  const ins = [...document.querySelectorAll("#pin input")];
+  $("#lockMsg").textContent = msg; const l = $("#lock"); l.classList.remove("shake"); void l.offsetWidth; l.classList.add("shake");
+  ins.forEach(x => { x.value = ""; x.disabled = false; }); ins[0].focus();
+}
+$("#pin").addEventListener("input", async e => {
   const ins = [...document.querySelectorAll("#pin input")], k = ins.indexOf(e.target);
   e.target.value = e.target.value.replace(/[^\d٠-٩]/g, "").slice(-1).replace(/[٠-٩]/, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
   if (e.target.value && k < 3) ins[k + 1].focus();
   const code = ins.map(x => x.value).join("");
-  if (code.length === 4) {
-    const g = CONFIG.groups.find(x => x.id === wsGroup);
-    if (code === g.code) { unlocked.add(g.id); try { sessionStorage.setItem("ws-unlocked", JSON.stringify([...unlocked])); } catch (er) {} toast(`أهلًا بمجموعة ${g.name}!`); renderWS(); }
-    else { $("#lockMsg").textContent = "الرمز غير صحيح. اسألوا المعلّم."; const l = $("#lock"); l.classList.remove("shake"); void l.offsetWidth; l.classList.add("shake"); ins.forEach(x => x.value = ""); ins[0].focus(); }
-  }
+  if (code.length !== 4) return;
+  const gid = wsGroup, g = CONFIG.groups.find(x => x.id === gid);
+  if (!SYNC) { shakeLock("الورشة تحتاج اتصالًا بجدول Google."); return; }
+  ins.forEach(x => x.disabled = true); $("#lockMsg").textContent = "لحظة، نتحقّق من الرمز…";
+  let d = null;
+  try { d = await sheetPost({ type: "unlock", group: gid, code }); setConn(true); } catch (er) { setConn(false); }
+  if (wsGroup !== gid) return;
+  if (d && d.ok) {
+    wsUnlocked = gid; wsCode = code; wsActiveAt = Date.now();
+    if (d.base) bases[gid] = normBase(g, d.base);
+    toast(`أهلًا بمجموعة ${g.name}!`); renderWS();
+  } else shakeLock(!d ? "تعذّر الاتصال. تأكّدوا من الإنترنت وحاولوا مرة أخرى." : d.error === "wait" ? "محاولات خاطئة كثيرة. انتظروا قليلًا ثم حاولوا." : "الرمز غير صحيح. اسألوا المعلّم.");
 });
 $("#pin").addEventListener("keydown", e => {
   const ins = [...document.querySelectorAll("#pin input")], k = ins.indexOf(e.target);
   if (e.key === "Backspace" && !e.target.value && k > 0) ins[k - 1].focus();
 });
+// طلبات الورشة لكل مجموعة تُرسل بالترتيب واحدًا بعد واحد
+const baseChain = {};
+function basePost(gid, body) {
+  pendingBase[gid] = (pendingBase[gid] || 0) + 1;
+  const p = (baseChain[gid] || Promise.resolve()).then(() => sheetPost(body)).then(d => { setConn(true); return d; }, () => { setConn(false); return null; });
+  baseChain[gid] = p.then(() => { pendingBase[gid]--; });
+  return p;
+}
 $("#shop").addEventListener("click", async e => {
   const b = e.target.closest("[data-buy]"); if (!b || b.disabled) return;
   const g = CONFIG.groups.find(x => x.id === wsGroup), m = MODULES.find(x => x.id === b.dataset.buy), s = groupStats(g);
-  if (s.left < m.cost || bases[g.id].built.includes(m.id)) return;
+  const base = bases[g.id], next = nextModule(base);
+  if (!next || next.id !== m.id || s.left < cost(m.id)) return;
+  if (!SYNC) { toast("البناء يحتاج اتصالًا بجدول Google"); return; }
   b.disabled = true;
-  bases[g.id].built.push(m.id); fresh = m.id; renderWS();
-  const ok = await saveBase(g.id);
-  if (!ok) { bases[g.id].built = bases[g.id].built.filter(x => x !== m.id); renderWS(); toast(SYNC ? "لم يُحفظ البناء. تأكّدوا من الاتصال وحاولوا مرة أخرى." : "لم يُحفظ البناء من هذا الجهاز. ابنوا من جهاز المعلّم."); return; }
-  const n = bases[g.id].built.length;
-  toast(n === MODULES.length ? "ما شاء الله! اكتملت قاعدتكم كلها" : `بُنيت ${m.name}! صرتم: ${titleOf(n)}`);
+  const have = base.built.slice();
+  base.built.push(m.id); fresh = m.id; renderWS();
+  const d = await basePost(g.id, wsAuth({ type: "build", group: g.id, unit: m.id, have }));
+  if (d && d.ok) {
+    bases[g.id] = normBase(g, d.base); lsSet(BKEY, bases);
+    const n = bases[g.id].built.length;
+    toast(n === MODULES.length ? "ما شاء الله! اكتملت قاعدتكم كلها" : `بُنيت ${m.name}! صرتم: ${titleOf(n)}`);
+    if (HOOK.afterBuild) HOOK.afterBuild();
+    return;
+  }
+  if (d && d.base) bases[g.id] = normBase(g, d.base); else base.built = have;
+  if (d && (d.error === "code" || d.error === "token")) { lockWS(); toast("انتهت صلاحية الدخول إلى الورشة، أدخلوا الرمز من جديد"); }
+  else toast(!d ? "لم يُحفظ البناء. تأكّدوا من الاتصال وحاولوا مرة أخرى." : d.error === "crystals" ? "الكريستالات لا تكفي حسب الجدول" : d.error === "stale" || d.error === "order" ? "تحدّثت قاعدتكم من جهاز آخر. انظروا إليها وحاولوا مرة أخرى." : "لم يُحفظ البناء.");
+  renderWS();
 });
 let nameTimer;
 $("#baseName").addEventListener("input", e => {
-  const g = wsGroup; bases[g].name = e.target.value.trim().slice(0, 24);
-  $("#wsName").textContent = bases[g].name || `قاعدة ${CONFIG.groups.find(x => x.id === g).name}`;
-  clearTimeout(nameTimer); nameTimer = setTimeout(() => saveBase(g), 800);
+  const gid = wsGroup; if (!gid) return;
+  bases[gid].name = e.target.value.replace(/\s+/g, " ").slice(0, 24);
+  $("#wsName").textContent = bases[gid].name.trim() || `قاعدة ${CONFIG.groups.find(x => x.id === gid).name}`;
+  clearTimeout(nameTimer);
+  nameTimer = setTimeout(async () => {
+    if (!SYNC) return;
+    const d = await basePost(gid, wsAuth({ type: "style", group: gid, name: bases[gid].name }));
+    if (!d || !d.ok) toast("لم يُحفظ اسم القاعدة");
+  }, 800);
 });
-$("#embPick").addEventListener("click", e => {
-  const b = e.target.closest("[data-emb]"); if (!b) return;
-  bases[wsGroup].emblem = b.dataset.emb; saveBase(wsGroup); renderWS();
+$("#embPick").addEventListener("click", async e => {
+  const b = e.target.closest("[data-emb]"); if (!b || !wsGroup) return;
+  const gid = wsGroup;
+  bases[gid].emblem = b.dataset.emb; renderWS();
+  if (!SYNC) return;
+  const d = await basePost(gid, wsAuth({ type: "style", group: gid, emblem: b.dataset.emb }));
+  if (!d || !d.ok) toast("لم يُحفظ الشعار");
 });
+
 
 /* ===================== عام ===================== */
 let tt;
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2800); }
+// رسالة قصيرة أسفل الشاشة، ومعها زرّ «تراجع» إن أُعطيت دالة
+function toast(msg, undo) {
+  const t = $("#toast");
+  t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button type="button" class="toast-undo">تراجع</button>' : ""}`;
+  t.classList.toggle("act", !!undo);
+  if (undo) t.querySelector("button").onclick = () => { undo(); t.classList.remove("show", "act"); toast("تمّ التراجع"); };
+  t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show", "act"), undo ? 6000 : 2800);
+}
 (function stars() { let h = ""; for (let k = 0; k < 90; k++) h += `<i style="top:${(Math.random() * 100).toFixed(1)}%;left:${(Math.random() * 100).toFixed(1)}%;animation-delay:${(-Math.random() * 3).toFixed(2)}s;animation-duration:${(2 + Math.random() * 3).toFixed(1)}s"></i>`; $("#sky").innerHTML = h; })();
+setConn(false);
 applyRole();
 show(studentSide() ? "map" : "hq");
 // لوحة المعلّم تتحدّث كل ٣ ثوانٍ، وأجهزة الطلاب كل ١٥ ثانية حتى لا يزدحم السكربت، ولا تحديث والصفحة مخفية
 if (SYNC) {
   let polling = false, last = 0;
+  const once = async () => { polling = true; last = Date.now(); try { await (canWrite && token && HOOK.poll ? HOOK.poll() : pollPublic()); } finally { polling = false; } };
   const loop = async () => {
-    if (!document.hidden && !polling && Date.now() - last >= (canWrite ? 3000 : 15000)) {
-      polling = true; last = Date.now();
-      try { await pollSheet(); } finally { polling = false; }
-    }
+    if (!document.hidden && !polling && Date.now() - last >= (canWrite && token ? 3000 : 15000)) await once();
     setTimeout(loop, 500);
   };
   loop();
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && !polling) pollSheet(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !polling) once(); });
 }
 </script>
 </body>
