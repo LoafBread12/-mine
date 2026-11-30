@@ -39,9 +39,15 @@ const GROUP_CODES = { g1: "رمز-الشهاب", g2: "رمز-المجرّة", g3
 const MAX_CODE_FAILS = 25;
 
 // وحدات القاعدة بترتيب البناء، وأسعارها، ومحصول كل وحدة في درس حصاد كامل. (مضبوطة بـ sim.py)
-const ORDER = ["pad", "solar", "tank", "dome", "antenna", "lab", "scope", "tower", "sat", "beacon"];
-const COSTS = { pad: 13, solar: 16, tank: 19, dome: 21, antenna: 24, lab: 27, scope: 29, tower: 34, sat: 43, beacon: 54 };
-const YIELDS = { pad: 2, solar: 3, tank: 3, dome: 4, antenna: 4, lab: 5, scope: 5, tower: 6, sat: 7, beacon: 8 };
+// غاية اللعبة: صاروخ يعود بالمجموعة إلى الأرض. كل الوحدات قبله تهيئة له، وآخرها الصاروخ نفسه، ثم يُملأ بالوقود.
+// radar يفتح «كاسر النيزك»، وfuel (مصنع الوقود) يحوّل الجليد وقودًا للصاروخ.
+const ORDER = ["pad", "solar", "tank", "radar", "antenna", "lab", "fuel", "tower", "body", "rocket"];
+const COSTS = { pad: 13, solar: 16, tank: 19, radar: 21, antenna: 24, lab: 27, fuel: 29, tower: 34, body: 43, rocket: 54 };
+const YIELDS = { pad: 2, solar: 3, tank: 3, radar: 4, antenna: 4, lab: 5, fuel: 5, tower: 6, body: 7, rocket: 8 };
+// بيانات قديمة (قبل الصاروخ): الوحدة في المكان نفسه بالاسم الجديد. السعر والمحصول والوصفة بحسب المكان فلا يتغيّر شيء.
+const LEGACY = { dome: "radar", scope: "fuel", sat: "body", beacon: "rocket" };
+const legacy_ = (o, list) => o && o.v === 2 ? list : list.map(x => LEGACY[x] || x);
+const FUEL_NEED = 10, FUEL_PER_ICE = 2;   // الصاروخ يحتاج ١٠ وقود، والجليد الواحد يعطي ٢ (تحليل الماء: هيدروجين وأكسجين)
 const EMBLEMS = ["star", "comet", "galaxy", "diamond", "crescent", "ringed", "bolt"];
 const NAME_MAX = 24, N_ACT = 5;
 
@@ -49,9 +55,9 @@ const NAME_MAX = 24, N_ACT = 5;
 const MATS = ["rock", "iron", "ice", "oliv"];                 // صخر، حديد-نيكل، جليد، أوليفين
 const MAT_VAL = { rock: 1, iron: 2, ice: 3, oliv: 4 };       // ثمن القطعة الناقصة بالكريستال عند البناء
 const RECIPES = {
-  pad: { rock: 7, iron: 3 }, solar: { rock: 10, iron: 3 }, tank: { rock: 4, iron: 3, ice: 3 }, dome: { rock: 9, iron: 6 },
-  antenna: { rock: 4, iron: 10 }, lab: { rock: 9, iron: 6, ice: 2 }, scope: { rock: 11, iron: 6, ice: 2 },
-  tower: { rock: 6, iron: 6, ice: 4, oliv: 1 }, sat: { rock: 5, iron: 16, ice: 2 }, beacon: { rock: 8, iron: 9, ice: 8, oliv: 1 }
+  pad: { rock: 7, iron: 3 }, solar: { rock: 10, iron: 3 }, tank: { rock: 4, iron: 3, ice: 3 }, radar: { rock: 9, iron: 6 },
+  antenna: { rock: 4, iron: 10 }, lab: { rock: 9, iron: 6, ice: 2 }, fuel: { rock: 11, iron: 6, ice: 2 },
+  tower: { rock: 6, iron: 6, ice: 4, oliv: 1 }, body: { rock: 5, iron: 16, ice: 2 }, rocket: { rock: 8, iron: 9, ice: 8, oliv: 1 }
 };
 // الأوليفين لا يُشترى إلا إذا فعّل المعلّم «سفينة الإمداد الأخيرة» (الكوكب ٥)
 
@@ -118,7 +124,7 @@ function publicData_(who) {
   GIDS.forEach(g => { eco[g] = eco_(g, ms); });
   return { ok: true, public: read_("public") || null, bases: bases, harvest: publicHarvest_(),
     prices: COSTS, yields: YIELDS, order: ORDER, recipes: RECIPES, matVal: MAT_VAL, eco: eco,
-    meteor: publicMeteor_(ms, who || null), ship: !!(read_("ship") || {}).on, now: Date.now() };
+    meteor: publicMeteor_(ms, who || null), ship: !!(read_("ship") || {}).on, launches: launches_(), fuelNeed: FUEL_NEED, fuelPerIce: FUEL_PER_ICE, now: Date.now() };
 }
 
 function doPost(e) {
@@ -142,7 +148,7 @@ function handle_(d) {
   if (type === "login") return login_(d.pass);
 
   /* ---- الطلاب: ورشة البناء ---- */
-  if (type === "unlock" || type === "build" || type === "style" || type === "shop") {
+  if (type === "unlock" || type === "build" || type === "style" || type === "shop" || type === "makeFuel" || type === "launch") {
     const g = String(d.group || "");
     if (!GROUP_CODES[g]) return { ok: false, error: "group" };
     const teacher = !!d.token && checkToken_(d.token);
@@ -153,6 +159,8 @@ function handle_(d) {
     if (type === "unlock") return { ok: true, base: base_(g) };
     if (type === "build") return build_(g, d);
     if (type === "shop") return shop_(g, d);
+    if (type === "makeFuel") return makeFuel_(g, d);
+    if (type === "launch") return launch_(g);
     return style_(g, d);
   }
   if (type === "base") return { ok: false, error: "old" };
@@ -221,7 +229,7 @@ function handle_(d) {
     const g = String(d.group || "");
     if (!GROUP_CODES[g]) return { ok: false, error: "group" };
     const b = base_(g);
-    if (Array.isArray(d.built)) b.built = d.built.filter((x, i, a) => COSTS[x] != null && a.indexOf(x) === i);
+    if (Array.isArray(d.built)) b.built = legacy_({ v: d.v }, d.built).filter((x, i, a) => COSTS[x] != null && a.indexOf(x) === i);
     if (d.resetStyle) { b.name = ""; b.emblem = ""; }
     write_("base:" + g, b);
     return { ok: true, base: b };
@@ -230,7 +238,8 @@ function handle_(d) {
   if (type === "reset") {   // مسح كل شيء: الدرجات والقواعد والحصاد
     const st = grades_();
     write_("grades2", { rev: st.rev + 1, epoch: newId_().slice(0, 8), m: {} });
-    GIDS.forEach(g => write_("base:" + g, { built: [], name: "", emblem: "" }));
+    GIDS.forEach(g => write_("base:" + g, { v: 2, built: [], name: "", emblem: "" }));
+    write_("launch", {});
     write_("harvest", { live: null, done: {}, calm: {}, lit: {} });
     GIDS.forEach(g => write_("mat:" + g, { adj: {}, used: {}, paid: {} }));
     write_("meteor", { cur: null, acts: {} });
@@ -246,7 +255,7 @@ function handle_(d) {
     write_("grades2", st);
     if (d.bases && typeof d.bases === "object") GIDS.forEach(g => {
       const o = d.bases[g] || {};
-      write_("base:" + g, { built: (Array.isArray(o.built) ? o.built : []).filter((x, i, a) => COSTS[x] != null && a.indexOf(x) === i),
+      write_("base:" + g, { v: 2, built: legacy_(o, Array.isArray(o.built) ? o.built : []).filter((x, i, a) => COSTS[x] != null && a.indexOf(x) === i),
         name: cleanName_(o.name), emblem: EMBLEMS.indexOf(o.emblem) >= 0 ? o.emblem : "" });
     });
     if (d.harvestDone && typeof d.harvestDone === "object") {
@@ -259,6 +268,7 @@ function handle_(d) {
     GIDS.forEach(g => write_("mat:" + g, cleanMat_((d.mats || {})[g])));
     write_("meteor", cleanMeteorStore_(d.meteor));
     write_("ship", { on: !!(d.ship && d.ship.on) });
+    write_("launch", d.launches && typeof d.launches === "object" ? d.launches : {});
     return { ok: true, rev: st.rev, epoch: st.epoch };
   }
 
@@ -269,7 +279,7 @@ function handle_(d) {
 function raw_() {
   const mats = {};
   GIDS.forEach(g => { mats[g] = matStore_(g); });
-  return { mats: mats, meteor: meteorStore_() };
+  return { mats: mats, meteor: meteorStore_(), launches: read_("launch") || {} };
 }
 
 /* ---------------- الدخول والتذاكر ---------------- */
@@ -314,7 +324,7 @@ function codeCheck_(g, code) {
 
 function base_(g) {
   const o = read_("base:" + g) || {};
-  return { built: (Array.isArray(o.built) ? o.built : []).filter((x, i, a) => COSTS[x] != null && a.indexOf(x) === i),
+  return { v: 2, built: legacy_(o, Array.isArray(o.built) ? o.built : []).filter((x, i, a) => COSTS[x] != null && a.indexOf(x) === i),
     name: cleanName_(o.name), emblem: EMBLEMS.indexOf(o.emblem) >= 0 ? o.emblem : "" };
 }
 
@@ -334,6 +344,10 @@ function wallet_(g, ms) {
 function matStore_(g) { return cleanMat_(read_("mat:" + g)); }
 function cleanMat_(o) {
   o = o || {};
+  if (o.v !== 2) {   // مفاتيح الوحدات القديمة
+    const mv = x => { const r = {}; Object.keys(x || {}).forEach(k => { r[LEGACY[k] || k] = x[k]; }); return r; };
+    o = Object.assign({}, o, { used: mv(o.used), paid: mv(o.paid) });
+  }
   const adj = {}, used = {}, paid = {}, buy = {};
   MATS.forEach(k => { const v = Math.round(Number((o.adj || {})[k]) || 0); if (v) adj[k] = Math.max(-200, Math.min(200, v));
     const b = Math.max(0, Math.min(9999, Math.round(Number((o.buy || {})[k]) || 0))); if (b) buy[k] = b; });
@@ -342,7 +356,8 @@ function cleanMat_(o) {
     if (r && typeof r === "object") { used[u] = {}; MATS.forEach(k => { const v = Math.max(0, Math.min(99, Math.round(Number(r[k]) || 0))); if (v) used[u][k] = v; }); }
     if ((o.paid || {})[u] != null) paid[u] = Math.max(0, Math.min(COSTS[u], Math.round(Number(o.paid[u]) || 0)));
   });
-  return { adj: adj, used: used, paid: paid, buy: buy };
+  return { v: 2, adj: adj, used: used, paid: paid, buy: buy,
+    fuelIce: Math.max(0, Math.min(999, Math.round(Number(o.fuelIce) || 0))), fuelUsed: Math.max(0, Math.min(999, Math.round(Number(o.fuelUsed) || 0))) };
 }
 
 // اقتصاد المجموعة: المخزن، وما دُفع في الورشة، وصافي كريستالات النيزك
@@ -356,7 +371,9 @@ function eco_(g, ms) {
     MATS.forEach(k => { inv[k] -= used[k] || 0; });
     spent += m.paid[u] != null ? m.paid[u] : COSTS[u];   // وحدة بُنيت قبل نظام المواد: ثمنها كاملًا
   });
+  inv.ice -= m.fuelIce || 0;
   MATS.forEach(k => { inv[k] = Math.max(0, inv[k]); });
+  inv.fuel = Math.max(0, (m.fuelIce || 0) * FUEL_PER_ICE - (m.fuelUsed || 0));   // الوقود: من الجليد في مصنع الوقود
   // القرض يُسدَّد من الحصاد الذي يأتي بعده
   const loans = G.loans.reduce((s, x) => s + x.amt, 0);
   let repaid = 0;
@@ -399,6 +416,39 @@ function build_(g, d) {
   b.built.push(next);
   write_("base:" + g, b);
   return { ok: true, base: b, used: r, eco: eco_(g, ms) };
+}
+
+// مصنع الوقود: الجليد يتحوّل وقودًا (١ جليد = ٢ وقود). يحتاج «مصنع الوقود» مبنيًّا
+function makeFuel_(g, d) {
+  if (base_(g).built.indexOf("fuel") < 0) return { ok: false, error: "nofactory" };
+  const n = Math.max(0, Math.min(10, Math.round(Number(d.n) || 0)));
+  if (n < 1) return { ok: false, error: "bad" };
+  const ms = meteorStore_(), e = eco_(g, ms);
+  if ((e.inv.ice || 0) < n) return { ok: false, error: "mats" };
+  const m = matStore_(g);
+  m.fuelIce = (m.fuelIce || 0) + n;
+  write_("mat:" + g, m);
+  return { ok: true, eco: eco_(g, ms), base: base_(g) };
+}
+
+// الانطلاق إلى الأرض: الصاروخ مبنيّ، وفيه ١٠ وقود. مرة واحدة لكل مجموعة، ويُسجَّل ترتيب الانطلاق
+function launches_() {
+  const o = read_("launch") || {}, out = {};
+  GIDS.forEach(g => { if (o[g] && o[g].at) out[g] = { at: Number(o[g].at) || 0, order: Math.max(1, Math.min(4, Math.round(Number(o[g].order) || 1))) }; });
+  return out;
+}
+function launch_(g) {
+  const L = launches_();
+  if (L[g]) return { ok: false, error: "done" };
+  if (base_(g).built.indexOf("rocket") < 0) return { ok: false, error: "norocket" };
+  const ms = meteorStore_(), e = eco_(g, ms);
+  if ((e.inv.fuel || 0) < FUEL_NEED) return { ok: false, error: "fuel" };
+  const m = matStore_(g);
+  m.fuelUsed = (m.fuelUsed || 0) + FUEL_NEED;
+  write_("mat:" + g, m);
+  L[g] = { at: Date.now(), order: Object.keys(L).length + 1 };
+  write_("launch", L);
+  return Object.assign(publicData_(), { ok: true, launched: L[g] });
 }
 
 // المتجر: شراء مواد بالكريستالات إلى المخزن. الأوليفين لا يُباع إلا مع «سفينة الإمداد الأخيرة»
@@ -689,6 +739,7 @@ const mErr_ = (ms, e) => Object.assign(mReply_(ms), { ok: false, error: e });
 function meteorPlay_(type, g, d) {
   MWHO = g;
   const ms = meteorStore_(), now = Date.now(), G = ms.g[g], c = G.cur;
+  if (base_(g).built.indexOf("radar") < 0) return mErr_(ms, "locked");   // «كاسر النيزك» يُفتح ببناء رادار النيازك
   if (type === "mjoin") { write_("meteor", ms); return mReply_(ms); }
   if (ms.phase !== "run") return mErr_(ms, "paused");
   if (type === "mhit" || type === "mfail") {

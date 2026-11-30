@@ -670,6 +670,18 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 .mk-btns .buy{min-width:58px}
 .mk-need{padding:10px 12px;border-radius:12px;background:rgba(108,196,255,.08);border:1px dashed rgba(108,196,255,.35);font-size:13px;color:#cfe8ff}
 .mt-news{padding:12px 16px;margin-bottom:14px;display:grid;gap:6px}
+.trip{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:linear-gradient(180deg,rgba(255,201,77,.14),rgba(0,0,0,.2));border:1px solid rgba(255,201,77,.45);font-size:13px}
+.trip > b{font-family:var(--f-display);font-weight:400;font-size:19px;color:var(--gold)}
+.trip-bar{height:10px;border-radius:99px;background:rgba(0,0,0,.4);overflow:hidden}
+.trip-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--gold))}
+.trip-fuel{display:grid;gap:6px;padding:8px;border-radius:10px;background:rgba(0,0,0,.25)}
+.trip-fuel small{color:var(--ink-mut)}
+.launch-btn{justify-self:start;height:52px;font-size:18px}
+.launch-over{position:fixed;inset:0;z-index:60;display:grid;place-items:center;text-align:center;padding:20px;background:rgba(6,10,28,.9)}
+.launch-over b{display:block;font-family:var(--f-display);font-weight:400;font-size:34px;color:var(--gold)}
+.launch-over p{color:#dfe6ff}
+.launch-rocket{width:110px;margin:0 auto 10px;animation:launchUp 2.6s ease-in infinite}
+@keyframes launchUp{0%{transform:translateY(40px)}100%{transform:translateY(-60vh);opacity:0}}
 .me-chip{border-color:var(--g,var(--line-2))!important;color:var(--g,var(--ink))!important;font-weight:700}
 .mt-news b{font-family:var(--f-display);font-weight:400;font-size:20px;color:var(--gold)}
 .mt-news p{margin:0;font-size:15px}
@@ -840,7 +852,7 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
       <div class="route" id="route"></div>
     </div>
     <div class="map-ws panel">
-      <div><b style="font-family:var(--f-display);font-weight:400;font-size:22px">ورشة بناء مجموعتكم</b><p class="sub" style="margin:0">ابنوا قاعدتكم الفضائية بالكريستالات التي كسبتموها في الكواكب، وكلما كبرت قاعدتكم حصدت لكم كريستالات أكثر أثناء الدرس.</p></div>
+      <div><b style="font-family:var(--f-display);font-weight:400;font-size:22px">ورشة بناء مجموعتكم: الطريق إلى الأرض</b><p class="sub" style="margin:0">غايتكم صاروخ يعيدكم إلى الأرض. ابنوا قاعدتكم خطوة خطوة حتى «صاروخ العودة»، ثم املؤوه بالوقود وانطلقوا. وكلما كبرت قاعدتكم حصدت لكم كريستالات أكثر أثناء الدرس.</p></div>
       <button class="btn gold" type="button" id="toWs">ادخلوا الورشة</button>
     </div>
     <div class="map-ws panel">
@@ -923,6 +935,7 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
       <aside class="panel shop">
         <div class="ws-tabs" role="tablist"><button type="button" class="ws-tab" data-wstab="build" aria-selected="true">قائمة البناء <span class="label" id="shopCount"></span></button><button type="button" class="ws-tab" data-wstab="market" aria-selected="false">متجر المواد</button></div>
         <div id="market" hidden></div>
+        <div class="trip" id="wsTrip"></div>
         <div class="my-yield" id="yieldBox"></div>
         <p class="fact" id="fact"></p>
         <div id="shop" style="display:grid;gap:8px"></div>
@@ -964,17 +977,18 @@ const CONFIG = {
 };
 /* وحدات القاعدة الفضائية بترتيب البناء. cost السعر، yield ما تحصده الوحدة في درس حصاد كامل.
    هذه قيم احتياطية فقط: السكربت هو المرجع، والصفحة تأخذ أسعاره حين تتّصل (انظر sim.py لضبطها). */
+/* غاية اللعبة: صاروخ يعيد المجموعة إلى الأرض. الوحدات قبله تهيئة له، وآخرها الصاروخ نفسه، ثم يُملأ بالوقود وينطلق. */
 const MODULES = [
-  { id: "pad",   name: "منصّة الهبوط",     cost: 13, yield: 2, fact: "منصّة الهبوط أول ما يُبنى في أي قاعدة، فعليها تهبط المركبات بأمان." },
+  { id: "pad",   name: "منصّة الهبوط",     cost: 13, yield: 2, fact: "منصّة الهبوط أول ما يُبنى، فعليها هبطت مركبتكم، ومنها ستنطلقون إلى الأرض." },
   { id: "solar", name: "الألواح الشمسية",  cost: 16, yield: 3, fact: "الألواح الشمسية تحوّل ضوء الشمس إلى كهرباء، وهي مصدر الطاقة في الفضاء." },
-  { id: "tank",  name: "خزّان الماء",      cost: 19, yield: 3, fact: "الماء في الفضاء ثمين جدًّا، ويُعاد تنقيته واستعماله مرّات كثيرة." },
-  { id: "dome",  name: "القبّة الرئيسية",  cost: 21, yield: 4, fact: "القبّة شكل قويّ يتحمّل الضغط، لذلك تُصمَّم بها كثير من المباني." },
-  { id: "antenna", name: "هوائي الاتصال",  cost: 24, yield: 4, fact: "الإشارة من القمر إلى الأرض تستغرق ثانية وثُلثًا تقريبًا." },
+  { id: "tank",  name: "خزّان الماء",      cost: 19, yield: 3, fact: "الماء في الفضاء ثمين جدًّا، ومنه سيُصنع وقود الصاروخ." },
+  { id: "radar", name: "رادار النيازك",    cost: 21, yield: 4, fact: "الرادار يرصد النيازك القادمة، فيُفتح لكم «كاسر النيزك» لتجمعوا منها الصخر والأوليفين." },
+  { id: "antenna", name: "هوائي الاتصال بالأرض", cost: 24, yield: 4, fact: "الإشارة من القمر إلى الأرض تستغرق ثانية وثُلثًا تقريبًا." },
   { id: "lab",   name: "مختبر الكريستال",  cost: 27, yield: 5, fact: "الكريستالات تنمو بأشكال منتظمة لأن ذرّاتها تترتّب في نظام دقيق." },
-  { id: "scope", name: "المرصد",           cost: 29, yield: 5, fact: "التلسكوب يجمع ضوء النجوم البعيدة فنراها أوضح بكثير من العين." },
+  { id: "fuel",  name: "مصنع الوقود",      cost: 29, yield: 5, fact: "بالكهرباء يُفصل الماء إلى هيدروجين وأكسجين، وهما معًا وقود صواريخ حقيقي." },
   { id: "tower", name: "برج الإطلاق",      cost: 34, yield: 6, fact: "تنطلق الصواريخ نحو الشرق غالبًا لتستفيد من دوران الأرض." },
-  { id: "sat",   name: "القمر الصناعي",    cost: 43, yield: 7, fact: "الأقمار الصناعية تدور حول الأرض وتنقل الاتصالات وصور الطقس." },
-  { id: "beacon",name: "منارة النجوم",     cost: 54, yield: 8, fact: "المنارة تُرشد المركبات في الظلام، وهي تاج القاعدة المكتملة." }
+  { id: "body",  name: "هيكل الصاروخ",     cost: 43, yield: 7, fact: "هيكل الصاروخ خفيف وقويّ، وفيه خزّانات الوقود التي تشغل أكثر حجمه." },
+  { id: "rocket",name: "صاروخ العودة",     cost: 54, yield: 8, fact: "الصاروخ يدفع الغاز إلى الأسفل بقوة، فيندفع هو إلى الأعلى. وتحميه عند العودة طبقة تتحمّل الحرارة الشديدة." }
 ];
 /* المواد: القاعدة تُبنى بها، والكريستالات تشتري الناقص منها. قيم احتياطية: السكربت هو المرجع */
 const MAT = {
@@ -985,13 +999,13 @@ const MAT = {
 };
 const MAT_KEYS = Object.keys(MAT);
 const DEFAULT_RECIPES = {
-  pad: { rock: 7, iron: 3 }, solar: { rock: 10, iron: 3 }, tank: { rock: 4, iron: 3, ice: 3 }, dome: { rock: 9, iron: 6 },
-  antenna: { rock: 4, iron: 10 }, lab: { rock: 9, iron: 6, ice: 2 }, scope: { rock: 11, iron: 6, ice: 2 },
-  tower: { rock: 6, iron: 6, ice: 4, oliv: 1 }, sat: { rock: 5, iron: 16, ice: 2 }, beacon: { rock: 8, iron: 9, ice: 8, oliv: 1 }
+  pad: { rock: 7, iron: 3 }, solar: { rock: 10, iron: 3 }, tank: { rock: 4, iron: 3, ice: 3 }, radar: { rock: 9, iron: 6 },
+  antenna: { rock: 4, iron: 10 }, lab: { rock: 9, iron: 6, ice: 2 }, fuel: { rock: 11, iron: 6, ice: 2 },
+  tower: { rock: 6, iron: 6, ice: 4, oliv: 1 }, body: { rock: 5, iron: 16, ice: 2 }, rocket: { rock: 8, iron: 9, ice: 8, oliv: 1 }
 };
 const DEFAULT_PRICE = {}, DEFAULT_YIELD = {};
 MODULES.forEach(m => { DEFAULT_PRICE[m.id] = m.cost; DEFAULT_YIELD[m.id] = m.yield; });
-const TITLES = [[0, "أرض خالية"], [1, "معسكر البداية"], [3, "محطّة ناشئة"], [5, "قاعدة متقدّمة"], [8, "مدينة فضائية"], [10, "عاصمة الفضاء"]];
+const TITLES = [[0, "أرض خالية"], [1, "معسكر البداية"], [3, "محطّة ناشئة"], [5, "قاعدة متقدّمة"], [8, "على أبواب العودة"], [10, "الصاروخ جاهز"]];
 const EMBLEMS = {
   star: '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/>',
   comet: '<circle cx="15.5" cy="8.5" r="5"/><path d="M12 12L3 21M10.5 9.5 4 13M14.5 13.5 11 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none" style="stroke:inherit"/>',
@@ -1078,12 +1092,14 @@ let offset = 0, offsetSet = false;                // فرق ساعة الجها�
 const snow = () => Date.now() + offset;
 let PRICE = Object.assign({}, DEFAULT_PRICE), YIELD = Object.assign({}, DEFAULT_YIELD), priceMismatch = false;
 let RECIPES = DEFAULT_RECIPES, MATVAL = { rock: 1, iron: 2, ice: 3, oliv: 4 }, SHIP = false;
-let ECO = {};                                     // لكل مجموعة: المخزن (inv)، وما دُفع في الورشة (spent)، وصافي النيزك (met)
+let ECO = {}, LAUNCH = {}, FUEL_NEED = 10, FUEL_PER_ICE = 2;   // الانطلاق إلى الأرض: لكل مجموعة { at, order }                                     // لكل مجموعة: المخزن (inv)، وما دُفع في الورشة (spent)، وصافي النيزك (met)
 let MT = null, mtAt = 0;                          // «كاسر النيزك»: الحالة العامة من السكربت، ووقت وصولها
 function blankBase(g) { return { built: [], name: "", emblem: "" }; }
+const LEGACY = { dome: "radar", scope: "fuel", sat: "body", beacon: "rocket" };
 function normBase(g, o) {
   o = o || {};
   const ids = MODULES.map(m => m.id);
+  if (o.v !== 2 && Array.isArray(o.built)) o = Object.assign({}, o, { built: o.built.map(x => LEGACY[x] || x) });
   return { built: Array.isArray(o.built) ? o.built.filter((x, k, a) => ids.includes(x) && a.indexOf(x) === k) : [],
     name: typeof o.name === "string" ? o.name.slice(0, 24) : "", emblem: o.emblem in EMBLEMS ? o.emblem : "" };
 }
@@ -1132,6 +1148,9 @@ function gotPublic(d) {
   if (d.matVal && typeof d.matVal === "object") MATVAL = d.matVal;
   if (d.eco && typeof d.eco === "object") ECO = d.eco;
   if ("ship" in d) SHIP = !!d.ship;
+  if (d.launches && typeof d.launches === "object") { const was = LAUNCH; LAUNCH = d.launches; if (typeof launchNews === "function") launchNews(was); }
+  if (+d.fuelNeed) FUEL_NEED = +d.fuelNeed;
+  if (+d.fuelPerIce) FUEL_PER_ICE = +d.fuelPerIce;
   if (d.meteor && typeof d.meteor === "object") {
     // الردّ العام لا يحمل نيزك أي مجموعة: نُبقي ما عندنا من نيزك مجموعتنا
     const old = MT && MT.acts && MT.acts["1"], nw = d.meteor.acts && d.meteor.acts["1"];
@@ -1150,7 +1169,7 @@ let lastSig = "";
 const harvestSig = h => { if (!h) return null; const L = h.live; return [h.done, h.calm, h.lit, L && [L.act, L.start, L.running, L.yield, L.amounts, L.calm]]; };
 // ساعة النيزك تتغيّر في كل طلب، فلا تدخل في التوقيع (تُحدَّث في مكانها كل ثانية)
 const meteorSig = m => m ? [m.cur, Object.keys(m.acts || {}).map(a => { const A = m.acts[a]; return [a, A.phase, A.ranked, A.star, A.g]; })] : null;
-function changedSig(d) { const sig = JSON.stringify([d.public, d.bases, harvestSig(d.harvest), d.eco, d.ship, meteorSig(d.meteor)]); if (sig === lastSig) return false; lastSig = sig; return true; }
+function changedSig(d) { const sig = JSON.stringify([d.public, d.bases, harvestSig(d.harvest), d.eco, d.ship, meteorSig(d.meteor), d.launches]); if (sig === lastSig) return false; lastSig = sig; return true; }
 async function pollPublic() {
   if (!SYNC) return;
   if (view === "meteor" && mtUnlocked) { if (Date.now() - mtNetAt >= 2500) await mtPoll(); return; }   // جهاز المجموعة يسأل برمزه
@@ -1170,7 +1189,7 @@ function groupStats(g) {
   const met = e ? +e.met || 0 : 0;
   return { earned, harvest, met, spent, left: Math.max(0, earned + harvest + met - spent), built: bases[g.id].built.length };
 }
-const invOf = gid => { const e = ECO[gid], o = {}; MAT_KEYS.forEach(k => o[k] = Math.max(0, +((e && e.inv) || {})[k] || 0)); return o; };
+const invOf = gid => { const e = ECO[gid], o = {}; MAT_KEYS.concat("fuel").forEach(k => o[k] = Math.max(0, +((e && e.inv) || {})[k] || 0)); return o; };
 // ما يلزم لبناء وحدة الآن: المواد من المخزن، والناقص بالكريستالات. الأوليفين لا يُشترى إلا مع «سفينة الإمداد»
 function buildPlan(id, inv) {
   const r = RECIPES[id] || {}, use = {}, buy = {};
@@ -1255,42 +1274,44 @@ function baseSVG(g, built, opts = {}) {
   <path d="M0 352 Q400 318 800 352 V420 H0Z" fill="url(#${p}gr)"/>
   <ellipse cx="160" cy="380" rx="34" ry="7" fill="#1c1f30" opacity=".7"/><ellipse cx="620" cy="392" rx="46" ry="8" fill="#1c1f30" opacity=".7"/><ellipse cx="420" cy="402" rx="22" ry="5" fill="#1c1f30" opacity=".7"/>
   ${ghost}
-  ${has("beacon") ? `<g class="${cls("beacon")}"><path class="beam" d="M40 150 L10 0 H70Z" fill="${c}" opacity=".35"/><path d="M30 348 L40 150 L50 348Z" fill="#c9d1e6" stroke="#5b6390" stroke-width="2"/><path d="M33 300h14M35 250h10M37 200h6" stroke="#5b6390" stroke-width="2"/><circle class="blink" cx="40" cy="146" r="9" fill="${c}"/><circle cx="40" cy="146" r="4" fill="#fff"/></g>` : ""}
+  ${has("radar") ? `<g class="${cls("radar")}"><path d="M44 348V200M30 348l14-40 14 40" stroke="#c9d1e6" stroke-width="4" fill="none"/><path d="M14 176 A34 34 0 0 0 76 206Z" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2.5"/><path d="M45 191 L66 168" stroke="#7a84a6" stroke-width="3"/><circle cx="68" cy="165" r="5" fill="${c}"/><path class="beam" d="M68 165 L120 110 M68 165 L130 140" stroke="${c}" stroke-width="2" opacity=".5" fill="none" stroke-dasharray="4 6"/></g>` : ""}
   ${has("solar") ? `<g class="${cls("solar")}"><path d="M95 346v-36M155 346v-36" stroke="#8a93b2" stroke-width="4"/><path d="M70 312 L120 296 L120 278 L70 294Z M130 312 L180 296 L180 278 L130 294Z" fill="#1f4fa8" stroke="#9ec6ff" stroke-width="2"/><path d="M78 302l34-11M138 302l34-11M95 289v20M155 289v20" stroke="#9ec6ff" stroke-width="1.2" opacity=".7"/><circle class="blink" cx="125" cy="342" r="3" fill="${c}"/></g>` : ""}
   ${has("tank") ? `<g class="${cls("tank")}"><rect x="196" y="272" width="46" height="76" rx="22" fill="#dfe4ef" stroke="#7a84a6" stroke-width="2"/><rect x="196" y="300" width="46" height="10" fill="${c}"/><rect x="204" y="282" width="6" height="52" rx="3" fill="#fff" opacity=".6"/><path d="M219 272v-10" stroke="#7a84a6" stroke-width="3"/></g>` : ""}
-  ${has("tower") ? `<g class="${cls("tower")}"><path d="M256 348V160M292 348V160" stroke="#c9d1e6" stroke-width="4"/><path d="M256 340l36-24M292 340l-36-24M256 310l36-24M292 310l-36-24M256 280l36-24M292 280l-36-24M256 250l36-24M292 250l-36-24M256 220l36-24M292 220l-36-24M256 190l36-24M292 190l-36-24" stroke="#8a93b2" stroke-width="2"/><g class="lift"><path d="M310 200 Q318 176 326 200 V300 H310Z" fill="#f3f5fb" stroke="#5b6390" stroke-width="2"/><path d="M310 200 Q318 176 326 200Z" fill="${c}"/><circle cx="318" cy="226" r="5" fill="#8fd3ff" stroke="#5b6390" stroke-width="1.5"/><path d="M310 280 L300 304 L310 300Z M326 280 L336 304 L326 300Z" fill="${c}"/></g><path d="M292 230h18" stroke="#8a93b2" stroke-width="3"/></g>` : ""}
+  ${has("tower") ? `<g class="${cls("tower")}"><path d="M256 348V160M292 348V160" stroke="#c9d1e6" stroke-width="4"/><path d="M256 340l36-24M292 340l-36-24M256 310l36-24M292 310l-36-24M256 280l36-24M292 280l-36-24M256 250l36-24M292 250l-36-24M256 220l36-24M292 220l-36-24M256 190l36-24M292 190l-36-24" stroke="#8a93b2" stroke-width="2"/><path d="M292 230 H376" stroke="#8a93b2" stroke-width="3"/><rect x="368" y="226" width="10" height="8" fill="#8a93b2"/></g>` : ""}
   ${has("pad") ? `<g class="${cls("pad")}"><ellipse cx="400" cy="350" rx="118" ry="15" fill="#2f3550"/><ellipse cx="400" cy="346" rx="108" ry="11" fill="#59627a"/><path d="M322 346h156" stroke="${c}" stroke-width="3" stroke-dasharray="12 8"/><circle class="blink" cx="300" cy="348" r="4" fill="${c}"/><circle class="blink" cx="500" cy="348" r="4" fill="${c}" style="animation-delay:-.7s"/></g>` : ""}
-  ${has("dome") ? `<g class="${cls("dome")}"><path d="M328 344 A72 72 0 0 1 472 344Z" fill="url(#${p}gl)" stroke="#dff2ff" stroke-width="2.5"/><path d="M400 272 V344 M364 282 Q380 310 380 344 M436 282 Q420 310 420 344 M334 318 H466" stroke="#dff2ff" stroke-width="1.4" opacity=".55" fill="none"/><path d="M386 344v-24a14 14 0 0 1 28 0v24" fill="#2a3150" stroke="#dff2ff" stroke-width="2"/><circle cx="400" cy="314" r="3" fill="${c}"/><path d="M350 300 Q360 285 376 280" stroke="#fff" stroke-width="4" opacity=".6" fill="none" stroke-linecap="round"/></g>` : ""}
+  ${has("body") ? `<g class="${cls("body")}"><rect x="378" y="190" width="44" height="150" rx="8" fill="#f3f5fb" stroke="#7a84a6" stroke-width="2.5"/><rect x="378" y="226" width="44" height="12" fill="${c}"/><rect x="378" y="300" width="44" height="12" fill="${c}"/><circle cx="400" cy="262" r="9" fill="#bfe6ff" stroke="#7a84a6" stroke-width="2"/><path d="M378 300 L356 342 H378Z M422 300 L444 342 H422Z" fill="${c}" stroke="#5b6390" stroke-width="2"/>${has("rocket") ? "" : `<path d="M378 190 h44" stroke="#ffc94d" stroke-width="3" stroke-dasharray="5 5"/>`}</g>` : ""}
+  ${has("rocket") ? `<g class="${cls("rocket")}"><path d="M378 192 Q400 120 422 192Z" fill="${c}" stroke="#5b6390" stroke-width="2.5"/><path d="M384 340 h32 l-4 14 h-24Z" fill="#5b6390"/><path class="flame" d="M390 356 Q400 384 410 356Z" fill="#ffb22e" opacity=".85"/><path d="M372 330 h56" stroke="#7fe06a" stroke-width="4"/><text x="400" y="110" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="18" fill="${c}">إلى الأرض</text></g>` : ""}
   ${has("antenna") ? `<g class="${cls("antenna")}"><path d="M506 348V236" stroke="#c9d1e6" stroke-width="4"/><path d="M494 348l12-30 12 30" fill="none" stroke="#8a93b2" stroke-width="3"/><path d="M482 222 A28 28 0 0 0 530 250" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2"/><path d="M506 236l14-16" stroke="#7a84a6" stroke-width="2"/><circle class="blink" cx="521" cy="219" r="4" fill="${c}"/><path class="beam" d="M528 210q14-8 24 0M532 200q20-12 34 0" stroke="${c}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>` : ""}
   ${has("lab") ? `<g class="${cls("lab")}"><path d="M472 336h70" stroke="#8a93b2" stroke-width="8"/><rect x="540" y="296" width="100" height="52" rx="10" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2"/><rect x="540" y="296" width="100" height="10" rx="5" fill="${c}"/><path d="M556 316h16v16h-16zM584 316h16v16h-16z" fill="#2a3150"/><path d="M620 296l8-22 8 22z M612 296l6-14 6 14z" fill="#8fe9ff" stroke="#4cc3e8" stroke-width="1.5"/><circle class="blink" cx="628" cy="330" r="3" fill="${c}"/></g>` : ""}
-  ${has("scope") ? `<g class="${cls("scope")}"><rect x="662" y="306" width="84" height="42" rx="6" fill="#dfe4ef" stroke="#7a84a6" stroke-width="2"/><path d="M670 306 A34 34 0 0 1 738 306Z" fill="#c9d1e6" stroke="#7a84a6" stroke-width="2"/><path d="M698 276 L730 248" stroke="#5b6390" stroke-width="10" stroke-linecap="round"/><path d="M727 251 L736 243" stroke="${c}" stroke-width="12" stroke-linecap="round"/><path d="M676 330h56" stroke="${c}" stroke-width="3"/></g>` : ""}
-  ${has("sat") ? `<g class="${cls("sat")}"><g class="orbit"><rect x="592" y="66" width="34" height="22" rx="4" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2"/><rect x="548" y="70" width="40" height="14" fill="#1f4fa8" stroke="#9ec6ff" stroke-width="1.5"/><rect x="630" y="70" width="40" height="14" fill="#1f4fa8" stroke="#9ec6ff" stroke-width="1.5"/><path d="M609 88v10" stroke="#7a84a6" stroke-width="2"/><circle cx="609" cy="100" r="4" fill="${c}"/><circle class="blink" cx="600" cy="72" r="2.4" fill="${c}"/></g></g>` : ""}
+  ${has("fuel") ? `<g class="${cls("fuel")}"><rect x="660" y="300" width="90" height="48" rx="6" fill="#dfe4ef" stroke="#7a84a6" stroke-width="2"/><rect x="668" y="252" width="22" height="50" rx="11" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2"/><rect x="716" y="262" width="22" height="40" rx="11" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2"/><text x="679" y="282" text-anchor="middle" font-family="Readex Pro,sans-serif" font-size="12" font-weight="700" fill="#2f7fd6">H</text><text x="727" y="288" text-anchor="middle" font-family="Readex Pro,sans-serif" font-size="12" font-weight="700" fill="#d64f4f">O</text><path d="M660 330 H560" stroke="#8a93b2" stroke-width="5"/><rect x="672" y="318" width="66" height="8" rx="4" fill="${c}"/></g>` : ""}
+
   ${rise}${streak}
-  ${built.length === MODULES.length ? `<g><text x="400" y="40" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="30" fill="${c}">اكتملت القاعدة!</text></g>` : ""}
+  ${built.length === MODULES.length ? `<g><text x="560" y="44" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="28" fill="${c}">${opts.launched ? "انطلقتم إلى الأرض!" : "الصاروخ جاهز: املؤوه بالوقود!"}</text></g>` : ""}
   </svg>`;
 }
 // قمّة كل وحدة في الرسم: منها تصعد بلّورات الحصاد
-const SPOT = { pad: [400, 332], solar: [125, 280], tank: [219, 262], dome: [400, 270], antenna: [506, 220], lab: [628, 272], scope: [732, 244], tower: [318, 184], sat: [609, 62], beacon: [40, 138] };
+const SPOT = { pad: [400, 332], solar: [125, 280], tank: [219, 262], radar: [60, 168], antenna: [506, 220], lab: [628, 272], fuel: [705, 255], tower: [274, 170], body: [400, 200], rocket: [400, 130] };
 const GH = 'fill="none" stroke="rgba(160,190,255,.22)" stroke-width="2" stroke-dasharray="6 6"';
 const GHOST = {
-  beacon: `<path d="M30 348 L40 160 L50 348Z" ${GH}/>`, solar: `<path d="M70 312 L120 296 L120 278 L70 294Z M130 312 L180 296 L180 278 L130 294Z" ${GH}/>`,
+  radar: `<path d="M44 348V200 M14 176 A34 34 0 0 0 76 206Z" ${GH}/>`, solar: `<path d="M70 312 L120 296 L120 278 L70 294Z M130 312 L180 296 L180 278 L130 294Z" ${GH}/>`,
   tank: `<rect x="196" y="272" width="46" height="76" rx="22" ${GH}/>`, tower: `<rect x="256" y="170" width="36" height="178" ${GH}/>`,
-  pad: `<ellipse cx="400" cy="348" rx="112" ry="13" ${GH}/>`, dome: `<path d="M328 344 A72 72 0 0 1 472 344Z" ${GH}/>`,
+  pad: `<ellipse cx="400" cy="348" rx="112" ry="13" ${GH}/>`, body: `<rect x="378" y="190" width="44" height="150" rx="8" ${GH}/>`,
+  rocket: `<path d="M378 192 Q400 120 422 192" ${GH}/>`,
   antenna: `<path d="M506 348V236 M482 222 A28 28 0 0 0 530 250" ${GH}/>`, lab: `<rect x="540" y="296" width="100" height="52" rx="10" ${GH}/>`,
-  scope: `<rect x="662" y="306" width="84" height="42" rx="6" ${GH}/>`, sat: `<rect x="548" y="66" width="122" height="22" rx="4" ${GH}/>`
+  fuel: `<rect x="660" y="300" width="90" height="48" rx="6" ${GH}/>`
 };
 function modIcon(id, c) {
   const I = {
     pad: `<ellipse cx="16" cy="22" rx="13" ry="4" fill="#59627a"/><path d="M6 21h20" stroke="${c}" stroke-width="2" stroke-dasharray="3 2"/>`,
     solar: `<path d="M4 20 L16 15 V9 L4 14Z M17 20 L28 15 V9 L17 14Z" fill="#1f4fa8" stroke="#9ec6ff" stroke-width="1.2"/><path d="M10 18v8M22 18v8" stroke="#8a93b2" stroke-width="2"/>`,
     tank: `<rect x="10" y="5" width="12" height="22" rx="6" fill="#dfe4ef"/><rect x="10" y="13" width="12" height="3" fill="${c}"/>`,
-    dome: `<path d="M3 26 A13 13 0 0 1 29 26Z" fill="#8fd3ff" stroke="#dff2ff" stroke-width="1.5"/><path d="M13 26v-5a3 3 0 0 1 6 0v5" fill="#2a3150"/>`,
+    radar: `<path d="M12 28V16" stroke="#c9d1e6" stroke-width="2"/><path d="M3 10 A11 11 0 0 0 22 20Z" fill="#e8ecf6"/><circle cx="22" cy="8" r="2.5" fill="${c}"/><path d="M24 6 L30 2" stroke="${c}" stroke-width="1.5" stroke-dasharray="2 2"/>`,
     antenna: `<path d="M16 28V12" stroke="#c9d1e6" stroke-width="2"/><path d="M6 8 A10 10 0 0 0 24 17" fill="#e8ecf6"/><circle cx="23" cy="6" r="2.5" fill="${c}"/>`,
     lab: `<rect x="3" y="12" width="26" height="14" rx="3" fill="#e8ecf6"/><rect x="3" y="12" width="26" height="3" fill="${c}"/><path d="M22 12l3-8 3 8z" fill="#8fe9ff"/>`,
-    scope: `<rect x="5" y="18" width="22" height="10" rx="2" fill="#dfe4ef"/><path d="M7 18 A9 9 0 0 1 25 18Z" fill="#c9d1e6"/><path d="M14 13 L26 4" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,
+    fuel: `<rect x="3" y="18" width="26" height="10" rx="2" fill="#dfe4ef"/><rect x="6" y="5" width="7" height="13" rx="3.5" fill="#e8ecf6"/><rect x="18" y="8" width="7" height="10" rx="3.5" fill="#e8ecf6"/><rect x="6" y="21" width="20" height="3" fill="${c}"/>`,
     tower: `<path d="M9 28V5M17 28V5M9 24l8-5M17 24l-8-5M9 14l8-5M17 14l-8-5" stroke="#c9d1e6" stroke-width="1.6"/><path d="M21 12 Q24 4 27 12V24H21Z" fill="#f3f5fb"/><path d="M21 12 Q24 4 27 12Z" fill="${c}"/>`,
-    sat: `<rect x="12" y="11" width="8" height="8" rx="1.5" fill="#e8ecf6"/><rect x="2" y="12" width="9" height="6" fill="#1f4fa8"/><rect x="21" y="12" width="9" height="6" fill="#1f4fa8"/><circle cx="16" cy="23" r="2" fill="${c}"/>`,
-    beacon: `<path d="M13 28 L16 8 L19 28Z" fill="#c9d1e6"/><circle cx="16" cy="7" r="4" fill="${c}"/><path d="M16 3 L10 -4 H22Z" fill="${c}" opacity=".4"/>`
+    body: `<rect x="11" y="8" width="10" height="20" rx="3" fill="#f3f5fb"/><rect x="11" y="13" width="10" height="3" fill="${c}"/><path d="M11 22 L6 29 H11Z M21 22 L26 29 H21Z" fill="${c}"/>`,
+    rocket: `<path d="M11 12 Q16 0 21 12Z" fill="${c}"/><rect x="11" y="12" width="10" height="14" rx="2" fill="#f3f5fb"/><circle cx="16" cy="17" r="2.5" fill="#bfe6ff"/><path d="M13 27 Q16 33 19 27Z" fill="#ffb22e"/>`
   };
   return `<svg viewBox="0 0 32 32" aria-hidden="true" style="overflow:visible">${I[id]}</svg>`;
 }
@@ -1710,7 +1731,7 @@ function renderWS() {
     : hvSavedNow(H) ? hvSavedHTML(g) : "";
   $("#wsLive").hidden = !running; $("#wsLive").dataset.hvlive = g.id;
   if (running) $("#wsLive").textContent = `+${ar(plan.live)} قيد الحصاد`;
-  $("#wsScene").innerHTML = baseSVG(g, b.built, { fresh, harvest: running && hv.yld > 0, yld: hv ? hv.yld : 0, streak: calmStreak(g.id) });
+  $("#wsScene").innerHTML = baseSVG(g, b.built, { fresh, harvest: running && hv.yld > 0, yld: hv ? hv.yld : 0, streak: calmStreak(g.id), launched: !!LAUNCH[g.id] });
   $("#wsScene").dataset.hvscene = g.id;
   $("#wsScene").classList.toggle("paused", !!(running && hv.paused));
   $("#wsTitleChip").innerHTML = esc(titleOf(s.built)) + (calmStreak(g.id) >= 2 ? ` · سلسلة الهدوء ${ar(calmStreak(g.id))}` : "");
@@ -1736,6 +1757,7 @@ function renderWS() {
       ${has ? `<span class="done-tag">✓ مبنيّة</span>` : `<button class="buy" type="button" data-buy="${m.id}" ${can ? "" : "disabled"} aria-label="ابنوا ${esc(m.name)}">ابنِ</button>`}</div>`;
   }).join("");
   renderMarket(g, s, inv, next);
+  renderTrip(g, b, inv);
   if (HOOK.wsTeacher) HOOK.wsTeacher(g);
   fresh = null;
 }
@@ -1806,6 +1828,49 @@ $("#shop").addEventListener("click", async e => {
   else toast(!d ? "لم يُحفظ البناء. تأكّدوا من الاتصال وحاولوا مرة أخرى." : d.error === "crystals" ? "الكريستالات لا تكفي حسب الجدول" : d.error === "oliv" ? "تحتاجون بلّورة أوليفين من النيزك" : d.error === "mats" ? "المواد في مخزنكم لا تكفي. اشتروها من متجر المواد" : d.error === "stale" || d.error === "order" ? "تحدّثت قاعدتكم من جهاز آخر. انظروا إليها وحاولوا مرة أخرى." : "لم يُحفظ البناء.");
   renderWS();
 });
+/* ---------- رحلة العودة: وقود الصاروخ والانطلاق ---------- */
+function renderTrip(g, b, inv) {
+  const el = $("#wsTrip"); if (!el) return;
+  el.hidden = wsTab !== "build";
+  const L = LAUNCH[g.id], hasF = b.built.includes("fuel"), hasR = b.built.includes("rocket"), fuel = inv.fuel || 0, ice = inv.ice || 0;
+  const steps = MODULES.filter(m => b.built.includes(m.id)).length;
+  el.innerHTML = `<b>رحلة العودة إلى الأرض</b>
+    <div class="trip-bar" title="الوحدات"><i style="width:${(steps / MODULES.length * 100).toFixed(0)}%"></i></div>
+    <span>${L ? `انطلقتم إلى الأرض! ترتيبكم ${ar(L.order)} بين المجموعات. ما شاء الله` : hasR ? (fuel >= FUEL_NEED ? "الصاروخ جاهز ومملوء بالوقود!" : `الصاروخ مبنيّ. املؤوه بالوقود: ${ar(fuel)} من ${ar(FUEL_NEED)}`) : `بنيتم ${ar(steps)} من ${ar(MODULES.length)}. آخرها «صاروخ العودة»، ثم تملؤونه بالوقود وتنطلقون.`}</span>
+    ${hasF && !L ? `<div class="trip-fuel"><span>وقود: <b>${ar(fuel)}</b> / ${ar(FUEL_NEED)} · جليد في المخزن: ${ar(ice)}</span>
+      <span class="mk-btns"><button class="buy" type="button" data-fuel="1" ${ice >= 1 ? "" : "disabled"}>جليدة ← +${ar(FUEL_PER_ICE)} وقود</button><button class="buy" type="button" data-fuel="5" ${ice >= 5 ? "" : "disabled"}>٥ جليد ← +${ar(5 * FUEL_PER_ICE)}</button></span>
+      <small>مصنع الوقود يفصل الماء (الجليد بعد ذوبانه) بالكهرباء إلى هيدروجين وأكسجين، وهما وقود الصاروخ. الجليد من متجر المواد.</small></div>` : ""}
+    ${hasR && !L ? `<button class="btn gold launch-btn" type="button" id="launchBtn" ${fuel >= FUEL_NEED ? "" : "disabled"}>انطلقوا إلى الأرض!</button>` : ""}`;
+}
+$("#wsTrip").addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t || t.disabled) return;
+  const g = CONFIG.groups.find(x => x.id === wsGroup); if (!g || !SYNC) return;
+  t.disabled = true;
+  if (t.dataset.fuel) {
+    const d = await basePost(g.id, wsAuth({ type: "makeFuel", group: g.id, n: +t.dataset.fuel }));
+    if (d && d.ok) { if (d.eco) ECO[g.id] = d.eco; toast(`صنعتم ${ar(+t.dataset.fuel * FUEL_PER_ICE)} وحدة وقود`); }
+    else toast(!d ? "تعذّر الاتصال" : d.error === "mats" ? "الجليد في مخزنكم لا يكفي" : "لم يُصنع الوقود");
+  } else if (t.id === "launchBtn") {
+    const d = await basePost(g.id, wsAuth({ type: "launch", group: g.id }));
+    if (d && d.ok) { gotPublic(d); launchShow(g, d.launched); }
+    else toast(!d ? "تعذّر الاتصال" : d.error === "fuel" ? "الوقود لا يكفي" : d.error === "done" ? "انطلقتم من قبل" : "لم ينطلق الصاروخ");
+  }
+  renderWS();
+});
+function launchShow(g, L) {
+  const o = document.createElement("div");
+  o.className = "launch-over";
+  o.innerHTML = `<div><div class="launch-rocket">${modIcon("rocket", g.color)}</div><b>انطلق صاروخ مجموعة ${esc(g.name)} إلى الأرض!</b>
+    <p>${L && L.order ? `ترتيبكم ${ar(L.order)} بين المجموعات. ` : ""}الحمد لله على السلامة، رحلة موفّقة.</p><button class="btn gold" type="button">الحمد لله</button></div>`;
+  o.querySelector("button").onclick = () => o.remove();
+  document.body.appendChild(o);
+}
+// خبر الانطلاق لكل الشاشات
+function launchNews(was) {
+  if (!was || !Object.keys(was).length && !launchNews.ready) { launchNews.ready = true; return; }
+  Object.keys(LAUNCH).forEach(k => { if (!was[k]) { const g = grpById(k); if (g) toast(`انطلق صاروخ مجموعة ${g.name} إلى الأرض!`); } });
+}
+
 /* ---------- متجر المواد ---------- */
 let wsTab = "build";
 function renderMarket(g, s, inv, next) {
@@ -1977,6 +2042,12 @@ function renderMT() {
   if (!studentSide()) mtUnlocked = g.id;   // المعلّم يفتح شاشة أي مجموعة بتذكرته
   game.hidden = false; game.style.setProperty("--g", g.color);
   const a = mtActNow(), A = mtA();
+  if (!bases[g.id].built.includes("radar")) {   // «كاسر النيزك» يُفتح ببناء رادار النيازك
+    mtShell = "locked";
+    game.innerHTML = `<div class="panel mt-top"><span class="emb">${embSVG(embOf(g))}</span><div class="mt-title"><b>${esc(g.name)}</b><small>كاسر النيزك</small></div><button class="btn" type="button" data-mtleave>${ME && studentSide() ? "خروج المجموعة" : "خروج"}</button></div>
+      <div class="panel lock"><span class="emb">${modIcon("radar", g.color)}</span><b class="h2">ابنوا «رادار النيازك» أولًا</b><p class="sub">لا تستطيعون رؤية النيازك قبل أن يرصدها الرادار. ابنوه في الورشة (هو الوحدة الرابعة)، فيُفتح لكم «كاسر النيزك».</p><button class="btn gold" type="button" data-mtgows>إلى الورشة</button></div>`;
+    return;
+  }
   if (!A || !A.g[g.id]) {
     if (!mtShell.startsWith("idle")) mtPoll();
     mtShell = "idle";
@@ -2245,7 +2316,7 @@ $("#mtPin").addEventListener("input", async e => {
   let d = null;
   try { d = await sheetPost({ type: "mjoin", group: gid, code }); setConn(true); } catch (er) { setConn(false); }
   if (mtGroup !== gid) return;
-  if (d && (d.ok || d.error === "idle")) {
+  if (d && (d.ok || d.error === "idle" || d.error === "locked")) {
     mtUnlocked = gid; mtCode = code; setMe(gid, code); mtGot(d);
     if (mtA()) mtSeenDone[gid] = mtA().g[gid].done || 0;
     toast(`أهلًا بمجموعة ${g.name}!`); renderMT();
@@ -2273,6 +2344,7 @@ async function mtPost(body, okMsg) {
 $("#mtGame").addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t) return;
   if (t.hasAttribute("data-mtleave")) { if (ME && studentSide()) { groupLogout(); return; } await mtSend(); mtUnlocked = null; mtCode = ""; mtGroup = null; renderMT(); return; }
+  if (t.hasAttribute("data-mtgows")) { show("ws"); return; }
   if (t.hasAttribute("data-mtweapon")) { t.disabled = true; await mtPost({ type: "mweapon" }, "طُوّر سلاحكم! ما شاء الله"); return; }
   if (t.hasAttribute("data-mtretry")) { mtHealed = false; mtNextAttack = Date.now() + 4000; mtUpdate(); return; }
   if (t.hasAttribute("data-mtnext")) { const A = mtA(); if (A) mtSeenDone[mtGroup] = A.g[mtGroup].done || 0; mtFactSeen = {}; renderMT(); return; }
@@ -2295,10 +2367,13 @@ const ordOf = n => ORD[n] || `رقم ${ar(n)}`;
 const newsText = e => { const g = grpById(e.g); return g ? `دمّرت مجموعة ${g.name} نيزكها ${ordOf(e.n)}!` : ""; };
 let mtEvSeen = null;
 function mtNewsRender() {
-  const el = $("#mapNews"), A = mtA(), ev = ((A && A.events) || []).slice(-4).reverse();
+  const el = $("#mapNews"), A = mtA();
   if (!el) return;
+  const ev = ((A && A.events) || []).map(e => ({ at: e.at, t: newsText(e) }))
+    .concat(Object.keys(LAUNCH).map(k => ({ at: LAUNCH[k].at, t: `انطلق صاروخ مجموعة ${(grpById(k) || {}).name || ""} إلى الأرض! (${ordOf(LAUNCH[k].order)})` })))
+    .sort((a, b) => b.at - a.at).slice(0, 5);
   el.hidden = !ev.length;
-  el.innerHTML = ev.length ? `<b>أخبار كاسر النيزك</b>${ev.map(e => `<p class="${Date.now() - (e.at - offset) < 120000 ? "new" : ""}">${esc(newsText(e))}</p>`).join("")}` : "";
+  el.innerHTML = ev.length ? `<b>أخبار الفصل</b>${ev.map(e => `<p class="${Date.now() - (e.at - offset) < 120000 ? "new" : ""}">${esc(e.t)}</p>`).join("")}` : "";
 }
 // خبر جديد: إشعار على أي شاشة مفتوحة (والأخبار القديمة عند فتح الصفحة لا تُعلن)
 function mtNewsCheck() {
