@@ -148,7 +148,7 @@ function handle_(d) {
   if (type === "login") return login_(d.pass);
 
   /* ---- الطلاب: ورشة البناء ---- */
-  if (type === "unlock" || type === "build" || type === "style" || type === "shop" || type === "makeFuel" || type === "launch") {
+  if (type === "unlock" || type === "build" || type === "style" || type === "shop" || type === "sell" || type === "makeFuel" || type === "launch") {
     const g = String(d.group || "");
     if (!GROUP_CODES[g]) return { ok: false, error: "group" };
     const teacher = !!d.token && checkToken_(d.token);
@@ -159,6 +159,7 @@ function handle_(d) {
     if (type === "unlock") return { ok: true, base: base_(g) };
     if (type === "build") return build_(g, d);
     if (type === "shop") return shop_(g, d);
+    if (type === "sell") return sell_(g, d);
     if (type === "makeFuel") return makeFuel_(g, d);
     if (type === "launch") return launch_(g);
     return style_(g, d);
@@ -216,6 +217,17 @@ function handle_(d) {
   if (type === "harvest") return harvestOp_(d);
   if (type === "meteor") return meteorOp_(d);
   if (type === "ship") { write_("ship", { on: !!d.on }); return Object.assign(publicData_("all"), { ok: true }); }
+  if (type === "baseRefund") {   // المعلّم: تُزال كل الوحدات، وتعود كل كريستالات المتجر والورشة والوقود. مواد النيزك وتصحيح المعلّم والسلاح تبقى
+    const g = String(d.group || "");
+    if (!GROUP_CODES[g]) return { ok: false, error: "group" };
+    const b = base_(g), m = matStore_(g);
+    b.built = [];
+    write_("base:" + g, b);
+    write_("mat:" + g, { v: 2, adj: m.adj });
+    const L = read_("launch") || {};
+    if (L[g]) { delete L[g]; write_("launch", L); }
+    return Object.assign(publicData_("all"), { ok: true });
+  }
   if (type === "matAdj") {   // «تصحيح المخزن»: يضيف أو ينقص مواد مجموعة
     const g = String(d.group || "");
     if (!GROUP_CODES[g]) return { ok: false, error: "group" };
@@ -348,24 +360,25 @@ function cleanMat_(o) {
     const mv = x => { const r = {}; Object.keys(x || {}).forEach(k => { r[LEGACY[k] || k] = x[k]; }); return r; };
     o = Object.assign({}, o, { used: mv(o.used), paid: mv(o.paid) });
   }
-  const adj = {}, used = {}, paid = {}, buy = {};
+  const adj = {}, used = {}, paid = {}, buy = {}, sell = {};
   MATS.forEach(k => { const v = Math.round(Number((o.adj || {})[k]) || 0); if (v) adj[k] = Math.max(-200, Math.min(200, v));
-    const b = Math.max(0, Math.min(9999, Math.round(Number((o.buy || {})[k]) || 0))); if (b) buy[k] = b; });
+    const b = Math.max(0, Math.min(9999, Math.round(Number((o.buy || {})[k]) || 0))); if (b) buy[k] = b;
+    const x = Math.max(0, Math.min(9999, Math.round(Number((o.sell || {})[k]) || 0))); if (x) sell[k] = x; });
   ORDER.forEach(u => {
     const r = (o.used || {})[u];
     if (r && typeof r === "object") { used[u] = {}; MATS.forEach(k => { const v = Math.max(0, Math.min(99, Math.round(Number(r[k]) || 0))); if (v) used[u][k] = v; }); }
     if ((o.paid || {})[u] != null) paid[u] = Math.max(0, Math.min(COSTS[u], Math.round(Number(o.paid[u]) || 0)));
   });
-  return { v: 2, adj: adj, used: used, paid: paid, buy: buy,
+  return { v: 2, adj: adj, used: used, paid: paid, buy: buy, sell: sell,
     fuelIce: Math.max(0, Math.min(999, Math.round(Number(o.fuelIce) || 0))), fuelUsed: Math.max(0, Math.min(999, Math.round(Number(o.fuelUsed) || 0))) };
 }
 
 // اقتصاد المجموعة: المخزن، وما دُفع في الورشة، وصافي كريستالات النيزك
 function eco_(g, ms) {
   const m = matStore_(g), b = base_(g), G = ms.g[g], inv = {};
-  MATS.forEach(k => { inv[k] = (G.loot[k] || 0) + (m.adj[k] || 0) + (m.buy[k] || 0) - (G.wpUsed[k] || 0); });
-  // ما دُفع: مشتريات المتجر، وما دُفع في الورشة قبل المتجر (الشراء التلقائي، أو الثمن كاملًا لوحدة قديمة)
-  let spent = MATS.reduce((s, k) => s + (m.buy[k] || 0) * MAT_VAL[k], 0);
+  MATS.forEach(k => { inv[k] = (G.loot[k] || 0) + (m.adj[k] || 0) + (m.buy[k] || 0) - (m.sell[k] || 0) - (G.wpUsed[k] || 0); });
+  // ما دُفع: مشتريات المتجر ناقص المبيعات (بالسعر نفسه)، وما دُفع في الورشة قبل المتجر (الشراء التلقائي، أو الثمن كاملًا لوحدة قديمة)
+  let spent = MATS.reduce((s, k) => s + ((m.buy[k] || 0) - (m.sell[k] || 0)) * MAT_VAL[k], 0);
   b.built.forEach(u => {
     const used = m.used[u] || {};
     MATS.forEach(k => { inv[k] -= used[k] || 0; });
@@ -449,6 +462,18 @@ function launch_(g) {
   L[g] = { at: Date.now(), order: Object.keys(L).length + 1 };
   write_("launch", L);
   return Object.assign(publicData_(), { ok: true, launched: L[g] });
+}
+
+// البيع: المواد التي في المخزن تُباع بسعر شرائها نفسه، وتعود كريستالاتها إلى الخزنة
+function sell_(g, d) {
+  const k = String(d.mat || ""), n = Math.max(0, Math.min(20, Math.round(Number(d.n) || 0)));
+  if (MATS.indexOf(k) < 0 || n < 1) return { ok: false, error: "bad" };
+  const ms = meteorStore_(), e = eco_(g, ms);
+  if ((e.inv[k] || 0) < n) return { ok: false, error: "mats" };
+  const m = matStore_(g);
+  m.sell[k] = (m.sell[k] || 0) + n;
+  write_("mat:" + g, m);
+  return { ok: true, eco: eco_(g, ms), base: base_(g) };
 }
 
 // المتجر: شراء مواد بالكريستالات إلى المخزن. الأوليفين لا يُباع إلا مع «سفينة الإمداد الأخيرة»

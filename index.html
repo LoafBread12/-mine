@@ -668,6 +668,8 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 .mk-row small{display:block;font-size:12px;color:var(--ink-mut)}
 .mk-btns{display:flex;gap:6px}
 .mk-btns .buy{min-width:58px}
+.mk-btns .buy.sell{background:linear-gradient(180deg,#ffe39a,var(--gold));color:#251700}
+.mk-btns{flex-wrap:wrap;justify-content:flex-end}
 .mk-need{padding:10px 12px;border-radius:12px;background:rgba(108,196,255,.08);border:1px dashed rgba(108,196,255,.35);font-size:13px;color:#cfe8ff}
 .mt-news{padding:12px 16px;margin-bottom:14px;display:grid;gap:6px}
 .trip{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:linear-gradient(180deg,rgba(255,201,77,.14),rgba(0,0,0,.2));border:1px solid rgba(255,201,77,.45);font-size:13px}
@@ -1883,18 +1885,20 @@ function renderMarket(g, s, inv, next) {
     ${next ? `<p class="mk-need">${miss.length ? `لبناء <b>${esc(next.name)}</b> ينقصكم: ${miss.map(k => `${ar(r[k] - inv[k])} ${MAT[k].name}`).join("، ")}.` : `مواد <b>${esc(next.name)}</b> كلها في مخزنكم ✓ ارجعوا إلى قائمة البناء.`}</p>` : ""}
     ${MAT_KEYS.map(k => { const price = MATVAL[k] || 0, locked = k === "oliv" && !SHIP;
       return `<div class="mk-row"><span class="ic">${MAT[k].svg}</span><span><b>${esc(MAT[k].name)}</b><small>${locked ? "لا يُباع: يأتي من النيزك" : `القطعة بـ ${cnt(price, "crys")}`} · في مخزنكم ${ar(inv[k] || 0)}</small></span>
-        <span class="mk-btns">${locked ? "" : [1, 5].map(n => `<button class="buy num" type="button" data-mk="${k}:${n}" ${s.left >= n * price ? "" : "disabled"} aria-label="اشتروا ${ar(n)} ${esc(MAT[k].name)}">+${ar(n)} <small>(${ICON.crys}${ar(n * price)})</small></button>`).join("")}</span></div>`; }).join("")}
+        <span class="mk-btns">${locked ? "" : [1, 5].map(n => `<button class="buy num" type="button" data-mk="${k}:${n}" ${s.left >= n * price ? "" : "disabled"} aria-label="اشتروا ${ar(n)} ${esc(MAT[k].name)}">+${ar(n)} <small>(${ICON.crys}${ar(n * price)})</small></button>`).join("")}
+          ${(inv[k] || 0) ? `<button class="buy sell num" type="button" data-sell="${k}:1" aria-label="بيعوا ${esc(MAT[k].name)} واحدة">بيع ١ <small>(+${ar(price)})</small></button>` : ""}</span></div>`; }).join("")}
+    <p class="mk-need">البيع بسعر الشراء نفسه: تعود كريستالات المادة إلى خزنتكم.</p>
   </div>`;
 }
 document.querySelectorAll("[data-wstab]").forEach(b => b.addEventListener("click", () => { wsTab = b.dataset.wstab; renderWS(); }));
 $("#market").addEventListener("click", async e => {
-  const b = e.target.closest("[data-mk]"); if (!b || b.disabled) return;
+  const b = e.target.closest("[data-mk],[data-sell]"); if (!b || b.disabled) return;
   const g = CONFIG.groups.find(x => x.id === wsGroup); if (!g) return;
-  const [k, n] = b.dataset.mk.split(":");
+  const selling = !!b.dataset.sell, [k, n] = (b.dataset.mk || b.dataset.sell).split(":");
   if (!SYNC) { toast("الشراء يحتاج اتصالًا بجدول Google"); return; }
   b.disabled = true;
-  const d = await basePost(g.id, wsAuth({ type: "shop", group: g.id, mat: k, n: +n }));
-  if (d && d.ok) { if (d.eco) ECO[g.id] = d.eco; toast(`اشتريتم ${ar(+n)} ${MAT[k].name}`); }
+  const d = await basePost(g.id, wsAuth({ type: selling ? "sell" : "shop", group: g.id, mat: k, n: +n }));
+  if (d && d.ok) { if (d.eco) ECO[g.id] = d.eco; toast(selling ? `بعتم ${ar(+n)} ${MAT[k].name}، وعادت ${cnt(+n * (MATVAL[k] || 0), "crys")}` : `اشتريتم ${ar(+n)} ${MAT[k].name}`); }
   else if (d && (d.error === "code" || d.error === "token")) { setMe(null); lockWS(); toast("انتهت صلاحية دخول المجموعة، أدخلوا الرمز من جديد"); }
   else toast(!d ? "لم يتمّ الشراء. تأكّدوا من الاتصال." : d.error === "crystals" ? "الكريستالات لا تكفي" : d.error === "oliv" ? "الأوليفين لا يُباع الآن" : "لم يتمّ الشراء");
   renderWS();
