@@ -670,6 +670,7 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 .mk-btns .buy{min-width:58px}
 .mk-need{padding:10px 12px;border-radius:12px;background:rgba(108,196,255,.08);border:1px dashed rgba(108,196,255,.35);font-size:13px;color:#cfe8ff}
 .mt-news{padding:12px 16px;margin-bottom:14px;display:grid;gap:6px}
+.me-chip{border-color:var(--g,var(--line-2))!important;color:var(--g,var(--ink))!important;font-weight:700}
 .mt-news b{font-family:var(--f-display);font-weight:400;font-size:20px;color:var(--gold)}
 .mt-news p{margin:0;font-size:15px}
 .mt-news p.new{font-weight:700;color:#fff3b0}
@@ -823,6 +824,7 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
       <button class="tab" role="tab" data-view="meteor" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4v9l-7 5-7-5V7z" fill="currentColor"/><path d="M9 10l3 3 3-3" stroke="#0b1230" stroke-width="2" fill="none"/></svg>كاسر النيزك</button>
     </nav>
     <span style="display:flex;gap:10px;align-items:center">
+      <button class="role-btn me-chip" type="button" id="meChip" hidden title="خروج المجموعة من هذا الجهاز"></button>
       <span class="status" id="status" data-st="off"><i></i><span id="statusTxt">غير متّصل</span></span>
     </span>
   </div>
@@ -888,7 +890,7 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
     <form class="lock panel corners" id="lock" hidden novalidate>
       <span class="emb" id="lockEmb"></span>
       <h2 class="h2" id="lockTitle"></h2>
-      <p class="sub" style="margin:0">أدخلوا رمز المجموعة المكوّن من ٤ أرقام. يعطيكم إياه المعلّم.</p>
+      <p class="sub" style="margin:0">أدخلوا رمز المجموعة المكوّن من ٤ أرقام. يعطيكم إياه المعلّم. تدخلون مرة واحدة، ثم تُفتح لكم الورشة و«كاسر النيزك» معًا.</p>
       <div class="pin" id="pin">
         <input inputmode="numeric" maxlength="1" aria-label="الرقم ١"><input inputmode="numeric" maxlength="1" aria-label="الرقم ٢"><input inputmode="numeric" maxlength="1" aria-label="الرقم ٣"><input inputmode="numeric" maxlength="1" aria-label="الرقم ٤">
       </div>
@@ -915,7 +917,7 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
             <input id="baseName" maxlength="24" placeholder="سمّوا قاعدتكم" aria-label="اسم القاعدة" autocomplete="off">
             <div class="emb-pick" id="embPick" role="group" aria-label="شعار المجموعة"></div>
           </div>
-          <button class="btn" type="button" id="wsLeave" style="margin-inline-start:auto">خروج وقفل الورشة</button>
+          <button class="btn" type="button" id="wsLeave" style="margin-inline-start:auto">خروج المجموعة</button>
         </div>
       </div>
       <aside class="panel shop">
@@ -1209,6 +1211,7 @@ function rerender() {
 }
 function applyRole() {
   const st = studentSide();
+  if (typeof meChip === "function") meChip();
   setHidden("#tabsT", st); setHidden("#tabsS", !st);
   $("#kicker").textContent = st ? `رحلة الفصل – ${cnt(N_ACT, "planet")}` : `لوحة المعلّم – ${cnt(CONFIG.groups.length, "grp")}، ${cnt(N_ACT, "planet")}`;
   if (!st && typeof closeHvDone === "function") closeHvDone();   // نافذة «اكتمل الحصاد» للطلاب وحدهم
@@ -1657,16 +1660,29 @@ $("#playFull").addEventListener("click", () => {
    ويُقفل عند الخروج من الورشة أو بعد ٣ دقائق بلا استعمال، فلا تجده المجموعة التالية على الجهاز نفسه. */
 let wsGroup = null, fresh = null, wsUnlocked = null, wsCode = "", wsActiveAt = 0;
 const WS_IDLE = 3 * 60 * 1000;
+/* دخول المجموعة مرة واحدة على هذا الجهاز: بعده تُفتح الورشة و«كاسر النيزك» بلا رمز.
+   يبقى في هذا التبويب فقط (sessionStorage)، ويزول بزرّ «خروج المجموعة» أو بإغلاق التبويب. */
+let ME = (() => { const m = ssGet("me"); return m && CONFIG.groups.some(g => g.id === m.g) && /^\d{4}$/.test(m.code || "") ? m : null; })();
+function setMe(g, code) { ME = g ? { g, code } : null; ssSet("me", ME); meChip(); }
+function meChip() {
+  const b = $("#meChip"); if (!b) return;
+  const g = ME && studentSide() ? CONFIG.groups.find(x => x.id === ME.g) : null;
+  b.hidden = !g; if (g) { b.textContent = `مجموعة ${g.name} · خروج`; b.style.setProperty("--g", g.color); }
+}
+function groupLogout() {
+  if (typeof mtSend === "function") mtSend();
+  setMe(null); wsUnlocked = null; wsCode = ""; wsGroup = null;
+  if (typeof mtUnlocked !== "undefined") { mtUnlocked = null; mtCode = ""; mtGroup = null; mtShell = ""; }
+  if (view === "ws") renderWS(); else if (view === "meteor") renderMT();
+  toast("خرجت المجموعة من هذا الجهاز");
+}
+$("#meChip").addEventListener("click", groupLogout);
 function lockWS() { wsUnlocked = null; wsCode = ""; }
-["pointerdown", "keydown"].forEach(t => document.addEventListener(t, () => { wsActiveAt = Date.now(); }, true));
-setInterval(() => {
-  if (wsUnlocked && Date.now() - wsActiveAt > WS_IDLE) {
-    lockWS(); wsGroup = null;
-    if (view === "ws") { renderWS(); toast("أُقفلت الورشة بعد ٣ دقائق بلا استعمال"); }
-  }
-}, 5000);
-function wsAuth(body) { if (canWrite && token && !preview) body.token = token; else body.code = wsCode; return body; }
+// المجموعة الداخلة تُستعمل في الورشة تلقائيًا
+function wsFromMe() { if (ME && studentSide()) { wsGroup = ME.g; wsUnlocked = ME.g; wsCode = ME.code; } }
+function wsAuth(body) { if (canWrite && token && !preview) body.token = token; else body.code = wsCode || (ME && ME.code) || ""; return body; }
 function renderWS() {
+  wsFromMe();
   const g = CONFIG.groups.find(x => x.id === wsGroup);
   $("#wsPick").hidden = !!g; $("#lock").hidden = true; $("#ws").hidden = true;
   if (!g) {
@@ -1731,7 +1747,7 @@ function showLock(g) {
 }
 $("#pickGrid").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) { lockWS(); wsGroup = b.dataset.g; renderWS(); } });
 $("#lockBack").addEventListener("click", () => { wsGroup = null; renderWS(); });
-$("#wsLeave").addEventListener("click", () => { lockWS(); wsGroup = null; renderWS(); });
+$("#wsLeave").addEventListener("click", () => { if (ME && studentSide()) groupLogout(); else { lockWS(); wsGroup = null; renderWS(); } });
 function shakeLock(msg) {
   const ins = [...document.querySelectorAll("#pin input")];
   $("#lockMsg").textContent = msg; const l = $("#lock"); l.classList.remove("shake"); void l.offsetWidth; l.classList.add("shake");
@@ -1750,7 +1766,7 @@ $("#pin").addEventListener("input", async e => {
   try { d = await sheetPost({ type: "unlock", group: gid, code }); setConn(true); } catch (er) { setConn(false); }
   if (wsGroup !== gid) return;
   if (d && d.ok) {
-    wsUnlocked = gid; wsCode = code; wsActiveAt = Date.now();
+    wsUnlocked = gid; wsCode = code; wsActiveAt = Date.now(); setMe(gid, code);
     if (d.base) bases[gid] = normBase(g, d.base);
     toast(`أهلًا بمجموعة ${g.name}!`); renderWS();
   } else shakeLock(!d ? "تعذّر الاتصال. تأكّدوا من الإنترنت وحاولوا مرة أخرى." : d.error === "wait" ? "محاولات خاطئة كثيرة. انتظروا قليلًا ثم حاولوا." : "الرمز غير صحيح. اسألوا المعلّم.");
@@ -1786,7 +1802,7 @@ $("#shop").addEventListener("click", async e => {
     return;
   }
   if (d && d.base) bases[g.id] = normBase(g, d.base); else base.built = have;
-  if (d && (d.error === "code" || d.error === "token")) { lockWS(); toast("انتهت صلاحية الدخول إلى الورشة، أدخلوا الرمز من جديد"); }
+  if (d && (d.error === "code" || d.error === "token")) { setMe(null); lockWS(); toast("انتهت صلاحية دخول المجموعة، أدخلوا الرمز من جديد"); }
   else toast(!d ? "لم يُحفظ البناء. تأكّدوا من الاتصال وحاولوا مرة أخرى." : d.error === "crystals" ? "الكريستالات لا تكفي حسب الجدول" : d.error === "oliv" ? "تحتاجون بلّورة أوليفين من النيزك" : d.error === "mats" ? "المواد في مخزنكم لا تكفي. اشتروها من متجر المواد" : d.error === "stale" || d.error === "order" ? "تحدّثت قاعدتكم من جهاز آخر. انظروا إليها وحاولوا مرة أخرى." : "لم يُحفظ البناء.");
   renderWS();
 });
@@ -1814,7 +1830,7 @@ $("#market").addEventListener("click", async e => {
   b.disabled = true;
   const d = await basePost(g.id, wsAuth({ type: "shop", group: g.id, mat: k, n: +n }));
   if (d && d.ok) { if (d.eco) ECO[g.id] = d.eco; toast(`اشتريتم ${ar(+n)} ${MAT[k].name}`); }
-  else if (d && (d.error === "code" || d.error === "token")) { lockWS(); toast("انتهت صلاحية الدخول إلى الورشة، أدخلوا الرمز من جديد"); }
+  else if (d && (d.error === "code" || d.error === "token")) { setMe(null); lockWS(); toast("انتهت صلاحية دخول المجموعة، أدخلوا الرمز من جديد"); }
   else toast(!d ? "لم يتمّ الشراء. تأكّدوا من الاتصال." : d.error === "crystals" ? "الكريستالات لا تكفي" : d.error === "oliv" ? "الأوليفين لا يُباع الآن" : "لم يتمّ الشراء");
   renderWS();
 });
@@ -1894,7 +1910,7 @@ function mtGot(d, kind) {
   if (d.meteor) { gotPublic(Object.assign({}, d, { ok: true })); changedSig(d); }
   const a = mtActNow(), g = mtUnlocked;
   if (!d.ok) {
-    if (d.error === "code" || d.error === "wait") { mtUnlocked = null; mtCode = ""; toast("انتهت صلاحية الدخول، أدخلوا رمز المجموعة من جديد"); }
+    if (d.error === "code" || d.error === "wait") { mtUnlocked = null; mtCode = ""; setMe(null); toast("انتهت صلاحية دخول المجموعة، أدخلوا الرمز من جديد"); }
     else if (kind === "mhit" && a != null && g && ["charges", "rate", "bad"].includes(d.error)) {
       MT_CNT.forEach(k => { mtLoc[k] = MT.acts[a].g[g][k]; }); mtSave();   // نرجع إلى ما في السكربت
     }
@@ -1937,6 +1953,7 @@ const STAR_SVG = '<svg viewBox="0 0 64 64"><path d="M52 6 L26 40" stroke="#fff3b
 const mtLayerName = (lay, i) => i >= lay.length ? "كُسر النيزك" : MT_LAYER[lay[i].id] || "";
 
 function renderMT() {
+  if (ME && studentSide()) { mtGroup = ME.g; mtUnlocked = ME.g; mtCode = ME.code; }   // دخول المجموعة الواحد
   const pick = $("#mtPick"), lock = $("#mtLock"), game = $("#mtGame");
   const g = CONFIG.groups.find(x => x.id === mtGroup);
   pick.hidden = !!g; lock.hidden = true; game.hidden = true;
@@ -1963,7 +1980,7 @@ function renderMT() {
   if (!A || !A.g[g.id]) {
     if (!mtShell.startsWith("idle")) mtPoll();
     mtShell = "idle";
-    game.innerHTML = `<div class="panel mt-top"><span class="emb">${embSVG(embOf(g))}</span><div class="mt-title"><b>${esc(g.name)}</b><small>كاسر النيزك</small></div><button class="btn" type="button" data-mtleave>خروج</button></div>
+    game.innerHTML = `<div class="panel mt-top"><span class="emb">${embSVG(embOf(g))}</span><div class="mt-title"><b>${esc(g.name)}</b><small>كاسر النيزك</small></div><button class="btn" type="button" data-mtleave>${ME && studentSide() ? "خروج المجموعة" : "خروج"}</button></div>
       <div class="panel lock"><b class="h2">لحظة…</b><p class="sub">نتّصل بالسكربت لنحضر نيزككم.</p></div>`;
     return;
   }
@@ -1974,7 +1991,7 @@ function renderMT() {
     mtShell = shell;
     game.innerHTML = `<div class="panel mt-top"><span class="emb">${embSVG(embOf(g))}</span>
         <div class="mt-title"><b>${esc(bases[g.id].name || g.name)}</b><small>النيزك رقم ${ar(A.g[g.id].n || 1)} · نيزك ${esc(A.kind || "")}</small></div>
-        <span class="mt-rank" data-mt="rank" hidden></span><span class="mt-clock" data-mt="clock"></span><button class="btn" type="button" data-mtleave>خروج</button></div>
+        <span class="mt-rank" data-mt="rank" hidden></span><span class="mt-clock" data-mt="clock"></span><button class="btn" type="button" data-mtleave>${ME && studentSide() ? "خروج المجموعة" : "خروج"}</button></div>
       <div class="panel mt-layer"><div class="mt-layer-h"><b data-mt="lname"></b><span data-mt="lnum"></span></div><div data-mt="lbar"></div>
         <div class="mt-layer-h mt-shield-h"><b>درع مجموعتكم</b><span data-mt="shnum"></span></div><div class="mt-sh"><i data-mt="shbar"></i></div><div class="mt-ups" data-mt="ups"></div></div>
       <div class="mt-arena" id="mtArena">
@@ -2229,7 +2246,7 @@ $("#mtPin").addEventListener("input", async e => {
   try { d = await sheetPost({ type: "mjoin", group: gid, code }); setConn(true); } catch (er) { setConn(false); }
   if (mtGroup !== gid) return;
   if (d && (d.ok || d.error === "idle")) {
-    mtUnlocked = gid; mtCode = code; mtGot(d);
+    mtUnlocked = gid; mtCode = code; setMe(gid, code); mtGot(d);
     if (mtA()) mtSeenDone[gid] = mtA().g[gid].done || 0;
     toast(`أهلًا بمجموعة ${g.name}!`); renderMT();
   } else {
@@ -2255,7 +2272,7 @@ async function mtPost(body, okMsg) {
 }
 $("#mtGame").addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t) return;
-  if (t.hasAttribute("data-mtleave")) { await mtSend(); mtUnlocked = null; mtCode = ""; mtGroup = null; renderMT(); return; }
+  if (t.hasAttribute("data-mtleave")) { if (ME && studentSide()) { groupLogout(); return; } await mtSend(); mtUnlocked = null; mtCode = ""; mtGroup = null; renderMT(); return; }
   if (t.hasAttribute("data-mtweapon")) { t.disabled = true; await mtPost({ type: "mweapon" }, "طُوّر سلاحكم! ما شاء الله"); return; }
   if (t.hasAttribute("data-mtretry")) { mtHealed = false; mtNextAttack = Date.now() + 4000; mtUpdate(); return; }
   if (t.hasAttribute("data-mtnext")) { const A = mtA(); if (A) mtSeenDone[mtGroup] = A.g[mtGroup].done || 0; mtFactSeen = {}; renderMT(); return; }
