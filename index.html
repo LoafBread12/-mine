@@ -655,7 +655,24 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
   body.print-card main,body.print-card .top{display:none}
   body.print-card dialog{position:static;max-height:none}
 }
-/* ===== المواد ===== */
+/* ===== المواد والمتجر ===== */
+.ws-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--line)}
+.ws-tab{border:0;background:none;padding:9px 8px;border-radius:10px;font-weight:700;color:var(--ink-mut)}
+.ws-tab[aria-selected="true"]{color:#141022;background:linear-gradient(180deg,#ffe39a,var(--gold))}
+.ws-tab .label{color:inherit;opacity:.8}
+.mk{display:grid;gap:8px}
+.mk-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.22)}
+.mk-row .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.05)}
+.mk-row .ic svg{width:30px;height:30px}
+.mk-row b{display:block;font-size:15px}
+.mk-row small{display:block;font-size:12px;color:var(--ink-mut)}
+.mk-btns{display:flex;gap:6px}
+.mk-btns .buy{min-width:58px}
+.mk-need{padding:10px 12px;border-radius:12px;background:rgba(108,196,255,.08);border:1px dashed rgba(108,196,255,.35);font-size:13px;color:#cfe8ff}
+.mt-news{padding:12px 16px;margin-bottom:14px;display:grid;gap:6px}
+.mt-news b{font-family:var(--f-display);font-weight:400;font-size:20px;color:var(--gold)}
+.mt-news p{margin:0;font-size:15px}
+.mt-news p.new{font-weight:700;color:#fff3b0}
 .mats{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .mat{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 7px;border-radius:99px;background:rgba(0,0,0,.3);border:1px solid var(--line);font-size:13px;font-weight:600}
 .mat svg{width:17px;height:17px;flex:none}
@@ -738,6 +755,20 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 .mt-ups{display:flex;flex-wrap:wrap;gap:6px}
 .mt-ups span{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(255,201,77,.14);color:var(--gold);border:1px solid rgba(255,201,77,.35)}
 
+.mt-shield-h{margin-top:4px}
+.mt-weapon{padding:12px 14px;display:grid;gap:6px}
+.mt-wdesc{color:var(--ink-mut);font-size:13px}
+.mt-wnext{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.mt-wnext .recipe{display:inline-flex;margin:0 4px}
+.mt-sh{height:12px;border-radius:99px;background:rgba(0,0,0,.45);overflow:hidden;border:1px solid var(--line)}
+.mt-sh i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4fe3b5,#6cc4ff);border-radius:99px;transition:width .3s}
+.mt-sh i.low{background:linear-gradient(90deg,#ff6b8b,#ff9a4d)}
+.mt-shard{position:absolute;top:-12%;width:15%;aspect-ratio:1;transform:translateX(-50%);border:0;padding:0;background:none;z-index:3;animation:mtFall linear forwards;touch-action:manipulation}
+.mt-shard svg{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(255,138,77,.8))}
+@keyframes mtFall{to{top:100%;transform:translateX(-50%) rotate(200deg)}}
+.mt-warn{position:absolute;inset-inline:6%;top:3%;z-index:4;text-align:center;font-weight:800;font-size:16px;color:#fff;background:rgba(255,107,139,.85);border-radius:12px;padding:6px 10px;pointer-events:none;animation:mtBlink .5s infinite}
+#mtGame.mt-hurt .mt-arena{animation:mtHurt .4s}
+@keyframes mtHurt{30%{box-shadow:inset 0 0 0 6px rgba(255,107,139,.85);transform:translateX(-6px)}70%{transform:translateX(6px)}}
 /* ===== كاسر النيزك: لوحة السباق على شاشة العرض ===== */
 .mtb{padding:clamp(12px,1.4vw,24px);margin-bottom:16px}
 .mtb-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,18px);margin-top:clamp(10px,1vw,18px)}
@@ -789,6 +820,7 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
     <nav class="tabs" role="tablist" aria-label="أقسام الطالب" id="tabsS">
       <button class="tab" role="tab" data-view="map" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/><ellipse cx="12" cy="12" rx="11" ry="3.5" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(-20 12 12)"/></svg>الكواكب</button>
       <button class="tab" role="tab" data-view="ws" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20v-6h5v6M10 20V9l5-4 4 4v11" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" fill="none"/></svg>ورشة البناء</button>
+      <button class="tab" role="tab" data-view="meteor" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4v9l-7 5-7-5V7z" fill="currentColor"/><path d="M9 10l3 3 3-3" stroke="#0b1230" stroke-width="2" fill="none"/></svg>كاسر النيزك</button>
     </nav>
     <span style="display:flex;gap:10px;align-items:center">
       <span class="status" id="status" data-st="off"><i></i><span id="statusTxt">غير متّصل</span></span>
@@ -800,7 +832,7 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
   <!-- ===== جهة الطالب: الكواكب الخمسة ===== -->
   <section class="view" id="view-map" hidden>
     <section class="panel cls" id="mapHarvest" hidden aria-live="off"></section>
-    <section class="panel mtb" id="mapMeteor" hidden aria-live="off"></section>
+    <section class="panel mt-news" id="mapNews" hidden aria-live="polite"></section>
     <div class="map panel corners">
       <div class="map-head"><p class="kicker">رحلة الفصل</p><h2 class="h2">اختر كوكبك</h2><p class="sub">في كل كوكب لعبة ونشاط للفصل. يُفتح الكوكب حين يجهّزه المعلّم، فادخلوه والعبوا معًا.</p></div>
       <div class="route" id="route"></div>
@@ -808,6 +840,10 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
     <div class="map-ws panel">
       <div><b style="font-family:var(--f-display);font-weight:400;font-size:22px">ورشة بناء مجموعتكم</b><p class="sub" style="margin:0">ابنوا قاعدتكم الفضائية بالكريستالات التي كسبتموها في الكواكب، وكلما كبرت قاعدتكم حصدت لكم كريستالات أكثر أثناء الدرس.</p></div>
       <button class="btn gold" type="button" id="toWs">ادخلوا الورشة</button>
+    </div>
+    <div class="map-ws panel">
+      <div><b style="font-family:var(--f-display);font-weight:400;font-size:22px">كاسر النيزك</b><p class="sub" style="margin:0">لكل مجموعة نيزكها الخاص لا يراه غيرها. اكسروه بالشحنات، فيُسقط لكم صخرًا وبلّورة أوليفين، ثم يأتيكم نيزك جديد.</p></div>
+      <button class="btn gold" type="button" id="toMt">ادخلوا إلى نيزككم</button>
     </div>
   </section>
 
@@ -883,7 +919,8 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
         </div>
       </div>
       <aside class="panel shop">
-        <div class="shop-h"><b>قائمة البناء</b><span class="label" id="shopCount"></span></div>
+        <div class="ws-tabs" role="tablist"><button type="button" class="ws-tab" data-wstab="build" aria-selected="true">قائمة البناء <span class="label" id="shopCount"></span></button><button type="button" class="ws-tab" data-wstab="market" aria-selected="false">متجر المواد</button></div>
+        <div id="market" hidden></div>
         <div class="my-yield" id="yieldBox"></div>
         <p class="fact" id="fact"></p>
         <div id="shop" style="display:grid;gap:8px"></div>
@@ -912,8 +949,7 @@ const CONFIG = {
   planets: [
     { name: "الياقوت",  c1: "#ffb3c1", c2: "#ff4d6d", c3: "#8a0f2e", ring: true,
       game: "planet1.html", gameName: "تحدي البذور: بستان البذرة", gameDesc: "محطات وكلمات سرّ وماء لسقي البذرة حتى تصير شجرة مثمرة." },
-    { name: "الزمرّد",  c1: "#c6ffd9", c2: "#2fd17f", c3: "#0b6b3c", ring: false,
-      game: "meteor", gameName: "كاسر النيزك", gameDesc: "سباق بين المجموعات: اشتروا الشحنات بالكريستالات واكسروا نيزككم قبل غيركم." },
+    { name: "الزمرّد",  c1: "#c6ffd9", c2: "#2fd17f", c3: "#0b6b3c", ring: false },
     { name: "الفيروز",  c1: "#c9f6ff", c2: "#33c3e8", c3: "#0d5a85", ring: true  },
     { name: "الكهرمان", c1: "#fff0b8", c2: "#ffb22e", c3: "#9a4e05", ring: false },
     { name: "اللؤلؤ",   c1: "#ffffff", c2: "#c9c2ff", c3: "#5b4bb5", ring: true  }
@@ -1094,7 +1130,13 @@ function gotPublic(d) {
   if (d.matVal && typeof d.matVal === "object") MATVAL = d.matVal;
   if (d.eco && typeof d.eco === "object") ECO = d.eco;
   if ("ship" in d) SHIP = !!d.ship;
-  if (d.meteor && typeof d.meteor === "object") { MT = d.meteor; mtAt = Date.now(); }
+  if (d.meteor && typeof d.meteor === "object") {
+    // الردّ العام لا يحمل نيزك أي مجموعة: نُبقي ما عندنا من نيزك مجموعتنا
+    const old = MT && MT.acts && MT.acts["1"], nw = d.meteor.acts && d.meteor.acts["1"];
+    if (old && nw) Object.keys(old.g || {}).forEach(k => { if (!(k in nw.g)) nw.g[k] = old.g[k]; });
+    MT = d.meteor; mtAt = Date.now();
+    if (typeof mtNewsCheck === "function") mtNewsCheck();
+  }
   if (HOOK.gotRaw && d.raw) HOOK.gotRaw(d.raw);
   lsSet(BKEY, bases);
   setConn(true);
@@ -1109,7 +1151,7 @@ const meteorSig = m => m ? [m.cur, Object.keys(m.acts || {}).map(a => { const A 
 function changedSig(d) { const sig = JSON.stringify([d.public, d.bases, harvestSig(d.harvest), d.eco, d.ship, meteorSig(d.meteor)]); if (sig === lastSig) return false; lastSig = sig; return true; }
 async function pollPublic() {
   if (!SYNC) return;
-  if (view === "meteor" && Date.now() - mtNetAt < 2500) return;   // ردّ طلب النقر الأخير فيه الحالة كلها
+  if (view === "meteor" && mtUnlocked) { if (Date.now() - mtNetAt >= 2500) await mtPoll(); return; }   // جهاز المجموعة يسأل برمزه
   try { const d = await sheetGet("action=state"); if (gotPublic(d) && changedSig(d)) rerender(); }
   catch (e) { setConn(false); }
 }
@@ -1554,8 +1596,7 @@ function renderMap() {
   const dash = lit.slice(0, N_ACT - 1).map(x => x ? "1 0" : "0 1").join(" ");
   $("#route").innerHTML = `<svg class="path" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="${D}" fill="none" stroke="rgba(160,190,255,.28)" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>${lit.some(Boolean) ? `<path class="lit-path" d="${D}" pathLength="${N_ACT - 1}" fill="none" stroke="#ffc94d" stroke-width="5" stroke-linecap="round" stroke-dasharray="${dash}"/>` : ""}</svg>` + nodes;
   lit.forEach((x, a) => { const n = $(`#route [data-planet="${a}"]`); if (n) n.classList.toggle("lit", x); });
-  const mtOn = !!mtA(), mb = $("#mapMeteor");
-  mb.hidden = !mtOn; mb.innerHTML = mtOn ? mtBoardHTML() : "";
+  mtNewsRender();
   document.body.classList.toggle("classmode", running && view === "map");
   const el = $("#mapHarvest");
   el.hidden = !running;
@@ -1579,6 +1620,7 @@ $("#route").addEventListener("click", e => {
   openPlanet(a);
 });
 $("#toWs").addEventListener("click", () => show("ws"));
+$("#toMt").addEventListener("click", () => { mtFrom = "map"; show("meteor"); });
 let playFrom = "map";
 function openPlanet(a, fromTeacher) {
   const pl = CONFIG.planets[a];
@@ -1660,23 +1702,24 @@ function renderWS() {
   $("#embPick").innerHTML = Object.keys(EMBLEMS).map(k => `<button type="button" data-emb="${k}" aria-pressed="${embOf(g) === k}" aria-label="شعار">${embSVG(k, "currentColor")}</button>`).join("");
   $("#shopCount").textContent = `${ar(s.built)} من ${ar(MODULES.length)}`;
   $("#yieldBox").innerHTML = `<b>حصاد قاعدتكم: ${yld ? `${cnt(yld, "crys")} في كل درس` : "لا شيء بعد"}</b>
-    <span>كل وحدة تُبنى من مواد: صخر وحديد-نيكل وجليد، وبعضها يحتاج أوليفين. ما في مخزنكم يُستعمل أولًا، والناقص يُشترى بالكريستالات عند البناء. والنيزك يُسقط لكم مواد مجانًا.</span>
+    <span>كل وحدة تُبنى من مواد: صخر وحديد-نيكل وجليد، وبعضها يحتاج أوليفين. اشتروا المواد بالكريستالات من «متجر المواد»، أو اكسروا نيزككم فيُسقط لكم صخرًا وأوليفين مجانًا. ثم ابنوا حين تكتمل المواد في مخزنكم.</span>
     <span>حين يبدأ المعلّم الحصاد، تحصد قاعدتكم محصولها كاملًا ما دمتم هادئين، ومعه درع الهدوء (+١) إن لم يتوقّف حصادكم أبدًا. وإن علت الضوضاء نبّهكم المعلّم، ثم قد يوقف حصادكم قليلًا فينقص بقدر وقت التوقّف.</span>`;
   const last = MODULES.find(m => m.id === fresh) || next || MODULES[MODULES.length - 1];
   $("#fact").innerHTML = `<b>هل تعلم؟</b> ${esc(last.fact)}`;
   let prevName = "";
   $("#shop").innerHTML = MODULES.map(m => {
     const has = b.built.includes(m.id), isNext = next && next.id === m.id;
-    const plan = buildPlan(m.id, isNext ? inv : {}), price = plan.crystals;
-    const can = isNext && !plan.blocked && s.left >= price;
-    const why = has ? "" : !isNext ? `تُبنى بعد ${prevName}` : plan.blocked ? "تحتاج بلّورة أوليفين: تأتي من النيزك، ولا تُباع في الورشة" : s.left < price ? `تحتاجون ${cnt(price - s.left, "crys")} أخرى` : "";
+    const plan = buildPlan(m.id, isNext ? inv : {}), miss = Object.keys(plan.buy);
+    const can = isNext && !miss.length;
+    const why = has ? "" : !isNext ? `تُبنى بعد ${prevName}` : miss.length ? `ينقصكم: ${miss.map(k => `${ar(plan.buy[k])} ${MAT[k].name}`).join("، ")}. اشتروها من متجر المواد${miss.includes("oliv") ? " (والأوليفين من النيزك)" : ""}.` : "كل المواد في مخزنكم ✓";
     const r = RECIPES[m.id] || {};
     const recipe = `<span class="recipe">${MAT_KEYS.filter(k => r[k]).map(k => `<span class="${isNext && plan.use[k] ? "have" : ""}" title="${esc(MAT[k].name)}">${MAT[k].svg}${ar(r[k])}${isNext && plan.use[k] ? ` <small>(${ar(plan.use[k])} في المخزن)</small>` : ""}</span>`).join("")}</span>`;
     prevName = m.name;
     return `<div class="item ${has ? "built" : ""} ${isNext ? "next" : ""}"><span class="ic">${modIcon(m.id, g.color)}</span>
       <span><b>${esc(m.name)}</b>${has ? "" : recipe}<small class="yield-line">${ICON.gem}يحصد ${cnt(YIELD[m.id], "crys")} في كل درس</small>${why ? `<small>${esc(why)}</small>` : ""}</span>
-      ${has ? `<span class="done-tag">✓ مبنيّة</span>` : `<button class="buy num" type="button" data-buy="${m.id}" ${can ? "" : "disabled"} aria-label="ابنوا ${esc(m.name)} بـ ${cnt(price, "crys")}">${ICON.crys}${ar(price)}</button>`}</div>`;
+      ${has ? `<span class="done-tag">✓ مبنيّة</span>` : `<button class="buy" type="button" data-buy="${m.id}" ${can ? "" : "disabled"} aria-label="ابنوا ${esc(m.name)}">ابنِ</button>`}</div>`;
   }).join("");
+  renderMarket(g, s, inv, next);
   if (HOOK.wsTeacher) HOOK.wsTeacher(g);
   fresh = null;
 }
@@ -1728,7 +1771,7 @@ $("#shop").addEventListener("click", async e => {
   const b = e.target.closest("[data-buy]"); if (!b || b.disabled) return;
   const g = CONFIG.groups.find(x => x.id === wsGroup), m = MODULES.find(x => x.id === b.dataset.buy), s = groupStats(g);
   const base = bases[g.id], next = nextModule(base), plan = buildPlan(m.id, invOf(g.id));
-  if (!next || next.id !== m.id || plan.blocked || s.left < plan.crystals) return;
+  if (!next || next.id !== m.id || Object.keys(plan.buy).length) return;
   if (!SYNC) { toast("البناء يحتاج اتصالًا بجدول Google"); return; }
   b.disabled = true;
   const have = base.built.slice();
@@ -1744,7 +1787,35 @@ $("#shop").addEventListener("click", async e => {
   }
   if (d && d.base) bases[g.id] = normBase(g, d.base); else base.built = have;
   if (d && (d.error === "code" || d.error === "token")) { lockWS(); toast("انتهت صلاحية الدخول إلى الورشة، أدخلوا الرمز من جديد"); }
-  else toast(!d ? "لم يُحفظ البناء. تأكّدوا من الاتصال وحاولوا مرة أخرى." : d.error === "crystals" ? "الكريستالات لا تكفي حسب الجدول" : d.error === "oliv" ? "تحتاجون بلّورة أوليفين من النيزك" : d.error === "stale" || d.error === "order" ? "تحدّثت قاعدتكم من جهاز آخر. انظروا إليها وحاولوا مرة أخرى." : "لم يُحفظ البناء.");
+  else toast(!d ? "لم يُحفظ البناء. تأكّدوا من الاتصال وحاولوا مرة أخرى." : d.error === "crystals" ? "الكريستالات لا تكفي حسب الجدول" : d.error === "oliv" ? "تحتاجون بلّورة أوليفين من النيزك" : d.error === "mats" ? "المواد في مخزنكم لا تكفي. اشتروها من متجر المواد" : d.error === "stale" || d.error === "order" ? "تحدّثت قاعدتكم من جهاز آخر. انظروا إليها وحاولوا مرة أخرى." : "لم يُحفظ البناء.");
+  renderWS();
+});
+/* ---------- متجر المواد ---------- */
+let wsTab = "build";
+function renderMarket(g, s, inv, next) {
+  document.querySelectorAll("[data-wstab]").forEach(b => b.setAttribute("aria-selected", b.dataset.wstab === wsTab));
+  $("#shop").hidden = wsTab !== "build"; $("#fact").hidden = wsTab !== "build"; $("#yieldBox").hidden = wsTab !== "build";
+  const mk = $("#market"); mk.hidden = wsTab !== "market";
+  if (wsTab !== "market") return;
+  const r = next ? RECIPES[next.id] || {} : {}, miss = next ? MAT_KEYS.filter(k => (r[k] || 0) > (inv[k] || 0)) : [];
+  mk.innerHTML = `<div class="mk">
+    ${next ? `<p class="mk-need">${miss.length ? `لبناء <b>${esc(next.name)}</b> ينقصكم: ${miss.map(k => `${ar(r[k] - inv[k])} ${MAT[k].name}`).join("، ")}.` : `مواد <b>${esc(next.name)}</b> كلها في مخزنكم ✓ ارجعوا إلى قائمة البناء.`}</p>` : ""}
+    ${MAT_KEYS.map(k => { const price = MATVAL[k] || 0, locked = k === "oliv" && !SHIP;
+      return `<div class="mk-row"><span class="ic">${MAT[k].svg}</span><span><b>${esc(MAT[k].name)}</b><small>${locked ? "لا يُباع: يأتي من النيزك" : `القطعة بـ ${cnt(price, "crys")}`} · في مخزنكم ${ar(inv[k] || 0)}</small></span>
+        <span class="mk-btns">${locked ? "" : [1, 5].map(n => `<button class="buy num" type="button" data-mk="${k}:${n}" ${s.left >= n * price ? "" : "disabled"} aria-label="اشتروا ${ar(n)} ${esc(MAT[k].name)}">+${ar(n)} <small>(${ICON.crys}${ar(n * price)})</small></button>`).join("")}</span></div>`; }).join("")}
+  </div>`;
+}
+document.querySelectorAll("[data-wstab]").forEach(b => b.addEventListener("click", () => { wsTab = b.dataset.wstab; renderWS(); }));
+$("#market").addEventListener("click", async e => {
+  const b = e.target.closest("[data-mk]"); if (!b || b.disabled) return;
+  const g = CONFIG.groups.find(x => x.id === wsGroup); if (!g) return;
+  const [k, n] = b.dataset.mk.split(":");
+  if (!SYNC) { toast("الشراء يحتاج اتصالًا بجدول Google"); return; }
+  b.disabled = true;
+  const d = await basePost(g.id, wsAuth({ type: "shop", group: g.id, mat: k, n: +n }));
+  if (d && d.ok) { if (d.eco) ECO[g.id] = d.eco; toast(`اشتريتم ${ar(+n)} ${MAT[k].name}`); }
+  else if (d && (d.error === "code" || d.error === "token")) { lockWS(); toast("انتهت صلاحية الدخول إلى الورشة، أدخلوا الرمز من جديد"); }
+  else toast(!d ? "لم يتمّ الشراء. تأكّدوا من الاتصال." : d.error === "crystals" ? "الكريستالات لا تكفي" : d.error === "oliv" ? "الأوليفين لا يُباع الآن" : "لم يتمّ الشراء");
   renderWS();
 });
 let nameTimer;
@@ -1787,7 +1858,7 @@ function mtAuth(body) { if (canWrite && token && !preview) body.token = token; e
 
 // العدّادات المحلية (تبقى في هذا التبويب إن أُعيد تحميله) مع ما في السكربت: الأكبر يغلب
 function mtLocal(a, g) {
-  const s = MT.acts[a].g[g], key = a + ":" + g + ":" + (s.n || 1);
+  const s = MT.acts[a].g[g], key = a + ":" + g + ":" + (s.n || 1) + ":" + (s.r || 0);
   if (mtLocKey !== key) { mtLocKey = key; mtLoc = ssGet("mt:" + key) || {}; }
   MT_CNT.forEach(k => { mtLoc[k] = Math.max(+mtLoc[k] || 0, +s[k] || 0); });
   return mtLoc;
@@ -1797,11 +1868,13 @@ const mtSave = () => { if (mtLocKey) ssSet("mt:" + mtLocKey, mtLoc); };
 function mtView(a, g) {
   const s = MT.acts[a].g[g], L = mtLocal(a, g), lay = mtLayers(a), crust = lay[0] || { hp: 90 }, core = lay[lay.length - 1] || { hits: 3 };
   const dmg = Math.min(crust.hp, (L.taps - L.crack3 - L.crack4) + L.crack3 * 3 + L.crack4 * 4);
-  const avail = s.avail - (L.taps - s.taps) - MT.cfg.coreCost * (L.core - s.core);
-  const layer = dmg < crust.hp ? 0 : L.core < core.hits ? lay.length - 1 : lay.length;
-  return { s, L, lay, dmg, hp: crust.hp, avail, layer, core: L.core, hits: core.hits, broken: layer >= lay.length };
+  const hits = s.coreHits || core.hits || 3, cost = s.coreCost || MT.cfg.coreCost;   // حسب مستوى السلاح
+  const avail = s.avail - (L.taps - s.taps) - cost * (L.core - s.core);
+  const layer = dmg < crust.hp ? 0 : !s.coreHits || L.core < hits ? lay.length - 1 : lay.length;
+  return { s, L, lay, dmg, hp: crust.hp, avail, layer, core: L.core, hits, cost, broken: layer >= lay.length };
 }
-const mtDirty = (a, g) => { const s = MT.acts[a].g[g]; return mtLocKey === a + ":" + g + ":" + (s.n || 1) && MT_CNT.some(k => mtLoc[k] !== s[k]); };
+const mtKeyOf = (a, g) => { const s = MT.acts[a].g[g]; return a + ":" + g + ":" + (s.n || 1) + ":" + (s.r || 0); };
+const mtDirty = (a, g) => mtLocKey === mtKeyOf(a, g) && MT_CNT.some(k => mtLoc[k] !== MT.acts[a].g[g][k]);
 // الاحتفال بكسر نيزك: يظهر حين يزيد عدد النيازك المكسورة عمّا رآه هذا الجهاز
 let mtSeenDone = {}, mtCelebLoot = null;
 function mtQueue(now) { clearTimeout(mtSendTimer); mtSendTimer = setTimeout(mtSend, now ? 0 : 2500); }
@@ -1809,8 +1882,8 @@ function mtQueue(now) { clearTimeout(mtSendTimer); mtSendTimer = setTimeout(mtSe
 function mtSend() {
   if (mtSending) return mtSending.then(() => mtSend());
   const a = mtActNow(), g = mtUnlocked;
-  if (a == null || !g || !mtLoc || mtLocKey !== a + ":" + g + ":" + (MT.acts[a].g[g].n || 1) || !mtDirty(a, g)) return Promise.resolve();
-  const body = mtAuth({ type: "mhit", group: g, n: MT.acts[a].g[g].n || 1, taps: mtLoc.taps, crack3: mtLoc.crack3, crack4: mtLoc.crack4, core: mtLoc.core });
+  if (a == null || !g || !mtLoc || !MT.acts[a].g[g] || mtLocKey !== mtKeyOf(a, g) || !mtDirty(a, g)) return Promise.resolve();
+  const body = mtAuth({ type: "mhit", group: g, n: MT.acts[a].g[g].n || 1, r: MT.acts[a].g[g].r || 0, taps: mtLoc.taps, crack3: mtLoc.crack3, crack4: mtLoc.crack4, core: mtLoc.core });
   mtSending = sheetPost(body).then(d => { setConn(true); mtGot(d, "mhit"); }, () => { setConn(false); mtQueue(); })
     .then(() => { mtSending = null; });
   return mtSending;
@@ -1827,6 +1900,14 @@ function mtGot(d, kind) {
     }
   }
   if (view === "meteor") renderMT();
+}
+// جهاز المجموعة يسأل عن نيزكه برمزه (الطلب العام لا يحمل نيازك المجموعات)
+let mtPolling = false;
+async function mtPoll() {
+  if (!SYNC || !mtUnlocked || mtPolling || mtSending) return;
+  mtPolling = true;
+  try { const d = await sheetPost(mtAuth({ type: "mjoin", group: mtUnlocked })); setConn(true); mtGot(d); } catch (e) { setConn(false); }
+  mtPolling = false;
 }
 // كل ٥ ثوانٍ تقريبًا: إن بقي شيء لم يُرسل
 setInterval(() => { if (view === "meteor" && mtUnlocked && mtActNow() != null && mtLoc && mtDirty(mtActNow(), mtUnlocked)) mtSend(); }, 5000);
@@ -1861,9 +1942,9 @@ function renderMT() {
   pick.hidden = !!g; lock.hidden = true; game.hidden = true;
   if (!g) {
     const A = mtA();
-    $("#mtPickGrid").innerHTML = CONFIG.groups.map(x => { const st = A && A.g[x.id];
+    $("#mtPickGrid").innerHTML = CONFIG.groups.map(x => {
       return `<button class="pick" type="button" data-mtg="${x.id}" style="--g:${x.color}"><span class="emb">${embSVG(embOf(x))}</span><b>${esc(x.name)}</b>
-        <small>${!A ? "…" : `كسرت ${ar(st.done || 0)} · المركز ${ar(st.rank || 1)}`}</small></button>`; }).join("");
+        <small>نيزك المجموعة لا يراه غيرها</small></button>`; }).join("");
     $("#mtNoSync").hidden = !!SYNC || !studentSide();
     mtShell = "";
     return;
@@ -1879,7 +1960,8 @@ function renderMT() {
   if (!studentSide()) mtUnlocked = g.id;   // المعلّم يفتح شاشة أي مجموعة بتذكرته
   game.hidden = false; game.style.setProperty("--g", g.color);
   const a = mtActNow(), A = mtA();
-  if (!A) {
+  if (!A || !A.g[g.id]) {
+    if (!mtShell.startsWith("idle")) mtPoll();
     mtShell = "idle";
     game.innerHTML = `<div class="panel mt-top"><span class="emb">${embSVG(embOf(g))}</span><div class="mt-title"><b>${esc(g.name)}</b><small>كاسر النيزك</small></div><button class="btn" type="button" data-mtleave>خروج</button></div>
       <div class="panel lock"><b class="h2">لحظة…</b><p class="sub">نتّصل بالسكربت لنحضر نيزككم.</p></div>`;
@@ -1887,16 +1969,18 @@ function renderMT() {
   }
   if (!(g.id in mtSeenDone)) mtSeenDone[g.id] = A.g[g.id].done || 0;
   const v = mtView(a, g.id), stage = v.broken ? "done" : v.layer === 0 ? "tap" : "core";
-  const shell = [a, g.id, A.g[g.id].n, stage, A.phase].join(":");
+  const shell = [a, g.id, A.g[g.id].n, stage, A.phase, A.g[g.id].r || 0].join(":");
   if (shell !== mtShell) {
     mtShell = shell;
     game.innerHTML = `<div class="panel mt-top"><span class="emb">${embSVG(embOf(g))}</span>
         <div class="mt-title"><b>${esc(bases[g.id].name || g.name)}</b><small>النيزك رقم ${ar(A.g[g.id].n || 1)} · نيزك ${esc(A.kind || "")}</small></div>
         <span class="mt-rank" data-mt="rank" hidden></span><span class="mt-clock" data-mt="clock"></span><button class="btn" type="button" data-mtleave>خروج</button></div>
-      <div class="panel mt-layer"><div class="mt-layer-h"><b data-mt="lname"></b><span data-mt="lnum"></span></div><div data-mt="lbar"></div><div class="mt-ups" data-mt="ups"></div></div>
+      <div class="panel mt-layer"><div class="mt-layer-h"><b data-mt="lname"></b><span data-mt="lnum"></span></div><div data-mt="lbar"></div>
+        <div class="mt-layer-h mt-shield-h"><b>درع مجموعتكم</b><span data-mt="shnum"></span></div><div class="mt-sh"><i data-mt="shbar"></i></div><div class="mt-ups" data-mt="ups"></div></div>
       <div class="mt-arena" id="mtArena">
         <div class="mt-rock" id="mtRock"></div>
         ${stage === "core" ? [[50, 16], [21, 72], [79, 72]].map((p, i) => `<div class="mt-hold" data-hold="${i}" style="left:${p[0]}%;top:${p[1]}%">${ar(i + 1)}</div>`).join("") : ""}
+        <div class="mt-warn" data-mt="warn" hidden>النيزك يهاجم! انقروا الشظايا قبل أن تصل</div>
         <div class="mt-msg" data-mt="msg" hidden></div>
         <div data-mt="over"></div>
       </div>
@@ -1904,6 +1988,7 @@ function renderMT() {
           <span class="mt-wallet">${ICON.gem}<span data-mt="wallet"></span></span></div>
         <div class="mt-cells" data-mt="cells"></div>
         <div class="mt-buy"><button class="btn gold" type="button" data-mtbuy="1"></button><button class="btn" type="button" data-mtbuy="fill"></button></div></div>
+      <div class="panel mt-weapon" data-mt="weapon"></div>
       <div class="panel mt-roles" data-mt="roles"></div>`;
     mtCracks = []; mtHold = {}; mtHoldStart = 0;
     const arena = $("#mtArena");
@@ -1919,7 +2004,7 @@ function renderMT() {
 // يُحدَّث كل ثلث ثانية دون إعادة بناء الشاشة، حتى لا تضيع نقرة تحت إصبع الطفل
 function mtUpdate() {
   const g = CONFIG.groups.find(x => x.id === mtGroup), a = mtActNow(), A = mtA(), game = $("#mtGame");
-  if (!g || !A || game.hidden || !$("#mtArena")) return;
+  if (!g || !A || !A.g[g.id] || game.hidden || !$("#mtArena")) return;
   // يُكتب المحتوى فقط إن تغيّر عمّا كُتب آخر مرة (لا نقارن بـ innerHTML: المتصفح يعيد صياغته فلا يتطابق أبدًا)
   const v = mtView(a, g.id), s = v.s, set = (k, h) => { const e = game.querySelector(`[data-mt="${k}"]`); if (e && e._h !== h) { e._h = h; e.innerHTML = h; } return e; };
   const clock = mtClock(A);
@@ -1931,6 +2016,9 @@ function mtUpdate() {
   else if (!v.broken) { set("lnum", `${ar(v.hits - v.core)} من ${ar(v.hits)} ضربات`); set("lbar", `<div class="mt-dots">${Array.from({ length: v.hits }, (_, i) => `<i class="${i < v.hits - v.core ? "on" : ""}"></i>`).join("")}</div>`); }
   else { set("lnum", "✓"); set("lbar", ""); }
   set("ups", s.upg.map(u => `<span title="${esc(MT_UPG[u][1])}">${esc(MT_UPG[u][0])}</span>`).join(""));
+  const sh = mtShieldGet();
+  set("shnum", `${ar(sh)} / ${ar(MT_SHIELD)}`);
+  const shb = game.querySelector('[data-mt="shbar"]'); if (shb) { shb.style.width = sh + "%"; shb.classList.toggle("low", sh <= 30); }
   const rock = $("#mtRock"), stage = v.broken ? "done" : v.layer === 0 ? "tap" : "core", rkey = stage + ":" + Math.ceil(v.dmg / v.hp * CRACK_LINES.length);
   if (rock.dataset.k !== rkey) { rock.dataset.k = rkey; rock.innerHTML = rockSVG(v.dmg / v.hp, stage, g.color); }
   // الخزّان والشراء
@@ -1942,6 +2030,13 @@ function mtUpdate() {
   const b1 = game.querySelector('[data-mtbuy="1"]'), bf = game.querySelector('[data-mtbuy="fill"]');
   if (b1) { b1.disabled = !can1; b1.innerHTML = `${ICON.gem}اشترِ ${ar(s.rate)} شحنات بكريستالة`; }
   if (bf) { const n = Math.min(fillN, wallet); bf.disabled = !run || n < 1; bf.textContent = n >= 1 ? `املأ الخزّان (${cnt(n, "crys")})` : "املأ الخزّان"; }
+  // السلاح: يبقى مع المجموعة، ويُطوَّر بمواد من المخزن
+  const inv = invOf(g.id), nx = s.next, lacks = nx ? MAT_KEYS.filter(k => ((nx.cost || {})[k] || 0) > (inv[k] || 0)) : [];
+  set("weapon", `<div class="mt-layer-h"><b>سلاحكم: ${esc(s.wname || "")} (المستوى ${ar(s.weapon || 1)} من ٣)</b></div>
+    <small class="mt-wdesc">${s.weapon >= 3 ? "أقوى سلاح: الشقّ ×٤، واللبّ يُكسر بضربتين جماعيتين (١٥ شحنة لكل ضربة)." : s.weapon === 2 ? "يكسر اللبّ بثلاث ضربات جماعية (٢٠ شحنة لكل ضربة)." : "يكسر القشرة، لكنه لا يؤثّر في اللبّ أبدًا."}</small>
+    ${nx ? `<div class="mt-wnext"><span>المستوى ${ar(nx.level)}: ${esc(nx.name)} يحتاج <span class="recipe">${MAT_KEYS.filter(k => (nx.cost || {})[k]).map(k => `<span class="${(inv[k] || 0) >= nx.cost[k] ? "have" : ""}">${MAT[k].svg}${ar(nx.cost[k])}</span>`).join("")}</span></span>
+      <button class="btn ${lacks.length ? "" : "gold"}" type="button" data-mtweapon ${lacks.length || A.phase !== "run" ? "disabled" : ""}>طوّروا السلاح</button></div>
+      ${lacks.length ? `<small class="mt-wdesc">ينقصكم: ${lacks.map(k => `${ar(nx.cost[k] - (inv[k] || 0))} ${MAT[k].name}`).join("، ")}. اشتروها من «متجر المواد» في الورشة.</small>` : ""}` : ""}`);
   // الأدوار تدور كل دقيقتين
   const N = Math.max(2, +((pub && pub.sizes) || {})[g.id] || 6), turn = Math.floor(clock / 120000), left = 120000 - clock % 120000;
   set("roles", `<span>الضارب: <b>رقم ${ar(turn % N + 1)}</b></span><span>المشتري: <b>رقم ${ar((turn + Math.ceil(N / 2)) % N + 1)}</b></span><small>يتغيّر الدور بعد ${fmtClock(left)}</small>`);
@@ -1949,11 +2044,13 @@ function mtUpdate() {
   const msg = game.querySelector('[data-mt="msg"]');
   let m = "";
   if (run && v.layer === 0 && avail < 1) m = "الخزّان فارغ: اشتروا شحنات بالكريستالات";
-  else if (run && stage === "core") m = avail < MT.cfg.coreCost ? `تحتاجون ${ar(MT.cfg.coreCost)} شحنة لكل ضربة جماعية: اشتروا أولًا` : "ثلاثة منكم: ضعوا أصابعكم على الدوائر الثلاث معًا ٣ ثوانٍ";
+  else if (run && stage === "core") m = !s.coreHits ? "مدفعكم لا يؤثّر في اللبّ! طوّروا سلاحكم إلى المستوى ٢" : avail < v.cost ? `تحتاجون ${ar(v.cost)} شحنة لكل ضربة جماعية: اشتروا أولًا` : "ثلاثة منكم: ضعوا أصابعكم على الدوائر الثلاث معًا ٣ ثوانٍ";
   if (msg) { msg.hidden = !m; if (msg.textContent !== m) msg.textContent = m; }
   let over = "";
   const fact = (v.lay[Math.min(v.layer, v.lay.length) - 1] || {}).fact;
   if (A.phase === "pause") over = `<div class="mt-over"><div><b>توقّف السباق مؤقتًا</b><p>أوقف المعلّم السباق الآن (للصلاة أو للدرس). نكمل بعدها بإذن الله، ولا يضيع شيء مما فعلتم.</p></div></div>`;
+  else if (mtHealed) over = `<div class="mt-over"><div><b>تعافى النيزك!</b><p>نفد درع مجموعتكم، فرجع النيزك كاملًا كما كان، وذهبت الشحنات التي صرفتموها عليه. ما أسقطه من مواد قبلُ يبقى لكم.</p>
+      <p>نصيحة: وزّعوا الأدوار، فواحد يدافع بنقر الشظايا، وآخر يضرب الشقوق.</p><p><button class="btn gold" type="button" data-mtretry>حاولوا من جديد</button></p></div></div>`;
   else if (v.broken || (s.done || 0) > (mtSeenDone[g.id] || 0)) {
     const loot = {}; v.lay.forEach(L => MAT_KEYS.forEach(k => { loot[k] = (loot[k] || 0) + ((L.loot || {})[k] || 0); }));
     const cf = (v.lay[v.lay.length - 1] || {}).fact;
@@ -2021,7 +2118,7 @@ function mtTap(e) {
   if (mtTapTimes.length >= 7) return;   // أقل من حدّ السكربت
   mtTapTimes.push(now);
   const hit = mtCracks.find(c => Math.hypot(x - c.x, y - c.y) < 0.085);
-  const hammer = v.s.upg.includes("hammer");
+  const hammer = (v.s.crackDmg || 3) >= 4;
   mtLoc.taps++;
   if (hit) { if (hammer) mtLoc.crack4++; else mtLoc.crack3++; }
   mtSave();
@@ -2037,7 +2134,7 @@ function mtHoldTick() {
   const held = new Set(Object.values(mtHold));
   game.querySelectorAll("[data-hold]").forEach(h => h.classList.toggle("on", held.has(+h.dataset.hold)));
   const a = mtActNow(), A = mtA(); if (!A || !mtGroup) return;
-  const v = mtView(a, mtGroup), ready = held.size === 3 && A.phase === "run" && !v.broken && v.layer > 0 && v.avail >= MT.cfg.coreCost;
+  const v = mtView(a, mtGroup), ready = held.size === 3 && A.phase === "run" && !v.broken && v.layer > 0 && v.s.coreHits > 0 && v.avail >= v.cost;
   if (!ready) { mtHoldStart = 0; game.querySelectorAll("[data-hold]").forEach(h => h.style.setProperty("--p", 0)); return; }
   if (!mtHoldStart) mtHoldStart = Date.now();
   const p = Math.min(1, (Date.now() - mtHoldStart) / 3000);
@@ -2053,7 +2150,67 @@ function mtHoldTick() {
 setInterval(() => {
   if (view === "meteor") { mtCrackTick(); if (mtHoldStart || Object.keys(mtHold).length) mtHoldTick(); }
 }, 100);
-setInterval(() => { if (view === "meteor") mtUpdate(); if (view === "map" && mtA()) mtBoardTick(); }, 400);
+setInterval(() => { if (view === "meteor") mtUpdate(); }, 400);
+
+/* ---------- القتال: النيزك يهاجم، ودرع المجموعة ---------- */
+// كل بضع ثوانٍ يطلق النيزك شظايا تسقط نحو قاعدتكم. النقر على الشظية يحطّمها (بلا شحنات). كل شظية تصل تُنقص الدرع.
+// إن نفد الدرع تعافى النيزك كاملًا (السكربت يحفظ ذلك: الشحنات المصروفة تذهب). اللبّ أشرس: هجماته أسرع وأقوى.
+const MT_SHIELD = 100;
+let mtNextAttack = 0, mtWarnUntil = 0, mtHealed = false, mtFailing = false;
+let mtNoAttack = false;   // للاختبار الآلي فقط
+const mtShieldKey = () => mtLocKey ? "mts:" + mtLocKey : "";
+const mtShieldGet = () => { const v = mtShieldKey() ? ssGet(mtShieldKey()) : null; return v == null ? MT_SHIELD : Math.max(0, Math.min(MT_SHIELD, +v)); };
+const mtShieldSet = v => { if (mtShieldKey()) ssSet(mtShieldKey(), Math.max(0, v)); };
+function mtOverlayOn() { const o = $('#mtGame [data-mt="over"]'); return !!(o && o.innerHTML.trim()); }
+function mtCombatTick() {
+  const arena = $("#mtArena"), A = mtA(), g = mtGroup;
+  if (mtNoAttack || !arena || !A || !A.g[g] || A.phase !== "run" || mtHealed || mtFailing) { mtNextAttack = 0; return; }
+  const stage = mtShell.split(":")[3];
+  if ((stage !== "tap" && stage !== "core") || mtOverlayOn()) { mtNextAttack = 0; return; }
+  const now = Date.now(), core = stage === "core";
+  if (!mtNextAttack) { mtNextAttack = now + (core ? 6000 : 9000); return; }
+  const w = $('#mtGame [data-mt="warn"]');
+  if (w) w.hidden = now > mtWarnUntil;
+  if (now < mtNextAttack) { if (mtNextAttack - now < 1500 && w) { w.hidden = false; mtWarnUntil = mtNextAttack + 1200; } return; }
+  mtNextAttack = now + (core ? 6500 : 9500) + Math.random() * 2500;
+  const n = core ? 4 : 3, dur = core ? 2300 : 2900, hit = core ? 15 : 10;
+  for (let i = 0; i < n; i++) setTimeout(() => mtShard(arena, dur, hit), i * 380);
+}
+function mtShard(arena, dur, hit) {
+  if (!arena.isConnected || mtHealed) return;
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "mt-shard"; b.setAttribute("aria-label", "شظية: انقروها");
+  b.style.left = (12 + Math.random() * 76).toFixed(0) + "%"; b.style.animationDuration = dur + "ms";
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 6-3 13H8L5 8z" fill="#ff8a4d" stroke="#ffd2a8" stroke-width="1.5"/><path d="M12 2l3 7-3 12-3-12z" fill="#ffb36e"/></svg>';
+  b.addEventListener("pointerdown", e => {
+    e.preventDefault(); e.stopPropagation();
+    const r = arena.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    b.remove(); mtFx(arena, isFinite(x) ? x : .5, isFinite(y) ? y : .5, "صُدّت!", false);
+  });
+  b.addEventListener("animationend", () => { if (!b.isConnected) return; b.remove(); mtTakeHit(hit); });
+  arena.appendChild(b);
+}
+function mtTakeHit(hit) {
+  if (mtHealed || mtFailing) return;
+  const sh = Math.max(0, mtShieldGet() - hit);
+  mtShieldSet(sh);
+  const game = $("#mtGame"); if (game) { game.classList.remove("mt-hurt"); void game.offsetWidth; game.classList.add("mt-hurt"); }
+  if (navigator.vibrate) try { navigator.vibrate(60); } catch (x) {}
+  if (sh <= 0) mtFail(); else mtUpdate();
+}
+async function mtFail() {
+  const a = mtActNow(), g = mtUnlocked; if (a == null || !g || mtFailing) return;
+  mtFailing = true; mtHealed = true;
+  document.querySelectorAll(".mt-shard").forEach(x => x.remove());
+  await (mtSending || Promise.resolve());
+  const s = MT.acts[a].g[g];
+  let d = null;
+  try { d = await sheetPost(mtAuth({ type: "mfail", group: g, n: s.n || 1, r: s.r || 0, taps: mtLoc.taps, crack3: mtLoc.crack3, crack4: mtLoc.crack4, core: mtLoc.core })); setConn(true); } catch (e) { setConn(false); }
+  mtFailing = false;
+  mtGot(d, "mhit");
+  renderMT();
+}
+setInterval(() => { if (view === "meteor") mtCombatTick(); }, 200);
 
 /* ---------- الأزرار ---------- */
 $("#mtPickGrid").addEventListener("click", e => { const b = e.target.closest("[data-mtg]"); if (b) { mtUnlocked = studentSide() ? null : b.dataset.mtg; mtCode = ""; mtGroup = b.dataset.mtg; renderMT(); } });
@@ -2092,13 +2249,15 @@ async function mtPost(body, okMsg) {
   try { d = await sheetPost(mtAuth(Object.assign({ group: mtGroup }, body))); setConn(true); } catch (e) { setConn(false); }
   mtGot(d);
   if (d && d.ok) { if (okMsg) toast(okMsg); return true; }
-  if (d && d.error !== "code") toast({ tank: "الخزّان ممتلئ", crystals: "الكريستالات لا تكفي", paused: "السباق متوقّف الآن", ended: "انتهى السباق", star: "فاتكم الشهاب هذه المرة", offer: "اختيرت الترقية من جهاز آخر", broken: "كسرتم نيزككم" }[d.error] || "لم يُنفَّذ الطلب");
+  if (d && d.error !== "code") toast({ mats: "المواد في مخزنكم لا تكفي", max: "سلاحكم في أعلى مستوى", weapon: "مدفعكم لا يؤثّر في اللبّ", tank: "الخزّان ممتلئ", crystals: "الكريستالات لا تكفي", paused: "السباق متوقّف الآن", ended: "انتهى السباق", star: "فاتكم الشهاب هذه المرة", offer: "اختيرت الترقية من جهاز آخر", broken: "كسرتم نيزككم" }[d.error] || "لم يُنفَّذ الطلب");
   else if (!d) toast("تعذّر الاتصال. حاولوا مرة أخرى.");
   return false;
 }
 $("#mtGame").addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t) return;
   if (t.hasAttribute("data-mtleave")) { await mtSend(); mtUnlocked = null; mtCode = ""; mtGroup = null; renderMT(); return; }
+  if (t.hasAttribute("data-mtweapon")) { t.disabled = true; await mtPost({ type: "mweapon" }, "طُوّر سلاحكم! ما شاء الله"); return; }
+  if (t.hasAttribute("data-mtretry")) { mtHealed = false; mtNextAttack = Date.now() + 4000; mtUpdate(); return; }
   if (t.hasAttribute("data-mtnext")) { const A = mtA(); if (A) mtSeenDone[mtGroup] = A.g[mtGroup].done || 0; mtFactSeen = {}; renderMT(); return; }
   if (t.hasAttribute("data-mtfactok")) { const a = mtActNow(); mtFactSeen[a + ":" + mtGroup + ":" + mtA().g[mtGroup].n + ":" + t.closest("[data-mtfact]").dataset.mtfact] = 1; mtUpdate(); return; }
   if (t.dataset.mtupg) { t.disabled = true; await mtPost({ type: "mupg", upg: t.dataset.mtupg }, `ترقية جديدة: ${MT_UPG[t.dataset.mtupg][0]}`); return; }
@@ -2113,41 +2272,24 @@ $("#mtGame").addEventListener("click", async e => {
   }
 });
 
-/* ---------- لوحة السباق على شاشة العرض (صفحة الكواكب) ---------- */
-let mtPrevBoard = null, mtEvent = "", mtEventUntil = 0;
-function mtBoardHTML() {
-  const a = mtActNow(), A = mtA();
-  if (!A) return "";
-  const lay = mtLayers(a), core = lay[lay.length - 1] || { hits: 3 };
-  // أحداث بخط كبير: انكسار قشرة، أو كسر نيزك
-  const snap = {};
-  CONFIG.groups.forEach(g => { const s = A.g[g.id]; snap[g.id] = [s.layer, s.done || 0, s.n]; });
-  if (mtPrevBoard) CONFIG.groups.forEach(g => {
-    const p = mtPrevBoard[g.id], s = A.g[g.id];
-    if (!p) return;
-    if ((s.done || 0) > p[1]) { mtEvent = `كسرت مجموعة ${g.name} نيزكها رقم ${ar(s.done)}!`; mtEventUntil = Date.now() + 9000; }
-    else if (s.n === p[2] && s.layer > p[0]) { mtEvent = `انكسرت قشرة نيزك ${g.name}!`; mtEventUntil = Date.now() + 7000; }
-  });
-  mtPrevBoard = snap;
-  const starOn = A.star && A.phase === "run" && snow() - A.star.at < MT.cfg.starWindow - 5000;
-  return `<div class="cls-head">${STAR_SVG.replace("<svg", '<svg style="width:clamp(30px,3vw,52px);height:auto"')}<b class="cls-title">سباق كاسر النيزك</b><span class="cls-clock" data-mtb="clock">${fmtClock(mtClock(A))}</span></div>
-    <p class="cls-sub">كل مجموعة تكسر نيزكًا بعد نيزك: اشتروا الشحنات بالكريستالات، واضربوا الشقوق المتوهّجة، ثم اكسروا اللبّ بثلاثة أصابع معًا. المركز بعدد النيازك المكسورة.</p>
-    ${A.phase === "pause" ? `<div class="mtb-pause">السباق متوقّف الآن</div>` : ""}
-    ${starOn ? `<div class="mtb-star">شهاب عابر! انقروه على أجهزتكم الآن: +١٠ شحنات</div>` : ""}
-    <div class="mtb-grid">${CONFIG.groups.map(g => { const s = A.g[g.id], stage = s.layer === 0 ? "tap" : "core";
-      return `<div class="mtb-cell ${s.rank === 1 && s.done ? "won" : ""}" style="--g:${g.color}">
-        <div class="cls-top"><span class="emb">${embSVG(embOf(g))}</span><b class="cls-name">${esc(bases[g.id].name || g.name)}</b></div>
-        <div class="mtb-st">المركز ${ar(s.rank)}<small>كسرت ${ar(s.done || 0)} · النيزك رقم ${ar(s.n || 1)}</small></div>
-        <div class="mtb-rock">${rockSVG(s.dmg / s.hp, stage, g.color)}</div>
-        ${s.layer === 0 ? `<div class="mt-hp"><i style="--w:${((s.hp - s.dmg) / s.hp * 100).toFixed(1)}%"></i></div>`
-          : `<div class="mt-dots">${Array.from({ length: core.hits }, (_, i) => `<i class="${i < core.hits - s.core ? "on" : ""}"></i>`).join("")}</div>`}
-        <div class="mtb-st"><small>${esc(mtLayerName(lay, s.layer))}: ${s.layer === 0 ? `بقي ${ar(s.hp - s.dmg)} من ${ar(s.hp)}` : `بقي ${ar(core.hits - s.core)} من ${ar(core.hits)} ضربات`}</small></div></div>`; }).join("")}</div>
-    <p class="mtb-event" data-mtb="event">${Date.now() < mtEventUntil ? esc(mtEvent) : ""}</p>`;
+/* ---------- أخبار التدمير: يراها الجميع، بلا تفاصيل نيزك أي مجموعة ---------- */
+const ORD = ["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر"];
+const ordOf = n => ORD[n] || `رقم ${ar(n)}`;
+const newsText = e => { const g = grpById(e.g); return g ? `دمّرت مجموعة ${g.name} نيزكها ${ordOf(e.n)}!` : ""; };
+let mtEvSeen = null;
+function mtNewsRender() {
+  const el = $("#mapNews"), A = mtA(), ev = ((A && A.events) || []).slice(-4).reverse();
+  if (!el) return;
+  el.hidden = !ev.length;
+  el.innerHTML = ev.length ? `<b>أخبار كاسر النيزك</b>${ev.map(e => `<p class="${Date.now() - (e.at - offset) < 120000 ? "new" : ""}">${esc(newsText(e))}</p>`).join("")}` : "";
 }
-function mtBoardTick() {
-  const A = mtA(), el = $("#mapMeteor"); if (!A || !el || el.hidden) return;
-  const c = el.querySelector('[data-mtb="clock"]'); if (c) c.textContent = fmtClock(mtClock(A));
-  const ev = el.querySelector('[data-mtb="event"]'); if (ev) { const t = Date.now() < mtEventUntil ? mtEvent : ""; if (ev.textContent !== t) ev.textContent = t; }
+// خبر جديد: إشعار على أي شاشة مفتوحة (والأخبار القديمة عند فتح الصفحة لا تُعلن)
+function mtNewsCheck() {
+  const A = mtA(), ev = (A && A.events) || [];
+  const top = ev.length ? ev[ev.length - 1].id : 0;
+  if (mtEvSeen == null) { mtEvSeen = top; return; }
+  ev.filter(e => e.id > mtEvSeen).forEach(e => toast(newsText(e)));
+  mtEvSeen = Math.max(mtEvSeen, top);
 }
 
 
