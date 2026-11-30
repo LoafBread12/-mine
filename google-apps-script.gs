@@ -217,6 +217,14 @@ function handle_(d) {
   if (type === "harvest") return harvestOp_(d);
   if (type === "meteor") return meteorOp_(d);
   if (type === "ship") { write_("ship", { on: !!d.on }); return Object.assign(publicData_("all"), { ok: true }); }
+  if (type === "crysAdj") {   // المعلّم: منحة كريستالات للتجربة (موجبة أو سالبة)، تُحفظ وحدها في «bonus»
+    const g = String(d.group || "");
+    if (!GROUP_CODES[g]) return { ok: false, error: "group" };
+    const B = read_("bonus") || {}, n = Math.round(Number(d.n) || 0);
+    B[g] = Math.max(-999, Math.min(999, (Number(B[g]) || 0) + n));
+    write_("bonus", B);
+    return Object.assign(publicData_("all"), { ok: true });
+  }
   if (type === "baseRefund") {   // المعلّم: تُزال كل الوحدات، وتعود كل كريستالات المتجر والورشة والوقود. مواد النيزك وتصحيح المعلّم والسلاح تبقى
     const g = String(d.group || "");
     if (!GROUP_CODES[g]) return { ok: false, error: "group" };
@@ -252,6 +260,7 @@ function handle_(d) {
     write_("grades2", { rev: st.rev + 1, epoch: newId_().slice(0, 8), m: {} });
     GIDS.forEach(g => write_("base:" + g, { v: 2, built: [], name: "", emblem: "" }));
     write_("launch", {});
+    write_("bonus", {});
     write_("harvest", { live: null, done: {}, calm: {}, lit: {} });
     GIDS.forEach(g => write_("mat:" + g, { adj: {}, used: {}, paid: {} }));
     write_("meteor", { cur: null, acts: {} });
@@ -281,6 +290,7 @@ function handle_(d) {
     write_("meteor", cleanMeteorStore_(d.meteor));
     write_("ship", { on: !!(d.ship && d.ship.on) });
     write_("launch", d.launches && typeof d.launches === "object" ? d.launches : {});
+    write_("bonus", d.bonus && typeof d.bonus === "object" ? d.bonus : {});
     return { ok: true, rev: st.rev, epoch: st.epoch };
   }
 
@@ -291,7 +301,7 @@ function handle_(d) {
 function raw_() {
   const mats = {};
   GIDS.forEach(g => { mats[g] = matStore_(g); });
-  return { mats: mats, meteor: meteorStore_(), launches: read_("launch") || {} };
+  return { mats: mats, meteor: meteorStore_(), launches: read_("launch") || {}, bonus: read_("bonus") || {} };
 }
 
 /* ---------------- الدخول والتذاكر ---------------- */
@@ -396,7 +406,8 @@ function eco_(g, ms) {
     Object.keys(hs.done).forEach(a => { if (+a > after) later += (hs.done[a][g] || 0) + (hs.calm[a][g] || 0); });
     repaid = Math.min(loans, later);
   }
-  return { inv: inv, spent: spent, met: loans - repaid - G.bought, bought: G.bought, reward: 0, loans: loans, repaid: repaid, done: G.done };
+  const bonus = Math.round(Number((read_("bonus") || {})[g]) || 0);   // منحة المعلّم للتجربة
+  return { inv: inv, spent: spent, met: loans - repaid - G.bought + bonus, bonus: bonus, bought: G.bought, reward: 0, loans: loans, repaid: repaid, done: G.done };
 }
 
 // ما يلزم لبناء وحدة: المواد من المخزن، والناقص يُشترى بالكريستالات

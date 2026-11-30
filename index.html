@@ -669,6 +669,7 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 .mk-btns{display:flex;gap:6px}
 .mk-btns .buy{min-width:58px}
 .mk-btns .buy.sell{background:linear-gradient(180deg,#ffe39a,var(--gold));color:#251700}
+.mk-btns .buy.sell:disabled{background:rgba(255,255,255,.06);color:var(--ink-dim)}
 .mk-btns{flex-wrap:wrap;justify-content:flex-end}
 .mk-need{padding:10px 12px;border-radius:12px;background:rgba(108,196,255,.08);border:1px dashed rgba(108,196,255,.35);font-size:13px;color:#cfe8ff}
 .mt-news{padding:12px 16px;margin-bottom:14px;display:grid;gap:6px}
@@ -1724,7 +1725,8 @@ function renderWS() {
   $("#wsSub").textContent = canWrite && !preview ? `مجموعة ${g.name}: ${g.members.map(i => CONFIG.students[i].split(" ")[0]).join("، ")}` : `مجموعة ${g.name}`;
   $("#wsCrys").textContent = ar(s.left);
   $("#wsCrysSub").textContent = `${noun(s.left, "crys")} متاحة للبناء`;
-  $("#wsWallet").innerHTML = `<span>${ICON.gem}${cnt(s.earned, "crys")} مكتسبة من الدرجات</span><span>${ICON.gem}${cnt(s.harvest, "crys")} من الحصاد</span>${s.met ? `<span>${ICON.gem}${s.met > 0 ? "+" : "−"}${ar(Math.abs(s.met))} من النيزك</span>` : ""}<span>صُرف في الورشة ${ar(s.spent)}</span>`;
+  const bonus = +((ECO[g.id] || {}).bonus) || 0;
+  $("#wsWallet").innerHTML = `${bonus && canWrite && !preview ? `<span>${ICON.gem}منحة التجربة ${bonus > 0 ? "+" : "−"}${ar(Math.abs(bonus))}</span>` : ""}<span>${ICON.gem}${cnt(s.earned, "crys")} مكتسبة من الدرجات</span><span>${ICON.gem}${cnt(s.harvest, "crys")} من الحصاد</span>${s.met ? `<span>${ICON.gem}${s.met > 0 ? "+" : "−"}${ar(Math.abs(s.met))} من النيزك</span>` : ""}<span>صُرف في الورشة ${ar(s.spent)}</span>`;
   const inv = invOf(g.id);
   $("#wsMats").innerHTML = `<span class="mats-h">مخزن المواد:</span><span class="mats">${matsHTML(inv, true)}</span>`;
   // أثناء الحصاد: العدّاد، وسطر «الخزنة الآن + الحصاد = …»، و«+٨ قيد الحصاد» تحت الخزنة. بعده ٩٠ ثانية: «حُفظت في خزنتكم»
@@ -1886,8 +1888,8 @@ function renderMarket(g, s, inv, next) {
     ${MAT_KEYS.map(k => { const price = MATVAL[k] || 0, locked = k === "oliv" && !SHIP;
       return `<div class="mk-row"><span class="ic">${MAT[k].svg}</span><span><b>${esc(MAT[k].name)}</b><small>${locked ? "لا يُباع: يأتي من النيزك" : `القطعة بـ ${cnt(price, "crys")}`} · في مخزنكم ${ar(inv[k] || 0)}</small></span>
         <span class="mk-btns">${locked ? "" : [1, 5].map(n => `<button class="buy num" type="button" data-mk="${k}:${n}" ${s.left >= n * price ? "" : "disabled"} aria-label="اشتروا ${ar(n)} ${esc(MAT[k].name)}">+${ar(n)} <small>(${ICON.crys}${ar(n * price)})</small></button>`).join("")}
-          ${(inv[k] || 0) ? `<button class="buy sell num" type="button" data-sell="${k}:1" aria-label="بيعوا ${esc(MAT[k].name)} واحدة">بيع ١ <small>(+${ar(price)})</small></button>` : ""}</span></div>`; }).join("")}
-    <p class="mk-need">البيع بسعر الشراء نفسه: تعود كريستالات المادة إلى خزنتكم.</p>
+          <button class="buy sell num" type="button" data-sell="${k}:1" ${(inv[k] || 0) ? "" : "disabled"} aria-label="بيعوا ${esc(MAT[k].name)} واحدة">بيع ١ <small>(+${ar(price)})</small></button></span></div>`; }).join("")}
+    <p class="mk-need">للبيع: زرّ «بيع ١» بجانب كل مادة، بسعر الشراء نفسه، فتعود كريستالاتها إلى خزنتكم. ويعمل حين يكون في مخزنكم شيء منها.</p>
   </div>`;
 }
 document.querySelectorAll("[data-wstab]").forEach(b => b.addEventListener("click", () => { wsTab = b.dataset.wstab; renderWS(); }));
