@@ -45,6 +45,40 @@ const YIELDS = { pad: 2, solar: 3, tank: 3, dome: 4, antenna: 4, lab: 5, scope: 
 const EMBLEMS = ["star", "comet", "galaxy", "diamond", "crescent", "ringed", "bolt"];
 const NAME_MAX = 24, N_ACT = 5;
 
+// ===== المواد (الخيار «ب» المعتمد): القاعدة تُبنى بمواد، والكريستالات عملة. قيمة كل وصفة = سعر الوحدة =====
+const MATS = ["rock", "iron", "ice", "oliv"];                 // صخر، حديد-نيكل، جليد، أوليفين
+const MAT_VAL = { rock: 1, iron: 2, ice: 3, oliv: 4 };       // ثمن القطعة الناقصة بالكريستال عند البناء
+const RECIPES = {
+  pad: { rock: 7, iron: 3 }, solar: { rock: 10, iron: 3 }, tank: { rock: 4, iron: 3, ice: 3 }, dome: { rock: 9, iron: 6 },
+  antenna: { rock: 4, iron: 10 }, lab: { rock: 9, iron: 6, ice: 2 }, scope: { rock: 11, iron: 6, ice: 2 },
+  tower: { rock: 6, iron: 6, ice: 4, oliv: 1 }, sat: { rock: 5, iron: 16, ice: 2 }, beacon: { rock: 8, iron: 9, ice: 8, oliv: 1 }
+};
+// الأوليفين لا يُشترى إلا إذا فعّل المعلّم «سفينة الإمداد الأخيرة» (الكوكب ٥)
+
+// ===== «كاسر النيزك» (الكواكب ٢–٥). الأرقام مضبوطة بـ sim-b.py =====
+// لكل كوكب: طبقات النيزك، والشحنات المجانية، وما تُسقطه كل طبقة من مواد. ready: مبرمجة ويمكن تشغيلها.
+const METEORS = {
+  1: { ready: true, free: 35, kind: "حجري", layers: [
+        { id: "crust", how: "tap", hp: 90, loot: { rock: 4 }, fact: "النيازك الحجرية أكثر النيازك شيوعًا: نحو ٩٤ من كل ١٠٠ نيزك رآه الناس يسقط." },
+        { id: "core", how: "core", hits: 3, loot: { oliv: 1 }, fact: "الشهاب هو الضوء الذي نراه في السماء، والنيزك هو الجسم نفسه. وفي بعض النيازك حبيبات خضراء من معدن الأوليفين." }] },
+  2: { ready: false, free: 75, kind: "حديدي", layers: [
+        { id: "crust", how: "tap", hp: 90, loot: { rock: 2 } }, { id: "iron", how: "cannon", hp: 90, loot: { iron: 1 } }, { id: "core", how: "core", hits: 3, loot: { iron: 2 } }] },
+  3: { ready: false, free: 100, kind: "حجري حديدي", layers: [
+        { id: "crust", how: "tap", hp: 90, loot: { rock: 1 } }, { id: "iron", how: "cannon", hp: 90, loot: { iron: 1 } },
+        { id: "mixed", how: "mirror", hp: 80, loot: { oliv: 1 } }, { id: "core", how: "core", hits: 3, loot: { iron: 1 } }] },
+  4: { ready: false, free: 100, kind: "النيزك الكبير", layers: [
+        { id: "crust", how: "tap", hp: 90, loot: { rock: 1 } }, { id: "iron", how: "cannon", hp: 90, loot: { iron: 1 } },
+        { id: "mixed", how: "mirror", hp: 80, loot: { oliv: 1 } }, { id: "core", how: "core", hits: 3, loot: { iron: 1 } }] }
+};
+const CH_PER_CRYS = 5, CH_PER_CRYS_MERCHANT = 6;   // كريستالة = ٥ شحنات (٦ مع «التاجر»)
+const TANK = 20, TANK_BATTERY = 30;                 // لا يُشترى فوق سعة الخزّان (المجاني قد يزيد عليها)
+const CORE_COST = 20, CORE_HP_PER_HIT = 30;          // الضربة الجماعية، وقيمتها في عتبات الترقيات
+const CALM_CH = 10, STAR_CH = 10, DISC_CH = 5, DISC_MAX = 3, STAR_WINDOW = 25000;
+const LOAN = 15;                                     // «قرض الكوكب» لمن خزنته أقل من ١٥
+const RANK_REWARD = [4, 2, 1, 0];                    // كريستالات الترتيب لمن كسر نيزكه
+const UPGRADES = ["hammer", "probe", "battery", "merchant"], UPG_EVERY = 25, UPG_MAX = 4;
+const MAX_TAP_RATE = 8;                              // أقصى عدد نقرات معقول في الثانية (حماية من الغش)
+
 // جدول «تقييم الفصل»: منه تأخذ اللعبة أسماء الطلاب ومجموعاتهم، وفيه تكتب درجاتهم.
 const CLASS_SHEET_ID = "ضع-معرّف-جدول-تقييم-الفصل-هنا";   // احتياط فقط: الأفضل في خصائص السكربت
 function prop_(name, fallback) {
@@ -66,14 +100,18 @@ const GIDS = Object.keys(GROUP_CODES);
 
 // الجميع (الطلاب): الملخّص العام وقواعد المجموعات وحالة الحصاد والأسعار (بلا أسماء ولا درجات ولا رموز)
 function doGet(e) {
+  RC = null;
   return out_(publicData_());
 }
 
 function publicData_() {
   const bases = {};
   GIDS.forEach(g => { bases[g] = base_(g); });
+  const ms = meteorStore_(), eco = {};
+  GIDS.forEach(g => { eco[g] = eco_(g, ms); });
   return { ok: true, public: read_("public") || null, bases: bases, harvest: publicHarvest_(),
-    prices: COSTS, yields: YIELDS, order: ORDER, now: Date.now() };
+    prices: COSTS, yields: YIELDS, order: ORDER, recipes: RECIPES, matVal: MAT_VAL, eco: eco,
+    meteor: publicMeteor_(ms), ship: !!(read_("ship") || {}).on, now: Date.now() };
 }
 
 function doPost(e) {
@@ -82,6 +120,7 @@ function doPost(e) {
   if (!d || typeof d !== "object") return out_({ ok: false, error: "json" });
   const lock = LockService.getScriptLock();
   try { lock.waitLock(15000); } catch (x) { return out_({ ok: false, error: "busy" }); }
+  RC = null;
   try {
     return out_(handle_(d));
   } finally {
@@ -108,7 +147,19 @@ function handle_(d) {
     if (type === "build") return build_(g, d);
     return style_(g, d);
   }
-  if (type === "base") return { ok: false, error: "old" };   // نسخة قديمة من صفحة الطالب كانت ترسل القائمة كلها
+  if (type === "base") return { ok: false, error: "old" };
+
+  /* ---- الطلاب: «كاسر النيزك» (برمز المجموعة، أو بتذكرة المعلّم) ---- */
+  if (type === "mjoin" || type === "mhit" || type === "mbuy" || type === "mupg" || type === "mstar") {
+    const g = String(d.group || "");
+    if (!GROUP_CODES[g]) return { ok: false, error: "group" };
+    const teacher = !!d.token && checkToken_(d.token);
+    if (!teacher) {
+      const c = codeCheck_(g, d.code);
+      if (c !== "ok") return { ok: false, error: c };
+    }
+    return meteorPlay_(type, g, d);
+  }   // نسخة قديمة من صفحة الطالب كانت ترسل القائمة كلها
 
   /* ---- كل ما بعد هذا للمعلّم فقط، بالتذكرة ---- */
   if (!checkToken_(d.token)) return { ok: false, error: "token" };
@@ -120,7 +171,7 @@ function handle_(d) {
     try { roster = roster_(); } catch (x) { rosterError = String(x && x.message || x).slice(0, 200); }
     const st = grades_();
     const res = Object.assign(publicData_(), { roster: roster, rosterError: rosterError, codes: GROUP_CODES,
-      rev: st.rev, epoch: st.epoch, changes: since_(st, 0) });
+      rev: st.rev, epoch: st.epoch, changes: since_(st, 0), raw: raw_() });
     if (!Object.keys(st.m).length) res.legacy = read_("grades");   // درجات محفوظة بالطريقة القديمة، تنقلها اللوحة مرة واحدة
     return res;
   }
@@ -128,7 +179,7 @@ function handle_(d) {
   if (type === "poll") {
     const st = grades_();
     const since = st.epoch === d.epoch ? Number(d.since) || 0 : 0;
-    return Object.assign(publicData_(), { rev: st.rev, epoch: st.epoch, full: since === 0, changes: since_(st, since) });
+    return Object.assign(publicData_(), { rev: st.rev, epoch: st.epoch, full: since === 0, changes: since_(st, since), raw: raw_() });
   }
 
   if (type === "save") {
@@ -147,6 +198,16 @@ function handle_(d) {
   }
 
   if (type === "harvest") return harvestOp_(d);
+  if (type === "meteor") return meteorOp_(d);
+  if (type === "ship") { write_("ship", { on: !!d.on }); return Object.assign(publicData_(), { ok: true }); }
+  if (type === "matAdj") {   // «تصحيح المخزن»: يضيف أو ينقص مواد مجموعة
+    const g = String(d.group || "");
+    if (!GROUP_CODES[g]) return { ok: false, error: "group" };
+    const m = matStore_(g);
+    MATS.forEach(k => { const v = Math.round(Number((d.adj || {})[k]) || 0); if (v) m.adj[k] = Math.max(-200, Math.min(200, (m.adj[k] || 0) + v)); });
+    write_("mat:" + g, m);
+    return Object.assign(publicData_(), { ok: true });
+  }
 
   if (type === "baseSet") {
     const g = String(d.group || "");
@@ -163,6 +224,9 @@ function handle_(d) {
     write_("grades2", { rev: st.rev + 1, epoch: newId_().slice(0, 8), m: {} });
     GIDS.forEach(g => write_("base:" + g, { built: [], name: "", emblem: "" }));
     write_("harvest", { live: null, done: {}, calm: {}, lit: {} });
+    GIDS.forEach(g => write_("mat:" + g, { adj: {}, used: {}, paid: {} }));
+    write_("meteor", { cur: null, acts: {} });
+    write_("ship", { on: false });
     const p = read_("public") || {};
     write_("public", cleanPublic_({ open: p.open, titles: [], earned: {} }));
     return { ok: true };
@@ -183,10 +247,21 @@ function handle_(d) {
       write_("harvest", { live: null, done: done, calm: cleanCalm_(d.harvestCalm || {}, done), lit: cleanLit_(d.harvestLit || {}, done) });
     }
     if (d.public && typeof d.public === "object") write_("public", cleanPublic_(d.public));
+    // نسخة قديمة بلا مواد ولا نيزك: يُمسحان (الوحدات المبنية تُحسب بثمنها كاملًا)
+    GIDS.forEach(g => write_("mat:" + g, cleanMat_((d.mats || {})[g])));
+    write_("meteor", cleanMeteorStore_(d.meteor));
+    write_("ship", { on: !!(d.ship && d.ship.on) });
     return { ok: true, rev: st.rev, epoch: st.epoch };
   }
 
   return { ok: false, error: "type" };
+}
+
+// للمعلّم فقط: المخازن والنيزك كما هي في الجدول، للنسخة الاحتياطية
+function raw_() {
+  const mats = {};
+  GIDS.forEach(g => { mats[g] = matStore_(g); });
+  return { mats: mats, meteor: meteorStore_() };
 }
 
 /* ---------------- الدخول والتذاكر ---------------- */
@@ -239,14 +314,72 @@ function cleanName_(s) {
   return String(s || "").replace(/[\u0000-\u001f\u007f‎‏‪-‮⁦-⁩]/g, "").replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
 }
 
-// محفظة المجموعة: كريستالات الدرجات + كريستالات الحصاد المحفوظة
-function wallet_(g) {
+// خزنة المجموعة = كريستالات الدرجات + الحصاد + صافي النيزك (مكافآت الترتيب والقروض − الشحنات المشتراة − سداد القروض)
+//                − ما دُفع فعلًا من كريستالات في الورشة
+function wallet_(g, ms) {
   const pub = read_("public") || {};
   const earned = Number((pub.earned || {})[g]) || 0;
-  return earned + (harvestTotals_()[g] || 0);
+  const e = eco_(g, ms || meteorStore_());
+  return earned + (harvestTotals_()[g] || 0) + e.met - e.spent;
 }
 
-// الطالب لا يستطيع إلا إضافة وحدة واحدة: التالية في الترتيب، إن كفت الكريستالات، وقائمته مطابقة لما في الجدول
+function matStore_(g) { return cleanMat_(read_("mat:" + g)); }
+function cleanMat_(o) {
+  o = o || {};
+  const adj = {}, used = {}, paid = {};
+  MATS.forEach(k => { const v = Math.round(Number((o.adj || {})[k]) || 0); if (v) adj[k] = Math.max(-200, Math.min(200, v)); });
+  ORDER.forEach(u => {
+    const r = (o.used || {})[u];
+    if (r && typeof r === "object") { used[u] = {}; MATS.forEach(k => { const v = Math.max(0, Math.min(99, Math.round(Number(r[k]) || 0))); if (v) used[u][k] = v; }); }
+    if ((o.paid || {})[u] != null) paid[u] = Math.max(0, Math.min(COSTS[u], Math.round(Number(o.paid[u]) || 0)));
+  });
+  return { adj: adj, used: used, paid: paid };
+}
+
+// اقتصاد المجموعة: المخزن، وما دُفع في الورشة، وصافي كريستالات النيزك
+function eco_(g, ms) {
+  const m = matStore_(g), b = base_(g), inv = {}, loot = {};
+  MATS.forEach(k => { inv[k] = 0; loot[k] = 0; });
+  let bought = 0, reward = 0, loans = 0;
+  Object.keys(ms.acts).forEach(a => {
+    const st = (ms.acts[a].g || {})[g]; if (!st) return;
+    Object.keys(st.loot || {}).forEach(id => { const L = layerOf_(a, id); if (L) MATS.forEach(k => { loot[k] += (L.loot[k] || 0); }); });
+    bought += st.bought || 0; reward += st.reward || 0; loans += st.loan || 0;
+  });
+  MATS.forEach(k => { inv[k] = loot[k] + (m.adj[k] || 0); });
+  let spent = 0;
+  b.built.forEach(u => {
+    const used = m.used[u] || {};
+    MATS.forEach(k => { inv[k] -= used[k] || 0; });
+    spent += m.paid[u] != null ? m.paid[u] : COSTS[u];   // وحدة بُنيت قبل نظام المواد: ثمنها كاملًا
+  });
+  MATS.forEach(k => { inv[k] = Math.max(0, inv[k]); });
+  // القرض يُسدَّد من مكافآت الترتيب أولًا، ثم من الحصاد الذي يأتي بعده
+  let repaid = 0;
+  if (loans) {
+    const firstLoanAct = Math.min.apply(null, Object.keys(ms.acts).filter(a => ((ms.acts[a].g || {})[g] || {}).loan).map(Number));
+    const hs = harvestStore_();
+    let later = 0;
+    Object.keys(hs.done).forEach(a => { if (+a > firstLoanAct) later += (hs.done[a][g] || 0) + (hs.calm[a][g] || 0); });
+    repaid = Math.min(loans, reward + later);
+  }
+  return { inv: inv, spent: spent, met: reward + loans - repaid - bought, bought: bought, reward: reward, loans: loans, repaid: repaid };
+}
+
+// ما يلزم لبناء وحدة: المواد من المخزن، والناقص يُشترى بالكريستالات
+function buildPlan_(u, inv, ship) {
+  const r = RECIPES[u], use = {}, buy = {};
+  let crystals = 0, blocked = "";
+  MATS.forEach(k => {
+    const need = r[k] || 0; if (!need) return;
+    const u1 = Math.min(inv[k] || 0, need), b1 = need - u1;
+    if (u1) use[k] = u1;
+    if (b1) { buy[k] = b1; crystals += b1 * MAT_VAL[k]; if (k === "oliv" && !ship) blocked = "oliv"; }
+  });
+  return { use: use, buy: buy, crystals: crystals, blocked: blocked };
+}
+
+// الطالب لا يستطيع إلا إضافة وحدة واحدة: التالية في الترتيب، إن كفت المواد والكريستالات، وقائمته مطابقة لما في الجدول
 function build_(g, d) {
   const b = base_(g);
   const have = Array.isArray(d.have) ? d.have.map(String) : null;
@@ -254,12 +387,17 @@ function build_(g, d) {
   const next = ORDER.filter(x => b.built.indexOf(x) < 0)[0];
   if (!next) return { ok: false, error: "full", base: b };
   if (String(d.unit || "") !== next) return { ok: false, error: "order", next: next, base: b };
-  const spent = b.built.reduce((s, x) => s + COSTS[x], 0);
-  const wallet = wallet_(g);
-  if (spent + COSTS[next] > wallet) return { ok: false, error: "crystals", wallet: wallet, spent: spent, base: b };
+  const ms = meteorStore_(), e = eco_(g, ms);
+  const plan = buildPlan_(next, e.inv, !!(read_("ship") || {}).on);
+  if (plan.blocked) return { ok: false, error: "oliv", base: b };
+  const wallet = wallet_(g, ms);
+  if (plan.crystals > wallet) return { ok: false, error: "crystals", wallet: wallet, need: plan.crystals, base: b };
+  const m = matStore_(g);
+  m.used[next] = plan.use; m.paid[next] = plan.crystals;
+  write_("mat:" + g, m);
   b.built.push(next);
   write_("base:" + g, b);
-  return { ok: true, base: b };
+  return { ok: true, base: b, paid: plan.crystals, used: plan.use, eco: eco_(g, ms) };
 }
 
 function style_(g, d) {
@@ -445,6 +583,184 @@ function harvestOp_(d) {
   return { ok: true, harvest: publicHarvest_(), now: now };
 }
 
+/* ---------------- «كاسر النيزك» ---------------- */
+// ms = { cur: الكوكب الجاري أو null, acts: { "<الكوكب>": A } }
+// A  = { phase: "run" | "pause" | "ended", acc: وقت اللعب قبل آخر تشغيل, since: بداية التشغيل الحالي,
+//        star: { id, at } آخر شهاب عابر, ranked: أُعلن الترتيب, g: { g1: st, ... } }
+// st = عدّادات تراكمية يرسلها جهاز المجموعة (taps نقرات، crack3/crack4 منها على الشقوق، core ضربات جماعية)،
+//      والمجاني والمشترى، والترقيات، والمواد التي أُسقطت (loot)، والترتيب ومكافأته، والقرض.
+function meteorStore_() { return cleanMeteorStore_(read_("meteor")); }
+function n_(v, max) { return Math.max(0, Math.min(max, Math.round(Number(v) || 0))); }
+function cleanMeteorStore_(o) {
+  o = o || {};
+  const acts = {};
+  Object.keys(o.acts || {}).forEach(a => {
+    if (!METEORS[a]) return;
+    const A = o.acts[a] || {}, g = {};
+    GIDS.forEach(k => {
+      const t = (A.g || {})[k] || {};
+      g[k] = { free: n_(t.free, 999), calm: n_(t.calm, 99), disc: n_(t.disc, DISC_MAX),
+        stars: (Array.isArray(t.stars) ? t.stars : []).map(Number).filter(x => x > 0).slice(0, 50),
+        bought: n_(t.bought, 999), buys: n_(t.buys, 9999), taps: n_(t.taps, 99999), crack3: n_(t.crack3, 99999), crack4: n_(t.crack4, 99999),
+        core: n_(t.core, 9), upg: (Array.isArray(t.upg) ? t.upg : []).filter((x, i, arr) => UPGRADES.indexOf(x) >= 0 && arr.indexOf(x) === i),
+        loot: {}, brokeAt: t.brokeAt == null ? null : n_(t.brokeAt, 1e10), rank: t.rank == null ? null : n_(t.rank, 4),
+        reward: n_(t.reward, 99), loan: n_(t.loan, LOAN), last: Number(t.last) || 0 };
+      METEORS[a].layers.forEach(L => { if ((t.loot || {})[L.id]) g[k].loot[L.id] = 1; });
+    });
+    acts[a] = { phase: ["run", "pause", "ended"].indexOf(A.phase) >= 0 ? A.phase : "ended", acc: n_(A.acc, 1e9), since: Number(A.since) || 0,
+      star: A.star && A.star.id ? { id: n_(A.star.id, 999), at: Number(A.star.at) || 0 } : null, ranked: !!A.ranked, g: g };
+  });
+  const cur = o.cur != null && acts[o.cur] ? String(o.cur) : null;
+  return { cur: cur, acts: acts };
+}
+function layerOf_(a, id) { return ((METEORS[a] || {}).layers || []).filter(L => L.id === id)[0] || null; }
+const mClock_ = (A, now) => A.acc + (A.phase === "run" ? Math.max(0, now - A.since) : 0);
+const mTank_ = st => st.upg.indexOf("battery") >= 0 ? TANK_BATTERY : TANK;
+const mRate_ = st => st.upg.indexOf("merchant") >= 0 ? CH_PER_CRYS_MERCHANT : CH_PER_CRYS;
+function mGot_(st) { return st.free + st.calm + st.disc * DISC_CH + st.stars.length * STAR_CH + st.buys; }
+function mAvail_(st) { return mGot_(st) - st.taps - st.core * CORE_COST; }
+// الطبقة الحالية والضرر فيها. النقر للقشرة فقط في الكوكب ٢ (الطرق الأخرى للكواكب التالية لم تُبرمج بعد).
+function mState_(a, st) {
+  const M = METEORS[a], crust = M.layers[0], core = M.layers[M.layers.length - 1];
+  const dmg = Math.min(crust.hp, (st.taps - st.crack3 - st.crack4) + st.crack3 * 3 + st.crack4 * 4);
+  const layer = dmg < crust.hp ? 0 : st.core < core.hits ? M.layers.length - 1 : M.layers.length;
+  return { dmg: dmg, hp: crust.hp, layer: layer, broken: layer >= M.layers.length, progress: dmg + st.core * CORE_HP_PER_HIT };
+}
+// بطاقات الترقية: كل ٢٥ ضررًا ثلاث بطاقات مما لم يُختر، بترتيب ثابت للجميع
+function mOffer_(a, st) {
+  const p = mState_(a, st).progress, earned = Math.min(UPG_MAX, Math.floor(p / UPG_EVERY));
+  if (st.upg.length >= earned) return null;
+  const left = UPGRADES.filter(u => st.upg.indexOf(u) < 0);
+  if (!left.length) return null;
+  const k = st.upg.length % left.length;
+  return left.slice(k).concat(left.slice(0, k)).slice(0, 3);
+}
+function mLoot_(a, st) {
+  const M = METEORS[a], S = mState_(a, st);
+  if (S.layer > 0) st.loot[M.layers[0].id] = 1;
+  if (S.broken) st.loot[M.layers[M.layers.length - 1].id] = 1;
+}
+function publicMeteor_(ms) {
+  const now = Date.now(), acts = {};
+  Object.keys(ms.acts).forEach(a => {
+    const A = ms.acts[a], M = METEORS[a], g = {};
+    GIDS.forEach(k => {
+      const st = A.g[k], S = mState_(a, st);
+      g[k] = { avail: mAvail_(st), tank: mTank_(st), rate: mRate_(st), taps: st.taps, crack3: st.crack3, crack4: st.crack4, core: st.core,
+        dmg: S.dmg, hp: S.hp, layer: S.layer, broken: S.broken, brokeAt: st.brokeAt, upg: st.upg, offer: mOffer_(a, st),
+        stars: st.stars, bought: st.bought, disc: st.disc, calm: st.calm, free: st.free, loan: st.loan, rank: st.rank, reward: st.reward, loot: st.loot };
+    });
+    acts[a] = { phase: A.phase, clock: mClock_(A, now), star: A.star, ranked: A.ranked, kind: M.kind, g: g };
+  });
+  return { cur: ms.cur, acts: acts, cfg: { coreCost: CORE_COST, starWindow: STAR_WINDOW, every: UPG_EVERY, upgMax: UPG_MAX, loan: LOAN, discMax: DISC_MAX,
+    layers: Object.keys(METEORS).reduce((o, a) => { o[a] = METEORS[a].layers.map(L => ({ id: L.id, how: L.how, hp: L.hp || 0, hits: L.hits || 0, loot: L.loot, fact: L.fact || "" })); return o; }, {}),
+    ready: Object.keys(METEORS).filter(a => METEORS[a].ready).map(Number) } };
+}
+function mReply_(ms, extra) { return Object.assign(publicData_(), { ok: true }, extra || {}); }
+
+function meteorPlay_(type, g, d) {
+  const ms = meteorStore_(), a = ms.cur, A = a != null ? ms.acts[a] : null, now = Date.now();
+  if (!A) return Object.assign(mReply_(ms), { ok: false, error: "idle" });
+  const st = A.g[g];
+  if (type === "mjoin") return mReply_(ms);
+  if (A.phase !== "run") return Object.assign(mReply_(ms), { ok: false, error: A.phase === "pause" ? "paused" : "ended" });
+  if (type === "mhit") {
+    const t = { taps: n_(d.taps, 99999), crack3: n_(d.crack3, 99999), crack4: n_(d.crack4, 99999), core: n_(d.core, 9) };
+    // العدّادات تراكمية: طلب قديم أو مكرّر لا يُنقص شيئًا ولا يُحسب مرتين
+    if (t.taps < st.taps || t.crack3 < st.crack3 || t.crack4 < st.crack4 || t.core < st.core) return mReply_(ms, { stale: true });
+    if (t.crack3 + t.crack4 > t.taps) return Object.assign(mReply_(ms), { ok: false, error: "bad" });
+    if (t.crack4 > st.crack4 && st.upg.indexOf("hammer") < 0) return Object.assign(mReply_(ms), { ok: false, error: "bad" });
+    const secs = Math.max(1, (now - (st.last || A.since)) / 1000) + 5;
+    if (t.taps - st.taps > MAX_TAP_RATE * secs) return Object.assign(mReply_(ms), { ok: false, error: "rate" });
+    const next = Object.assign({}, st, t);
+    const S0 = mState_(a, Object.assign({}, st, t, { core: st.core }));
+    if (t.core > st.core && S0.layer === 0) return Object.assign(mReply_(ms), { ok: false, error: "bad" });   // اللبّ بعد القشرة فقط
+    if (mAvail_(next) < 0) return Object.assign(mReply_(ms), { ok: false, error: "charges" });
+    const was = mState_(a, st).broken;
+    Object.assign(st, t); st.last = now;
+    mLoot_(a, st);
+    if (!was && mState_(a, st).broken) st.brokeAt = mClock_(A, now);
+    write_("meteor", ms);
+    return mReply_(ms);
+  }
+  if (mState_(a, st).broken) return Object.assign(mReply_(ms), { ok: false, error: "broken" });
+  if (type === "mbuy") {
+    const n = n_(d.n, 10), rate = mRate_(st);
+    if (n < 1) return Object.assign(mReply_(ms), { ok: false, error: "bad" });
+    if (mAvail_(st) + n * rate > mTank_(st)) return Object.assign(mReply_(ms), { ok: false, error: "tank" });
+    if (wallet_(g, ms) < n) return Object.assign(mReply_(ms), { ok: false, error: "crystals" });
+    st.bought += n; st.buys += n * rate;
+    write_("meteor", ms);
+    return mReply_(ms);
+  }
+  if (type === "mupg") {
+    const offer = mOffer_(a, st), u = String(d.upg || "");
+    if (!offer || offer.indexOf(u) < 0) return Object.assign(mReply_(ms), { ok: false, error: "offer" });
+    st.upg.push(u);
+    write_("meteor", ms);
+    return mReply_(ms);
+  }
+  if (type === "mstar") {
+    const id = n_(d.star, 999);
+    if (!A.star || A.star.id !== id || now - A.star.at > STAR_WINDOW) return Object.assign(mReply_(ms), { ok: false, error: "star" });
+    if (st.stars.indexOf(id) < 0) st.stars.push(id);
+    write_("meteor", ms);
+    return mReply_(ms);
+  }
+  return { ok: false, error: "type" };
+}
+
+// المعلّم: بدء، إيقاف للصلاة، استئناف، إنهاء وإعلان الترتيب، إغلاق، شهاب عابر، شحنة انضباط، قرض، حذف
+function meteorOp_(d) {
+  const ms = meteorStore_(), now = Date.now(), op = String(d.op || "");
+  const a = op === "start" || op === "reset" ? String(Math.round(Number(d.act))) : ms.cur;
+  const A = a != null ? ms.acts[a] : null;
+  if (op === "start") {
+    if (!METEORS[a] || !METEORS[a].ready) return { ok: false, error: "notready" };
+    const C = ms.cur != null ? ms.acts[ms.cur] : null;
+    if (C && ms.cur !== a && C.phase !== "ended") return { ok: false, error: "busy" };
+    if (A) { if (A.phase !== "run") { A.phase = "run"; A.since = now; } }   // جلسة إكمال لنيزك بدأ من قبل
+    else {
+      // +١٠ لكل مجموعة لم يُوقف حصادها في آخر حصاد محفوظ
+      const hs = harvestStore_(), lastH = Object.keys(hs.done).map(Number).sort((x, y) => y - x)[0];
+      const g = {};
+      GIDS.forEach(k => {
+        g[k] = { free: METEORS[a].free, calm: lastH != null && (hs.calm[lastH] || {})[k] ? CALM_CH : 0, disc: 0, stars: [], bought: 0, buys: 0,
+          taps: 0, crack3: 0, crack4: 0, core: 0, upg: [], loot: {}, brokeAt: null, rank: null, reward: 0, loan: 0, last: now };
+      });
+      ms.acts[a] = { phase: "run", acc: 0, since: now, star: null, ranked: false, g: g };
+    }
+    ms.cur = a;
+  } else if (!A) return { ok: false, error: "idle" };
+  else if (op === "pause") { if (A.phase === "run") { A.acc += now - A.since; A.phase = "pause"; } }
+  else if (op === "resume") { if (A.phase === "pause") { A.phase = "run"; A.since = now; } }
+  else if (op === "end") {
+    if (A.phase === "run") A.acc += now - A.since;
+    A.phase = "ended"; A.star = null;
+    if (!A.ranked) {
+      const list = GIDS.map(k => ({ k: k, S: mState_(a, A.g[k]), at: A.g[k].brokeAt }));
+      const total = mState_(a, { taps: 1e6, crack3: 0, crack4: 0, core: 99 }).progress;
+      list.sort((x, y) => (y.S.broken - x.S.broken) || (x.S.broken ? x.at - y.at : y.S.progress / total - x.S.progress / total));
+      list.forEach((x, i) => { A.g[x.k].rank = i + 1; A.g[x.k].reward = x.S.broken ? RANK_REWARD[i] || 0 : 0; });
+      A.ranked = true;
+    }
+  }
+  else if (op === "close") { if (A.phase === "run") A.acc += now - A.since; if (A.phase !== "ended") A.phase = "pause"; ms.cur = null; }
+  else if (op === "star") {
+    if (A.phase !== "run") return { ok: false, error: "notrunning" };
+    A.star = { id: (A.star ? A.star.id : 0) + 1, at: now };
+  } else if (op === "disc" || op === "loan") {
+    const g = String(d.group || "");
+    if (!GROUP_CODES[g]) return { ok: false, error: "group" };
+    const st = A.g[g];
+    if (op === "disc") { if (st.disc >= DISC_MAX) return { ok: false, error: "max" }; st.disc++; }
+    else { if (st.loan) return { ok: false, error: "max" }; if (wallet_(g, ms) >= LOAN) return { ok: false, error: "rich" }; st.loan = LOAN; }
+  } else if (op === "reset") { delete ms.acts[a]; if (ms.cur === a) ms.cur = null; }
+  else return { ok: false, error: "op" };
+  write_("meteor", ms);
+  return mReply_(ms);
+}
+
 /* ---------------- جدول «تقييم الفصل» ---------------- */
 
 function classSheet_() {
@@ -487,15 +803,19 @@ function num_(v) { const x = Number(v); return isFinite(x) ? x : ""; }
 /* ---------------- أدوات ---------------- */
 
 function cleanPublic_(p) {
-  const earned = {};
-  GIDS.forEach(g => { earned[g] = Math.max(0, Math.min(1000, Math.round(Number((p.earned || {})[g]) || 0))); });
+  const earned = {}, sizes = {};
+  GIDS.forEach(g => { earned[g] = Math.max(0, Math.min(1000, Math.round(Number((p.earned || {})[g]) || 0)));
+    sizes[g] = Math.max(0, Math.min(30, Math.round(Number((p.sizes || {})[g]) || 0))); });
   return {
     open: (Array.isArray(p.open) ? p.open : []).slice(0, 10).map(v => v !== false),
     titles: (Array.isArray(p.titles) ? p.titles : []).slice(0, 10).map(t => String(t || "").slice(0, 40)),
-    earned: earned
+    earned: earned,
+    sizes: sizes   // عدد أفراد كل مجموعة (لتدوير الأدوار في «كاسر النيزك»)، بلا أسماء
   };
 }
 
+// ذاكرة لكل طلب: يُقرأ جدول البيانات مرة واحدة في الطلب بدل قراءة لكل مفتاح
+let RC = null;
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName("data");
@@ -506,26 +826,26 @@ function sheet_() {
   }
   return sh;
 }
-
-function row_(sh, key) {
-  const n = sh.getLastRow();
-  if (n < 2) return 0;
-  const keys = sh.getRange(2, 1, n - 1, 1).getValues();
-  for (let i = 0; i < keys.length; i++) if (keys[i][0] === key) return i + 2;
-  return 0;
+function cache_() {
+  if (RC) return RC;
+  const sh = sheet_(), n = sh.getLastRow(), rows = {}, vals = {};
+  if (n >= 2) sh.getRange(2, 1, n - 1, 2).getValues().forEach((r, i) => { if (r[0] !== "" && !(r[0] in rows)) { rows[r[0]] = i + 2; vals[r[0]] = r[1]; } });
+  RC = { sh: sh, rows: rows, vals: vals, last: Math.max(n, 1) };
+  return RC;
 }
 
 function read_(key) {
-  const sh = sheet_(), r = row_(sh, key);
-  if (!r) return null;
-  try { return JSON.parse(sh.getRange(r, 2).getValue()); } catch (x) { return null; }
+  const c = cache_();
+  if (!(key in c.rows)) return null;
+  try { return JSON.parse(c.vals[key]); } catch (x) { return null; }
 }
 
 function write_(key, value) {
-  const sh = sheet_();
-  let r = row_(sh, key);
-  if (!r) { r = sh.getLastRow() + 1; sh.getRange(r, 1).setValue(key); }
-  sh.getRange(r, 2, 1, 2).setValues([[JSON.stringify(value), new Date()]]);
+  const c = cache_(), json = JSON.stringify(value);
+  let r = c.rows[key];
+  if (!r) { r = ++c.last; c.rows[key] = r; c.sh.getRange(r, 1).setValue(key); }
+  c.sh.getRange(r, 2, 1, 2).setValues([[json, new Date()]]);
+  c.vals[key] = json;
 }
 
 function out_(obj) {
