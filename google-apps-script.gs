@@ -75,7 +75,6 @@ const TANK = 20, TANK_BATTERY = 30;                 // لا يُشترى فوق 
 const CORE_COST = 20, CORE_HP_PER_HIT = 30;          // الضربة الجماعية، وقيمتها في عتبات الترقيات
 const CALM_CH = 10, STAR_CH = 10, DISC_CH = 5, DISC_MAX = 3, STAR_WINDOW = 25000;
 const LOAN = 15;                                     // «قرض الكوكب» لمن خزنته أقل من ١٥
-const RANK_REWARD = [4, 2, 1, 0];                    // كريستالات الترتيب لمن كسر نيزكه
 const UPGRADES = ["hammer", "probe", "battery", "merchant"], UPG_EVERY = 25, UPG_MAX = 4;
 const MAX_TAP_RATE = 8;                              // أقصى عدد نقرات معقول في الثانية (حماية من الغش)
 
@@ -338,15 +337,8 @@ function cleanMat_(o) {
 
 // اقتصاد المجموعة: المخزن، وما دُفع في الورشة، وصافي كريستالات النيزك
 function eco_(g, ms) {
-  const m = matStore_(g), b = base_(g), inv = {}, loot = {};
-  MATS.forEach(k => { inv[k] = 0; loot[k] = 0; });
-  let bought = 0, reward = 0, loans = 0;
-  Object.keys(ms.acts).forEach(a => {
-    const st = (ms.acts[a].g || {})[g]; if (!st) return;
-    Object.keys(st.loot || {}).forEach(id => { const L = layerOf_(a, id); if (L) MATS.forEach(k => { loot[k] += (L.loot[k] || 0); }); });
-    bought += st.bought || 0; reward += st.reward || 0; loans += st.loan || 0;
-  });
-  MATS.forEach(k => { inv[k] = loot[k] + (m.adj[k] || 0); });
+  const m = matStore_(g), b = base_(g), G = ms.g[g], inv = {};
+  MATS.forEach(k => { inv[k] = (G.loot[k] || 0) + (m.adj[k] || 0); });
   let spent = 0;
   b.built.forEach(u => {
     const used = m.used[u] || {};
@@ -354,16 +346,16 @@ function eco_(g, ms) {
     spent += m.paid[u] != null ? m.paid[u] : COSTS[u];   // وحدة بُنيت قبل نظام المواد: ثمنها كاملًا
   });
   MATS.forEach(k => { inv[k] = Math.max(0, inv[k]); });
-  // القرض يُسدَّد من مكافآت الترتيب أولًا، ثم من الحصاد الذي يأتي بعده
+  // القرض يُسدَّد من الحصاد الذي يأتي بعده
+  const loans = G.loans.reduce((s, x) => s + x.amt, 0);
   let repaid = 0;
   if (loans) {
-    const firstLoanAct = Math.min.apply(null, Object.keys(ms.acts).filter(a => ((ms.acts[a].g || {})[g] || {}).loan).map(Number));
-    const hs = harvestStore_();
+    const after = Math.min.apply(null, G.loans.map(x => x.after)), hs = harvestStore_();
     let later = 0;
-    Object.keys(hs.done).forEach(a => { if (+a > firstLoanAct) later += (hs.done[a][g] || 0) + (hs.calm[a][g] || 0); });
-    repaid = Math.min(loans, reward + later);
+    Object.keys(hs.done).forEach(a => { if (+a > after) later += (hs.done[a][g] || 0) + (hs.calm[a][g] || 0); });
+    repaid = Math.min(loans, later);
   }
-  return { inv: inv, spent: spent, met: reward + loans - repaid - bought, bought: bought, reward: reward, loans: loans, repaid: repaid };
+  return { inv: inv, spent: spent, met: loans - repaid - G.bought, bought: G.bought, reward: 0, loans: loans, repaid: repaid, done: G.done };
 }
 
 // ما يلزم لبناء وحدة: المواد من المخزن، والناقص يُشترى بالكريستالات
@@ -583,179 +575,154 @@ function harvestOp_(d) {
   return { ok: true, harvest: publicHarvest_(), now: now };
 }
 
-/* ---------------- «كاسر النيزك» ---------------- */
-// ms = { cur: الكوكب الجاري أو null, acts: { "<الكوكب>": A } }
-// A  = { phase: "run" | "pause" | "ended", acc: وقت اللعب قبل آخر تشغيل, since: بداية التشغيل الحالي,
-//        star: { id, at } آخر شهاب عابر, ranked: أُعلن الترتيب, g: { g1: st, ... } }
-// st = عدّادات تراكمية يرسلها جهاز المجموعة (taps نقرات، crack3/crack4 منها على الشقوق، core ضربات جماعية)،
-//      والمجاني والمشترى، والترقيات، والمواد التي أُسقطت (loot)، والترتيب ومكافأته، والقرض.
-function meteorStore_() { return cleanMeteorStore_(read_("meteor")); }
+/* ---------------- «كاسر النيزك»: نيازك لا تنتهي ---------------- */
+// السباق مفتوح دائمًا (لا يبدؤه المعلّم). لكل مجموعة نيزك حالي، وكلما كسرته ظهر لها نيزك جديد بشحنات مجانية جديدة.
+// المعلّم يستطيع فقط: الإيقاف (للصلاة أو الدرس) والاستئناف، وإطلاق شهاب عابر، وشحنة الانضباط، وقرض الكوكب، وحذف كل شيء.
+// ms = { phase: "run" | "pause", acc, since, star: { id, at }, g: { g1: G, ... } }
+// G  = { n: رقم النيزك الحالي, done: عدد النيازك المكسورة, loot: مواد تراكمية, bought: كريستالات الشحنات (تراكمية),
+//        loans: [{ amt, after }], calmUsed: آخر حصاد أُخذت شحنة هدوئه, breaks: أوقات الكسر, cur: النيزك الحالي }
+// cur = { free, calm, disc, stars, buys, taps, crack3, crack4, core, upg, crust: كُسرت القشرة, last }
+const ENDLESS = METEORS[1];   // النيزك الحجري (القشرة واللبّ). الأنواع الأخرى تُضاف حين يُبرمج المدفع والمرايا.
 function n_(v, max) { return Math.max(0, Math.min(max, Math.round(Number(v) || 0))); }
+function meteorStore_() { return cleanMeteorStore_(read_("meteor")); }
+function lastHarvest_() { const hs = harvestStore_(); const a = Object.keys(hs.done).map(Number).sort((x, y) => y - x)[0]; return { hs: hs, a: a == null ? -1 : a }; }
+// نيزك جديد: شحنات مجانية، و+١٠ إن كان آخر حصاد لم يُستعمل بعد ولم تُوقَف فيه المجموعة
+function newMeteor_(G, k, now) {
+  const L = lastHarvest_();
+  let calm = 0;
+  if (L.a > G.calmUsed) { G.calmUsed = L.a; if ((L.hs.calm[L.a] || {})[k]) calm = CALM_CH; }
+  G.cur = { free: ENDLESS.free, calm: calm, disc: 0, stars: [], buys: 0, taps: 0, crack3: 0, crack4: 0, core: 0, upg: [], crust: 0, last: now };
+}
 function cleanMeteorStore_(o) {
-  o = o || {};
-  const acts = {};
-  Object.keys(o.acts || {}).forEach(a => {
-    if (!METEORS[a]) return;
-    const A = o.acts[a] || {}, g = {};
-    GIDS.forEach(k => {
-      const t = (A.g || {})[k] || {};
-      g[k] = { free: n_(t.free, 999), calm: n_(t.calm, 99), disc: n_(t.disc, DISC_MAX),
-        stars: (Array.isArray(t.stars) ? t.stars : []).map(Number).filter(x => x > 0).slice(0, 50),
-        bought: n_(t.bought, 999), buys: n_(t.buys, 9999), taps: n_(t.taps, 99999), crack3: n_(t.crack3, 99999), crack4: n_(t.crack4, 99999),
-        core: n_(t.core, 9), upg: (Array.isArray(t.upg) ? t.upg : []).filter((x, i, arr) => UPGRADES.indexOf(x) >= 0 && arr.indexOf(x) === i),
-        loot: {}, brokeAt: t.brokeAt == null ? null : n_(t.brokeAt, 1e10), rank: t.rank == null ? null : n_(t.rank, 4),
-        reward: n_(t.reward, 99), loan: n_(t.loan, LOAN), last: Number(t.last) || 0 };
-      METEORS[a].layers.forEach(L => { if ((t.loot || {})[L.id]) g[k].loot[L.id] = 1; });
-    });
-    acts[a] = { phase: ["run", "pause", "ended"].indexOf(A.phase) >= 0 ? A.phase : "ended", acc: n_(A.acc, 1e9), since: Number(A.since) || 0,
-      star: A.star && A.star.id ? { id: n_(A.star.id, 999), at: Number(A.star.at) || 0 } : null, ranked: !!A.ranked, g: g };
+  o = o && typeof o === "object" && !o.acts ? o : {};   // صيغة قديمة (سباقات بالكواكب): تُترك
+  const g = {}, now = Date.now();
+  GIDS.forEach(k => {
+    const t = (o.g || {})[k] || {}, c = t.cur || null, loot = {};
+    MATS.forEach(m => { loot[m] = n_((t.loot || {})[m], 999); });
+    const G = { n: Math.max(1, n_(t.n, 9999)), done: n_(t.done, 9999), loot: loot, bought: n_(t.bought, 99999),
+      loans: (Array.isArray(t.loans) ? t.loans : []).slice(0, 50).map(x => ({ amt: n_(x.amt, LOAN), after: Math.round(Number(x.after)) })).filter(x => x.amt),
+      calmUsed: t.calmUsed == null ? -1 : Math.round(Number(t.calmUsed)), breaks: (Array.isArray(t.breaks) ? t.breaks : []).map(Number).slice(-20), cur: null };
+    if (c) G.cur = { free: n_(c.free, 999), calm: n_(c.calm, 99), disc: n_(c.disc, DISC_MAX), stars: (Array.isArray(c.stars) ? c.stars : []).map(Number).filter(x => x > 0).slice(0, 50),
+      buys: n_(c.buys, 9999), taps: n_(c.taps, 99999), crack3: n_(c.crack3, 99999), crack4: n_(c.crack4, 99999), core: n_(c.core, 9),
+      upg: (Array.isArray(c.upg) ? c.upg : []).filter((x, i, a) => UPGRADES.indexOf(x) >= 0 && a.indexOf(x) === i), crust: c.crust ? 1 : 0, last: Number(c.last) || 0 };
+    else newMeteor_(G, k, now);
+    g[k] = G;
   });
-  const cur = o.cur != null && acts[o.cur] ? String(o.cur) : null;
-  return { cur: cur, acts: acts };
+  return { phase: o.phase === "pause" ? "pause" : "run", acc: n_(o.acc, 1e11), since: Number(o.since) || now,
+    star: o.star && o.star.id ? { id: n_(o.star.id, 9999), at: Number(o.star.at) || 0 } : null, g: g };
 }
-function layerOf_(a, id) { return ((METEORS[a] || {}).layers || []).filter(L => L.id === id)[0] || null; }
-const mClock_ = (A, now) => A.acc + (A.phase === "run" ? Math.max(0, now - A.since) : 0);
-const mTank_ = st => st.upg.indexOf("battery") >= 0 ? TANK_BATTERY : TANK;
-const mRate_ = st => st.upg.indexOf("merchant") >= 0 ? CH_PER_CRYS_MERCHANT : CH_PER_CRYS;
-function mGot_(st) { return st.free + st.calm + st.disc * DISC_CH + st.stars.length * STAR_CH + st.buys; }
-function mAvail_(st) { return mGot_(st) - st.taps - st.core * CORE_COST; }
-// الطبقة الحالية والضرر فيها. النقر للقشرة فقط في الكوكب ٢ (الطرق الأخرى للكواكب التالية لم تُبرمج بعد).
-function mState_(a, st) {
-  const M = METEORS[a], crust = M.layers[0], core = M.layers[M.layers.length - 1];
-  const dmg = Math.min(crust.hp, (st.taps - st.crack3 - st.crack4) + st.crack3 * 3 + st.crack4 * 4);
-  const layer = dmg < crust.hp ? 0 : st.core < core.hits ? M.layers.length - 1 : M.layers.length;
-  return { dmg: dmg, hp: crust.hp, layer: layer, broken: layer >= M.layers.length, progress: dmg + st.core * CORE_HP_PER_HIT };
+const mClock_ = (ms, now) => ms.acc + (ms.phase === "run" ? Math.max(0, now - ms.since) : 0);
+const mTank_ = c => c.upg.indexOf("battery") >= 0 ? TANK_BATTERY : TANK;
+const mRate_ = c => c.upg.indexOf("merchant") >= 0 ? CH_PER_CRYS_MERCHANT : CH_PER_CRYS;
+function mAvail_(c) { return c.free + c.calm + c.disc * DISC_CH + c.stars.length * STAR_CH + c.buys - c.taps - c.core * CORE_COST; }
+function mState_(c) {
+  const crust = ENDLESS.layers[0], core = ENDLESS.layers[ENDLESS.layers.length - 1];
+  const dmg = Math.min(crust.hp, (c.taps - c.crack3 - c.crack4) + c.crack3 * 3 + c.crack4 * 4);
+  const layer = dmg < crust.hp ? 0 : c.core < core.hits ? 1 : 2;
+  return { dmg: dmg, hp: crust.hp, layer: layer, broken: layer >= 2, progress: dmg + c.core * CORE_HP_PER_HIT };
 }
-// بطاقات الترقية: كل ٢٥ ضررًا ثلاث بطاقات مما لم يُختر، بترتيب ثابت للجميع
-function mOffer_(a, st) {
-  const p = mState_(a, st).progress, earned = Math.min(UPG_MAX, Math.floor(p / UPG_EVERY));
-  if (st.upg.length >= earned) return null;
-  const left = UPGRADES.filter(u => st.upg.indexOf(u) < 0);
+function mOffer_(c) {
+  const earned = Math.min(UPG_MAX, Math.floor(mState_(c).progress / UPG_EVERY));
+  if (c.upg.length >= earned) return null;
+  const left = UPGRADES.filter(u => c.upg.indexOf(u) < 0);
   if (!left.length) return null;
-  const k = st.upg.length % left.length;
+  const k = c.upg.length % left.length;
   return left.slice(k).concat(left.slice(0, k)).slice(0, 3);
 }
-function mLoot_(a, st) {
-  const M = METEORS[a], S = mState_(a, st);
-  if (S.layer > 0) st.loot[M.layers[0].id] = 1;
-  if (S.broken) st.loot[M.layers[M.layers.length - 1].id] = 1;
+const addLoot_ = (G, L) => MATS.forEach(m => { G.loot[m] += (L.loot || {})[m] || 0; });
+// المركز: بعدد النيازك المكسورة، ثم بما كُسر من النيزك الحالي
+function mRanks_(ms) {
+  const list = GIDS.map(k => ({ k: k, d: ms.g[k].done, p: mState_(ms.g[k].cur).progress })).sort((a, b) => b.d - a.d || b.p - a.p);
+  const out = {};
+  list.forEach((x, i) => { out[x.k] = i && list[i - 1].d === x.d && list[i - 1].p === x.p ? out[list[i - 1].k] : i + 1; });
+  return out;
 }
 function publicMeteor_(ms) {
-  const now = Date.now(), acts = {};
-  Object.keys(ms.acts).forEach(a => {
-    const A = ms.acts[a], M = METEORS[a], g = {};
-    GIDS.forEach(k => {
-      const st = A.g[k], S = mState_(a, st);
-      g[k] = { avail: mAvail_(st), tank: mTank_(st), rate: mRate_(st), taps: st.taps, crack3: st.crack3, crack4: st.crack4, core: st.core,
-        dmg: S.dmg, hp: S.hp, layer: S.layer, broken: S.broken, brokeAt: st.brokeAt, upg: st.upg, offer: mOffer_(a, st),
-        stars: st.stars, bought: st.bought, disc: st.disc, calm: st.calm, free: st.free, loan: st.loan, rank: st.rank, reward: st.reward, loot: st.loot };
-    });
-    acts[a] = { phase: A.phase, clock: mClock_(A, now), star: A.star, ranked: A.ranked, kind: M.kind, g: g };
+  const now = Date.now(), g = {}, rk = mRanks_(ms);
+  GIDS.forEach(k => {
+    const G = ms.g[k], c = G.cur, S = mState_(c);
+    g[k] = { n: G.n, done: G.done, avail: mAvail_(c), tank: mTank_(c), rate: mRate_(c), taps: c.taps, crack3: c.crack3, crack4: c.crack4, core: c.core,
+      dmg: S.dmg, hp: S.hp, layer: S.layer, broken: false, upg: c.upg, offer: mOffer_(c), stars: c.stars, disc: c.disc, calm: c.calm, free: c.free,
+      bought: G.bought, loot: G.loot, lastBreak: G.breaks[G.breaks.length - 1] || null, rank: rk[k], reward: 0,
+      loan: G.loans.reduce((s, x) => s + x.amt, 0) };
   });
-  return { cur: ms.cur, acts: acts, cfg: { coreCost: CORE_COST, starWindow: STAR_WINDOW, every: UPG_EVERY, upgMax: UPG_MAX, loan: LOAN, discMax: DISC_MAX,
-    layers: Object.keys(METEORS).reduce((o, a) => { o[a] = METEORS[a].layers.map(L => ({ id: L.id, how: L.how, hp: L.hp || 0, hits: L.hits || 0, loot: L.loot, fact: L.fact || "" })); return o; }, {}),
-    ready: Object.keys(METEORS).filter(a => METEORS[a].ready).map(Number) } };
+  const A = { phase: ms.phase, clock: mClock_(ms, now), star: ms.star, ranked: false, kind: ENDLESS.kind, endless: true, g: g };
+  return { cur: "1", acts: { "1": A }, cfg: { coreCost: CORE_COST, starWindow: STAR_WINDOW, every: UPG_EVERY, upgMax: UPG_MAX, loan: LOAN, discMax: DISC_MAX,
+    layers: { "1": ENDLESS.layers.map(L => ({ id: L.id, how: L.how, hp: L.hp || 0, hits: L.hits || 0, loot: L.loot, fact: L.fact || "" })) }, ready: [1], endless: true } };
 }
 function mReply_(ms, extra) { return Object.assign(publicData_(), { ok: true }, extra || {}); }
+const mErr_ = (ms, e) => Object.assign(mReply_(ms), { ok: false, error: e });
 
 function meteorPlay_(type, g, d) {
-  const ms = meteorStore_(), a = ms.cur, A = a != null ? ms.acts[a] : null, now = Date.now();
-  if (!A) return Object.assign(mReply_(ms), { ok: false, error: "idle" });
-  const st = A.g[g];
-  if (type === "mjoin") return mReply_(ms);
-  if (A.phase !== "run") return Object.assign(mReply_(ms), { ok: false, error: A.phase === "pause" ? "paused" : "ended" });
+  const ms = meteorStore_(), now = Date.now(), G = ms.g[g], c = G.cur;
+  if (type === "mjoin") { write_("meteor", ms); return mReply_(ms); }
+  if (ms.phase !== "run") return mErr_(ms, "paused");
   if (type === "mhit") {
+    if (n_(d.n, 9999) !== G.n) return mReply_(ms, { stale: true });   // طلب لنيزك سابق
     const t = { taps: n_(d.taps, 99999), crack3: n_(d.crack3, 99999), crack4: n_(d.crack4, 99999), core: n_(d.core, 9) };
-    // العدّادات تراكمية: طلب قديم أو مكرّر لا يُنقص شيئًا ولا يُحسب مرتين
-    if (t.taps < st.taps || t.crack3 < st.crack3 || t.crack4 < st.crack4 || t.core < st.core) return mReply_(ms, { stale: true });
-    if (t.crack3 + t.crack4 > t.taps) return Object.assign(mReply_(ms), { ok: false, error: "bad" });
-    if (t.crack4 > st.crack4 && st.upg.indexOf("hammer") < 0) return Object.assign(mReply_(ms), { ok: false, error: "bad" });
-    const secs = Math.max(1, (now - (st.last || A.since)) / 1000) + 5;
-    if (t.taps - st.taps > MAX_TAP_RATE * secs) return Object.assign(mReply_(ms), { ok: false, error: "rate" });
-    const next = Object.assign({}, st, t);
-    const S0 = mState_(a, Object.assign({}, st, t, { core: st.core }));
-    if (t.core > st.core && S0.layer === 0) return Object.assign(mReply_(ms), { ok: false, error: "bad" });   // اللبّ بعد القشرة فقط
-    if (mAvail_(next) < 0) return Object.assign(mReply_(ms), { ok: false, error: "charges" });
-    const was = mState_(a, st).broken;
-    Object.assign(st, t); st.last = now;
-    mLoot_(a, st);
-    if (!was && mState_(a, st).broken) st.brokeAt = mClock_(A, now);
+    if (t.taps < c.taps || t.crack3 < c.crack3 || t.crack4 < c.crack4 || t.core < c.core) return mReply_(ms, { stale: true });
+    if (t.crack3 + t.crack4 > t.taps) return mErr_(ms, "bad");
+    if (t.crack4 > c.crack4 && c.upg.indexOf("hammer") < 0) return mErr_(ms, "bad");
+    const secs = Math.max(1, (now - (c.last || now)) / 1000) + 5;
+    if (t.taps - c.taps > MAX_TAP_RATE * secs) return mErr_(ms, "rate");
+    const next = Object.assign({}, c, t);
+    if (t.core > c.core && mState_(Object.assign({}, c, t, { core: 0 })).layer === 0) return mErr_(ms, "bad");   // اللبّ بعد القشرة فقط
+    if (mAvail_(next) < 0) return mErr_(ms, "charges");
+    Object.assign(c, t); c.last = now;
+    const S = mState_(c);
+    if (S.layer >= 1 && !c.crust) { c.crust = 1; addLoot_(G, ENDLESS.layers[0]); }
+    let broke = false;
+    if (S.broken) {   // كُسر النيزك: موادّ اللبّ، ونيزك جديد
+      addLoot_(G, ENDLESS.layers[ENDLESS.layers.length - 1]);
+      G.done++; G.n++; G.breaks.push(mClock_(ms, now)); G.breaks = G.breaks.slice(-20);
+      newMeteor_(G, g, now); broke = true;
+    }
     write_("meteor", ms);
-    return mReply_(ms);
+    return mReply_(ms, { broke: broke });
   }
-  if (mState_(a, st).broken) return Object.assign(mReply_(ms), { ok: false, error: "broken" });
   if (type === "mbuy") {
-    const n = n_(d.n, 10), rate = mRate_(st);
-    if (n < 1) return Object.assign(mReply_(ms), { ok: false, error: "bad" });
-    if (mAvail_(st) + n * rate > mTank_(st)) return Object.assign(mReply_(ms), { ok: false, error: "tank" });
-    if (wallet_(g, ms) < n) return Object.assign(mReply_(ms), { ok: false, error: "crystals" });
-    st.bought += n; st.buys += n * rate;
+    const n = n_(d.n, 10), rate = mRate_(c);
+    if (n < 1) return mErr_(ms, "bad");
+    if (mAvail_(c) + n * rate > mTank_(c)) return mErr_(ms, "tank");
+    if (wallet_(g, ms) < n) return mErr_(ms, "crystals");
+    G.bought += n; c.buys += n * rate;
     write_("meteor", ms);
     return mReply_(ms);
   }
   if (type === "mupg") {
-    const offer = mOffer_(a, st), u = String(d.upg || "");
-    if (!offer || offer.indexOf(u) < 0) return Object.assign(mReply_(ms), { ok: false, error: "offer" });
-    st.upg.push(u);
+    const offer = mOffer_(c), u = String(d.upg || "");
+    if (!offer || offer.indexOf(u) < 0) return mErr_(ms, "offer");
+    c.upg.push(u);
     write_("meteor", ms);
     return mReply_(ms);
   }
   if (type === "mstar") {
-    const id = n_(d.star, 999);
-    if (!A.star || A.star.id !== id || now - A.star.at > STAR_WINDOW) return Object.assign(mReply_(ms), { ok: false, error: "star" });
-    if (st.stars.indexOf(id) < 0) st.stars.push(id);
+    const id = n_(d.star, 9999);
+    if (!ms.star || ms.star.id !== id || now - ms.star.at > STAR_WINDOW) return mErr_(ms, "star");
+    if (c.stars.indexOf(id) < 0) c.stars.push(id);
     write_("meteor", ms);
     return mReply_(ms);
   }
   return { ok: false, error: "type" };
 }
 
-// المعلّم: بدء، إيقاف للصلاة، استئناف، إنهاء وإعلان الترتيب، إغلاق، شهاب عابر، شحنة انضباط، قرض، حذف
 function meteorOp_(d) {
   const ms = meteorStore_(), now = Date.now(), op = String(d.op || "");
-  const a = op === "start" || op === "reset" ? String(Math.round(Number(d.act))) : ms.cur;
-  const A = a != null ? ms.acts[a] : null;
-  if (op === "start") {
-    if (!METEORS[a] || !METEORS[a].ready) return { ok: false, error: "notready" };
-    const C = ms.cur != null ? ms.acts[ms.cur] : null;
-    if (C && ms.cur !== a && C.phase !== "ended") return { ok: false, error: "busy" };
-    if (A) { if (A.phase !== "run") { A.phase = "run"; A.since = now; } }   // جلسة إكمال لنيزك بدأ من قبل
-    else {
-      // +١٠ لكل مجموعة لم يُوقف حصادها في آخر حصاد محفوظ
-      const hs = harvestStore_(), lastH = Object.keys(hs.done).map(Number).sort((x, y) => y - x)[0];
-      const g = {};
-      GIDS.forEach(k => {
-        g[k] = { free: METEORS[a].free, calm: lastH != null && (hs.calm[lastH] || {})[k] ? CALM_CH : 0, disc: 0, stars: [], bought: 0, buys: 0,
-          taps: 0, crack3: 0, crack4: 0, core: 0, upg: [], loot: {}, brokeAt: null, rank: null, reward: 0, loan: 0, last: now };
-      });
-      ms.acts[a] = { phase: "run", acc: 0, since: now, star: null, ranked: false, g: g };
-    }
-    ms.cur = a;
-  } else if (!A) return { ok: false, error: "idle" };
-  else if (op === "pause") { if (A.phase === "run") { A.acc += now - A.since; A.phase = "pause"; } }
-  else if (op === "resume") { if (A.phase === "pause") { A.phase = "run"; A.since = now; } }
-  else if (op === "end") {
-    if (A.phase === "run") A.acc += now - A.since;
-    A.phase = "ended"; A.star = null;
-    if (!A.ranked) {
-      const list = GIDS.map(k => ({ k: k, S: mState_(a, A.g[k]), at: A.g[k].brokeAt }));
-      const total = mState_(a, { taps: 1e6, crack3: 0, crack4: 0, core: 99 }).progress;
-      list.sort((x, y) => (y.S.broken - x.S.broken) || (x.S.broken ? x.at - y.at : y.S.progress / total - x.S.progress / total));
-      list.forEach((x, i) => { A.g[x.k].rank = i + 1; A.g[x.k].reward = x.S.broken ? RANK_REWARD[i] || 0 : 0; });
-      A.ranked = true;
-    }
-  }
-  else if (op === "close") { if (A.phase === "run") A.acc += now - A.since; if (A.phase !== "ended") A.phase = "pause"; ms.cur = null; }
-  else if (op === "star") {
-    if (A.phase !== "run") return { ok: false, error: "notrunning" };
-    A.star = { id: (A.star ? A.star.id : 0) + 1, at: now };
-  } else if (op === "disc" || op === "loan") {
+  if (op === "pause") { if (ms.phase === "run") { ms.acc += now - ms.since; ms.phase = "pause"; } }
+  else if (op === "resume") { if (ms.phase === "pause") { ms.phase = "run"; ms.since = now; } }
+  else if (op === "star") { if (ms.phase !== "run") return { ok: false, error: "notrunning" }; ms.star = { id: (ms.star ? ms.star.id : 0) + 1, at: now }; }
+  else if (op === "disc" || op === "loan") {
     const g = String(d.group || "");
     if (!GROUP_CODES[g]) return { ok: false, error: "group" };
-    const st = A.g[g];
-    if (op === "disc") { if (st.disc >= DISC_MAX) return { ok: false, error: "max" }; st.disc++; }
-    else { if (st.loan) return { ok: false, error: "max" }; if (wallet_(g, ms) >= LOAN) return { ok: false, error: "rich" }; st.loan = LOAN; }
-  } else if (op === "reset") { delete ms.acts[a]; if (ms.cur === a) ms.cur = null; }
+    const G = ms.g[g];
+    if (op === "disc") { if (G.cur.disc >= DISC_MAX) return { ok: false, error: "max" }; G.cur.disc++; }
+    else {
+      const e = eco_(g, ms);
+      if (e.loans > e.repaid) return { ok: false, error: "max" };   // قرض واحد حتى يُسدَّد
+      if (wallet_(g, ms) >= LOAN) return { ok: false, error: "rich" };
+      G.loans.push({ amt: LOAN, after: lastHarvest_().a });
+    }
+  } else if (op === "reset") { write_("meteor", {}); return mReply_(meteorStore_()); }
   else return { ok: false, error: "op" };
   write_("meteor", ms);
   return mReply_(ms);
