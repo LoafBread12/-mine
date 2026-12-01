@@ -3309,7 +3309,7 @@ function renderWS() {
     const recipe = `<span class="recipe">${MAT_KEYS.filter(k => r[k]).map(k => `<span class="${isNext && plan.use[k] ? "have" : ""}" title="${esc(MAT[k].name)}">${MAT[k].svg}${ar(r[k])}${isNext && plan.use[k] ? ` <small>(${ar(plan.use[k])} في المخزن)</small>` : ""}</span>`).join("")}</span>`;
     prevName = m.name;
     return `<div class="item ${has ? "built" : ""} ${isNext ? "next" : ""}"><span class="ic">${modIcon(m.id, g.color)}</span>
-      <span><b>${esc(m.name)}</b>${has ? "" : recipe}<small class="yield-line">${ICON.gem}يحصد ${cnt(YIELD[m.id], "crys")} في كل درس</small>${why ? `<small>${esc(why)}</small>` : ""}${isNext && miss.length ? buyMissBtn(missingOf(g.id, r), s.left) : ""}</span>
+      <span><b>${esc(m.name)}</b>${has ? "" : recipe}<small class="yield-line">${ICON.gem}يحصد ${cnt(YIELD[m.id], "crys")} في كل درس</small>${why ? `<small>${esc(why)}</small>` : ""}</span>
       ${has ? `<span class="done-tag">✓ مبنيّة</span>` : `<button class="buy" type="button" data-buy="${m.id}" ${can ? "" : "disabled"} aria-label="ابنوا ${esc(m.name)}">ابنِ</button>`}</div>`;
   }).join("");
   renderMarket(g, s, inv, next);
@@ -3448,7 +3448,7 @@ function goalHTML(g, b, inv, s, next) {
   else if (next) {
     const miss = missingOf(g.id, RECIPES[next.id]), ks = Object.keys(miss);
     t = `ابنوا ${esc(next.name)}` + (ks.length ? `، وينقصكم ${ks.map(k => `${ar(miss[k])} ${MAT[k].name}`).join("، ")}` : "، موادها جاهزة: اضغطوا «ابنِ»");
-    if (ks.length) btn = buyMissBtn(miss, s.left) || (miss.oliv ? " (الأوليفين من النيزك)" : "");
+    if (ks.length) btn = `. اشتروا كل مادة من «متجر المواد»${miss.oliv ? " (والأوليفين من النيزك)" : ""}`;
   } else if (fuel < FUEL_NEED) t = `املؤوا الصاروخ بالوقود: ${ar(fuel)} من ${ar(FUEL_NEED)} (كل جليدة = ${ar(FUEL_PER_ICE)} وقود)`;
   else t = "الصاروخ جاهز! انطلقوا إلى الأرض";
   return `<span class="goal">هدف اليوم: ${t}${btn}</span>`;
@@ -3460,7 +3460,7 @@ function renderMarket(g, s, inv, next) {
   if (wsTab !== "market") return;
   const r = next ? RECIPES[next.id] || {} : {}, miss = next ? MAT_KEYS.filter(k => (r[k] || 0) > (inv[k] || 0)) : [];
   mk.innerHTML = `<div class="mk">
-    ${next ? `<p class="mk-need">${miss.length ? `لبناء <b>${esc(next.name)}</b> ينقصكم: ${miss.map(k => `${ar(r[k] - inv[k])} ${MAT[k].name}`).join("، ")}. ${buyMissBtn(missingOf(g.id, r), s.left)}` : `مواد <b>${esc(next.name)}</b> كلها في مخزنكم ✓ ارجعوا إلى قائمة البناء.`}</p>` : ""}
+    ${next ? `<p class="mk-need">${miss.length ? `لبناء <b>${esc(next.name)}</b> ينقصكم: ${miss.map(k => `${ar(r[k] - inv[k])} ${MAT[k].name}`).join("، ")}. اشتروا كل مادة من زرّها أدناه.` : `مواد <b>${esc(next.name)}</b> كلها في مخزنكم ✓ ارجعوا إلى قائمة البناء.`}</p>` : ""}
     ${MAT_KEYS.map(k => { const price = MATVAL[k] || 0, locked = k === "oliv" && !SHIP;
       return `<div class="mk-row"><span class="ic">${MAT[k].svg}</span><span><b>${esc(MAT[k].name)}</b><small>${locked ? "لا يُباع: يأتي من النيزك" : `القطعة بـ ${cnt(price, "crys")}`} · في مخزنكم ${ar(inv[k] || 0)}</small></span>
         <span class="mk-btns">${locked ? "" : [1, 5].map(n => `<button class="buy num" type="button" data-mk="${k}:${n}" ${s.left >= n * price ? "" : "disabled"} aria-label="اشتروا ${ar(n)} ${esc(MAT[k].name)}">+${ar(n)} <small>(${ICON.crys}${ar(n * price)})</small></button>`).join("")}
@@ -3569,42 +3569,8 @@ function sfxLaunch() {
   [15.8, 15.9, 16.05].forEach(at => L({ at, type: "highpass", f: 1200, dur: .08, vol: .28 }));
 }
 
-/* ---------- «اشتروا الناقص»: كل ما ينقص بطلب واحد لكل مادة ---------- */
+/* ---------- ما ينقص الوحدة التالية (الشراء من المتجر مادةً مادة) ---------- */
 function missingOf(gid, need) { const inv = invOf(gid), out = {}; MAT_KEYS.forEach(k => { const m = ((need || {})[k] || 0) - (inv[k] || 0); if (m > 0) out[k] = m; }); return out; }
-const costOf = miss => Object.keys(miss).reduce((t, k) => t + miss[k] * (MATVAL[k] || 0), 0);
-const canBuyAll = miss => Object.keys(miss).length > 0 && (!miss.oliv || SHIP);
-async function buyMissing(gid, miss, auth) {
-  for (const k of Object.keys(miss)) {
-    let n = miss[k];
-    while (n > 0) {
-      const m = Math.min(20, n), d = await basePost(gid, auth({ type: "shop", group: gid, mat: k, n: m }));
-      if (!d || !d.ok) return d || null;
-      if (d.eco) ECO[gid] = d.eco;
-      n -= m;
-    }
-  }
-  return { ok: true };
-}
-function buyMissBtn(miss, left, label) {
-  if (!canBuyAll(miss)) return "";
-  const c = costOf(miss);
-  return `<button class="buy gold-buy" type="button" data-buymiss ${left >= c ? "" : "disabled"}>${label || "اشتروا الناقص"} (${ICON.crys}${ar(c)})</button>`;
-}
-document.addEventListener("click", async e => {
-  const b = e.target.closest("[data-buymiss]"); if (!b || b.disabled) return;
-  const g = CONFIG.groups.find(x => x.id === wsGroup); if (!g) return;
-  const next = nextModule(bases[g.id]); if (!next) return;
-  const miss = missingOf(g.id, RECIPES[next.id]);
-  if (!canBuyAll(miss)) return;
-  if (groupStats(g).left < costOf(miss)) { toast("الكريستالات لا تكفي الناقص كله"); return; }
-  if (!SYNC) { toast("الشراء يحتاج اتصالًا بجدول Google"); return; }
-  b.disabled = true;
-  const d = await buyMissing(g.id, miss, wsAuth);
-  if (d && d.ok) { SFX.pop(); toast(`اشتريتم الناقص: ${Object.keys(miss).map(k => `${ar(miss[k])} ${MAT[k].name}`).join("، ")}. ابنوا الآن!`); }
-  else if (d && (d.error === "code" || d.error === "token")) { setMe(null); lockWS(); toast("انتهت صلاحية دخول المجموعة، أدخلوا الرمز من جديد"); }
-  else toast(!d ? "لم يتمّ الشراء. تأكّدوا من الاتصال." : d.error === "crystals" ? "الكريستالات لا تكفي" : "لم يتمّ الشراء");
-  renderWS();
-});
 
 /* ---------- لحظة البناء: الوحدة تنزل، وغبار ووميض واهتزاز ---------- */
 function buildCelebrate(m) {
@@ -3674,12 +3640,7 @@ function misAdd(id, d) {
 const ROLE_SVG = {
   shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#4fe3b5"/><path d="M12 5v14" stroke="#0b1230" stroke-width="1.6" opacity=".5"/></svg>',
   hammer: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="12" height="6" rx="1.5" fill="#ffc94d" transform="rotate(-30 9 7)"/><rect x="10" y="8" width="3" height="14" rx="1.5" fill="#c9a27e" transform="rotate(-30 11.5 15)"/></svg>' };
-// «اشتروا الناقص وطوّروا»: يشتري مواد السلاح التالي ثم يطوّره بضغطة
-function mtBuyUpBtn(g, nx, inv, wallet, A) {
-  const miss = {}; MAT_KEYS.forEach(k => { const m = ((nx.cost || {})[k] || 0) - (inv[k] || 0); if (m > 0) miss[k] = m; });
-  const c = costOf(miss);
-  return `<button class="btn gold" type="button" data-mtbuyup ${wallet >= c && A.phase === "run" ? "" : "disabled"}>اشتروا الناقص وطوّروا (${ICON.crys}${ar(c)})</button>${wallet < c ? `<small class="mt-wdesc">تحتاجون ${cnt(c, "crys")}، وفي خزنتكم ${ar(wallet)}.</small>` : ""}`;
-}
+const mtBuyHint = () => `<small class="mt-wdesc">اشتروا كل مادة من «متجر المواد» في الورشة، ثم ارجعوا وطوّروا.</small>`;
 function misReset(id) { const m = misState(); if (!m || m.done || m.M.id !== id || !m.st.n || m.st.n >= m.goal) return; m.st.n = 0; ssSet(m.st.k, { k: m.st.k, n: 0 }); }
 const MT_CNT = ["taps", "crack3", "crack4", "core"];
 let mtGroup = null, mtUnlocked = null, mtCode = "", mtFrom = "map";
@@ -3887,12 +3848,12 @@ function mtUpdate() {
     <small class="mt-wdesc">${s.weapon >= 3 ? "أقوى سلاح: الشقّ ×٤، واللبّ يُكسر بضربتين جماعيتين (١٥ شحنة لكل ضربة)." : s.weapon === 2 ? "يكسر اللبّ بثلاث ضربات جماعية (٢٠ شحنة لكل ضربة)." : "يكسر القشرة، لكنه لا يؤثّر في اللبّ أبدًا."}</small></div></div>
     ${nx ? `<div class="mt-wnext"><span><span class="mt-wimg sm">${weaponSVG(nx.level, "wn")}</span>المستوى ${ar(nx.level)}: ${esc(nx.name)} يحتاج <span class="recipe">${MAT_KEYS.filter(k => (nx.cost || {})[k]).map(k => `<span class="${(inv[k] || 0) >= nx.cost[k] ? "have" : ""}">${MAT[k].svg}${ar(nx.cost[k])}</span>`).join("")}</span></span>
       <button class="btn ${lacks.length ? "" : "gold"}" type="button" data-mtweapon ${lacks.length || A.phase !== "run" ? "disabled" : ""}>طوّروا السلاح</button></div>
-      ${lacks.length ? `<small class="mt-wdesc">ينقصكم: ${lacks.map(k => `${ar(nx.cost[k] - (inv[k] || 0))} ${MAT[k].name}`).join("، ")}.</small>${mtBuyUpBtn(g, nx, inv, wallet, A)}` : ""}` : ""}`);
+      ${lacks.length ? `<small class="mt-wdesc">ينقصكم: ${lacks.map(k => `${ar(nx.cost[k] - (inv[k] || 0))} ${MAT[k].name}`).join("، ")}.</small>${mtBuyHint()}` : ""}` : ""}`);
   let cw = "";
   if (!v.broken && !s.coreHits && nx) {
     const T = mtType(s), fromCrust = v.layer === 0 ? MAT_KEYS.filter(k => T.loot[k]).map(k => `${ar(T.loot[k])} ${MAT[k].name}`).join(" و") : "";
     cw = `<div class="mt-corewarn"><span>⚠ لبّ هذا النيزك لا يُكسر بمدفع الشرارة. تحتاجون «${esc(nx.name)}» (المستوى ${ar(nx.level)}).${fromCrust ? ` القشرة ستعطيكم ${fromCrust}.` : ""}${lacks.length ? ` وينقصكم الآن: ${lacks.map(k => `${ar(nx.cost[k] - (inv[k] || 0))} ${MAT[k].name}`).join("، ")}.` : " موادّه في مخزنكم!"}</span>
-      ${lacks.length ? mtBuyUpBtn(g, nx, inv, wallet, A) : `<button class="btn gold" type="button" data-mtweapon ${A.phase !== "run" ? "disabled" : ""}>طوّروا السلاح الآن</button>`}</div>`;
+      ${lacks.length ? mtBuyHint() : `<button class="btn gold" type="button" data-mtweapon ${A.phase !== "run" ? "disabled" : ""}>طوّروا السلاح الآن</button>`}</div>`;
   }
   set("corewarn", cw);
   // الأدوار تدور كل دقيقتين
@@ -4138,15 +4099,6 @@ $("#mtGame").addEventListener("click", async e => {
   if (t.hasAttribute("data-mtnext")) { const A = mtA(); if (A) mtSeenDone[mtGroup] = A.g[mtGroup].done || 0; mtFactSeen = {}; renderMT(); return; }
   if (t.hasAttribute("data-mtfactok")) { const a = mtActNow(); mtFactSeen[a + ":" + mtGroup + ":" + mtA().g[mtGroup].n + ":" + t.closest("[data-mtfact]").dataset.mtfact] = 1; mtUpdate(); return; }
   if (t.hasAttribute("data-mtupgopen")) { const s = mtA().g[mtGroup]; if (s && s.offer) { mtUpgOpen = s.offer.join(); mtUpgOpenAt = Date.now(); } mtUpdate(); return; }
-  if (t.hasAttribute("data-mtbuyup")) {
-    const s = mtA().g[mtGroup], nx = s && s.next; if (!nx) return;
-    const miss = {}, inv = invOf(mtGroup); MAT_KEYS.forEach(k => { const m = ((nx.cost || {})[k] || 0) - (inv[k] || 0); if (m > 0) miss[k] = m; });
-    t.disabled = true;
-    const d = await buyMissing(mtGroup, miss, mtAuth);
-    if (!d || !d.ok) { toast(!d ? "تعذّر الاتصال" : d.error === "crystals" ? "الكريستالات لا تكفي" : "لم يتمّ الشراء"); mtUpdate(); return; }
-    if (await mtPost({ type: "mweapon" }, `طُوّر سلاحكم إلى «${nx.name}»! ما شاء الله`)) SFX.build();
-    return;
-  }
   if (t.dataset.mtupg) { if (Date.now() - mtUpgOpenAt < 1000) return; t.disabled = true; await mtPost({ type: "mupg", upg: t.dataset.mtupg }, `ترقية جديدة: ${MT_UPG[t.dataset.mtupg][0]}`); return; }
   if (t.dataset.mtstar) { t.remove(); await mtPost({ type: "mstar", star: +t.dataset.mtstar }, "أمسكتم الشهاب! +١٠ شحنات"); return; }
   if (t.dataset.mtbuy) {
