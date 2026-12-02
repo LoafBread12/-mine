@@ -54,11 +54,15 @@ const NAME_MAX = 24, N_ACT = 5;
 // ===== المواد (الخيار «ب» المعتمد): القاعدة تُبنى بمواد، والكريستالات عملة. قيمة كل وصفة = سعر الوحدة =====
 const MATS = ["rock", "iron", "ice", "oliv"];                 // صخر، حديد-نيكل، جليد، أوليفين
 const MAT_VAL = { rock: 1, iron: 2, ice: 3, oliv: 4 };       // ثمن القطعة الناقصة بالكريستال عند البناء
+// «تكلفة التركيب» (٢ ديسمبر): كل وحدة = مواد (نصف الوصفة القديمة تقريبًا) + تركيب بالكريستالات من الخزنة.
+// المواد + التركيب = ثمن الوحدة نفسه (COSTS)، فمن لا يحفر يدفع الثمن نفسه، ومن يحفر يوفّر المواد وحدها.
 const RECIPES = {
-  pad: { rock: 7, iron: 3 }, solar: { rock: 10, iron: 3 }, tank: { rock: 4, iron: 3, ice: 3 }, radar: { rock: 9, iron: 6 },
-  antenna: { rock: 4, iron: 10 }, lab: { rock: 9, iron: 6, ice: 2 }, fuel: { rock: 11, iron: 6, ice: 2 },
-  tower: { rock: 6, iron: 6, ice: 4, oliv: 1 }, body: { rock: 5, iron: 16, ice: 2 }, rocket: { rock: 8, iron: 9, ice: 8, oliv: 1 }
+  pad: { rock: 4, iron: 2 }, solar: { rock: 5, iron: 2 }, tank: { rock: 2, iron: 2, ice: 2 }, radar: { rock: 5, iron: 3 },
+  antenna: { rock: 2, iron: 5 }, lab: { rock: 5, iron: 3, ice: 1 }, fuel: { rock: 6, iron: 3, ice: 1 },
+  tower: { rock: 3, iron: 3, ice: 2, oliv: 1 }, body: { rock: 3, iron: 8, ice: 1 }, rocket: { rock: 4, iron: 5, ice: 4, oliv: 1 }
 };
+const FEES = {};   // التركيب = الثمن − قيمة الوصفة: ٥، ٧، ٧، ١٠، ١٢، ١٣، ١٤، ١٥، ٢١، ٢٤ (المجموع ١٢٨)
+Object.keys(RECIPES).forEach(u => { FEES[u] = COSTS[u] - MATS.reduce((s, k) => s + (RECIPES[u][k] || 0) * MAT_VAL[k], 0); });
 // الأوليفين لا يُشترى إلا إذا فعّل المعلّم «سفينة الإمداد الأخيرة» (الكوكب ٥)
 
 // ===== «كاسر النيزك» (الكواكب ٢–٥). الأرقام مضبوطة بـ sim-b.py =====
@@ -125,7 +129,7 @@ function publicData_(who) {
   GIDS.forEach(g => { eco[g] = eco_(g, ms); });
   return { ok: true, public: read_("public") || null, bases: bases, harvest: publicHarvest_(),
     prices: COSTS, yields: YIELDS, order: ORDER, recipes: RECIPES, matVal: MAT_VAL, eco: eco,
-    meteor: publicMeteor_(ms, who || null), ship: !!(read_("ship") || {}).on, sfx: !!(read_("sfx") || {}).on, launches: launches_(), route: routeOpen_(), fuelNeed: FUEL_NEED, fuelPerIce: FUEL_PER_ICE, quiz: publicQuiz_(who === "all" ? "all" : null), now: Date.now() };
+    meteor: publicMeteor_(ms, who || null), ship: !!(read_("ship") || {}).on, sfx: !!(read_("sfx") || {}).on, launches: launches_(), route: routeOpen_(), fees: FEES, dig: publicDig_(), fuelNeed: FUEL_NEED, fuelPerIce: FUEL_PER_ICE, quiz: publicQuiz_(who === "all" ? "all" : null), now: Date.now() };
 }
 
 function doPost(e) {
@@ -179,6 +183,18 @@ function handle_(d) {
     return meteorPlay_(type, g, d);
   }
 
+  /* ---- الطلاب: «الحفريات» (برمز المجموعة، أو بتذكرة المعلّم) ---- */
+  if (type === "djoin" || type === "dhit" || type === "dpick") {
+    const g = String(d.group || "");
+    if (!GROUP_CODES[g]) return { ok: false, error: "group" };
+    const teacher = !!d.token && checkToken_(d.token);
+    if (!teacher) {
+      const c = codeCheck_(g, d.code);
+      if (c !== "ok") return { ok: false, error: c };
+    }
+    return digPlay_(type, g, d);
+  }
+
   /* ---- الطلاب: مسابقة الكوكب (برمز المجموعة، أو بتذكرة المعلّم) ---- */
   if (type === "qjoin" || type === "qans") {
     const g = String(d.group || "");
@@ -230,6 +246,14 @@ function handle_(d) {
   if (type === "harvest") return harvestOp_(d);
   if (type === "meteor") return meteorOp_(d);
   if (type === "quiz") return quizOp_(d);
+  if (type === "dig") {   // المعلّم: افتح الحفريات أو أغلقها
+    const D = digStore_();
+    if (d.op === "open") D.open = true; else if (d.op === "close") D.open = false;
+    else if (d.op === "reset") { const g = String(d.group || ""); if (!GROUP_CODES[g]) return { ok: false, error: "group" }; D.g[g] = cleanDigG_({}); }
+    else return { ok: false, error: "op" };
+    write_("dig", D);
+    return Object.assign(publicData_("all"), { ok: true });
+  }
   if (type === "ship") { write_("ship", { on: !!d.on }); return Object.assign(publicData_("all"), { ok: true }); }
   if (type === "sfx") { write_("sfx", { on: !!d.on }); return Object.assign(publicData_("all"), { ok: true }); }
   if (type === "crysAdj") {   // المعلّم: منحة كريستالات للتجربة (موجبة أو سالبة)، تُحفظ وحدها في «bonus»
@@ -292,6 +316,7 @@ function handle_(d) {
     GIDS.forEach(g => write_("mat:" + g, { adj: {}, used: {}, paid: {} }));
     write_("meteor", { cur: null, acts: {} });
     write_("ship", { on: false });
+    write_("dig", { open: false, g: {} });
     const Q = quizStore_();   // المسابقة: تبقى الأسئلة، وتُمسح الإجابات والنتائج
     write_("quiz", { qs: Q.qs, secs: Q.secs, rate: Q.rate, act: Q.act, run: { phase: "off", i: -1, shown: [] }, joined: {}, ans: {}, marks: {}, applied: null });
     const p = read_("public") || {};
@@ -321,6 +346,7 @@ function handle_(d) {
     write_("launch", d.launches && typeof d.launches === "object" ? d.launches : {});
     write_("bonus", d.bonus && typeof d.bonus === "object" ? d.bonus : {});
     if (d.quiz && typeof d.quiz === "object") write_("quiz", d.quiz);
+    write_("dig", cleanDig_(d.dig));
     return { ok: true, rev: st.rev, epoch: st.epoch };
   }
 
@@ -331,7 +357,7 @@ function handle_(d) {
 function raw_() {
   const mats = {};
   GIDS.forEach(g => { mats[g] = matStore_(g); });
-  return { mats: mats, meteor: meteorStore_(), launches: read_("launch") || {}, bonus: read_("bonus") || {}, quiz: read_("quiz") || null };
+  return { mats: mats, meteor: meteorStore_(), launches: read_("launch") || {}, bonus: read_("bonus") || {}, quiz: read_("quiz") || null, dig: digStore_() };
 }
 
 /* ---------------- مسابقة الكوكب الأول (أسئلة واختيارات، سباق بين المجموعات) ----------------
@@ -604,8 +630,8 @@ function cleanMat_(o) {
 
 // اقتصاد المجموعة: المخزن، وما دُفع في الورشة، وصافي كريستالات النيزك
 function eco_(g, ms) {
-  const m = matStore_(g), b = base_(g), G = ms.g[g], inv = {};
-  MATS.forEach(k => { inv[k] = (G.loot[k] || 0) + (m.adj[k] || 0) + (m.buy[k] || 0) - (m.sell[k] || 0) - (G.wpUsed[k] || 0); });
+  const m = matStore_(g), b = base_(g), G = ms.g[g], inv = {}, D = digStore_().g[g];
+  MATS.forEach(k => { inv[k] = (G.loot[k] || 0) + (m.adj[k] || 0) + (m.buy[k] || 0) - (m.sell[k] || 0) - (G.wpUsed[k] || 0) + (D.loot[k] || 0) - (D.used[k] || 0); });
   // ما دُفع: مشتريات المتجر ناقص المبيعات (بالسعر نفسه)، وما دُفع في الورشة قبل المتجر (الشراء التلقائي، أو الثمن كاملًا لوحدة قديمة)
   let spent = MATS.reduce((s, k) => s + ((m.buy[k] || 0) - (m.sell[k] || 0)) * MAT_VAL[k], 0);
   b.built.forEach(u => {
@@ -627,7 +653,9 @@ function eco_(g, ms) {
   }
   const bonus = Math.round(Number((read_("bonus") || {})[g]) || 0);   // منحة المعلّم للتجربة
   const quiz = quizCrys_(g);                                            // كريستالات مسابقة الكوكب المعتمدة
-  return { inv: inv, spent: spent, met: loans - repaid - G.bought + bonus + quiz, bonus: bonus, quiz: quiz, bought: G.bought, reward: 0, loans: loans, repaid: repaid, done: G.done };
+  const sellable = {};   // ما يُباع: المشترى من المتجر وحده
+  MATS.forEach(k => { sellable[k] = Math.max(0, Math.min(inv[k], (m.buy[k] || 0) - (m.sell[k] || 0))); });
+  return { inv: inv, sellable: sellable, spent: spent, met: loans - repaid - G.bought + bonus + quiz, bonus: bonus, quiz: quiz, bought: G.bought, reward: 0, loans: loans, repaid: repaid, done: G.done };
 }
 
 // ما يلزم لبناء وحدة: المواد من المخزن، والناقص يُشترى بالكريستالات
@@ -654,8 +682,9 @@ function build_(g, d) {
   const ms = meteorStore_(), e = eco_(g, ms), r = RECIPES[next], missing = {};
   MATS.forEach(k => { const need = r[k] || 0; if (need > (e.inv[k] || 0)) missing[k] = need - (e.inv[k] || 0); });
   if (Object.keys(missing).length) return { ok: false, error: "mats", missing: missing, base: b };
+  if (wallet_(g, ms) < FEES[next]) return { ok: false, error: "fee", fee: FEES[next], base: b };   // تكلفة التركيب
   const m = matStore_(g);
-  m.used[next] = Object.assign({}, r); m.paid[next] = 0;
+  m.used[next] = Object.assign({}, r); m.paid[next] = FEES[next];
   write_("mat:" + g, m);
   b.built.push(next);
   write_("base:" + g, b);
@@ -711,6 +740,8 @@ function sell_(g, d) {
   const ms = meteorStore_(), e = eco_(g, ms);
   if ((e.inv[k] || 0) < n) return { ok: false, error: "mats" };
   const m = matStore_(g);
+  // لا يُباع إلا ما اشتُري من المتجر (فالحفر والنيزك لا يصيران كريستالات)
+  if ((m.sell[k] || 0) + n > (m.buy[k] || 0)) return { ok: false, error: "notbought", max: Math.max(0, (m.buy[k] || 0) - (m.sell[k] || 0)) };
   m.sell[k] = (m.sell[k] || 0) + n;
   write_("mat:" + g, m);
   return { ok: true, eco: eco_(g, ms), base: base_(g) };
@@ -1115,6 +1146,103 @@ function meteorOp_(d) {
   else return { ok: false, error: "op" };
   write_("meteor", ms);
   return mReply_(ms);
+}
+
+
+/* ---------------- «الحفريات»: محطة حفر بلا نهاية (٢ ديسمبر) ----------------
+   جدار لكل مجموعة، طبقة بعد طبقة (كل طبقة متر، ٤ كتل). الصعوبة تزيد مع العمق، والثرى يكثر.
+   ٣ معاول: ١ يكسر الصخر، ٢ الصخر والجليد، ٣ الصخر والجليد والحديد (الترقية بالمواد).
+   السكربت وحده يعرف أنواع الكتل وصلابتها وما تُسقطه، والجهاز يرسل الضربات فقط.
+   المعلّم يفتحها ويغلقها، وإيقاف «كاسر النيزك» (صلاة أو درس) يوقفها أيضًا. لا طاقة الآن (قرار صاحب المشروع لاحقًا). */
+const DIG_BLOCKS = 4, DIG_RATE = 8, DIG_BURST = 14;
+const PICKS = { 1: { power: 1, breaks: ["soil", "rock", "sample"] }, 2: { power: 1.5, breaks: ["soil", "rock", "sample", "ice"], cost: { rock: 4 } },
+  3: { power: 2, breaks: ["soil", "rock", "sample", "ice", "iron"], cost: { rock: 3, ice: 2 } } };
+const DIG_HP = { soil: 5, rock: 14, sample: 16, ice: 20, iron: 24 };
+// عيّنات للجمع فقط (لا تدخل في البناء): واحدة كل ١٠ أمتار
+const SAMPLES = ["quartz", "basalt", "granite", "obsidian", "hematite", "mica", "calcite", "chondrite"];
+function digHash_(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h / 4294967296; }
+// نوع الكتلة وصلابتها: ثابتان لكل (مجموعة، عمق، مكان)، يحسبهما السكربت والصفحة بالطريقة نفسها
+function digBlock_(g, depth, i) {
+  if (depth % 10 === 9 && i === Math.floor(depth / 10) % DIG_BLOCKS) return { t: "sample", hp: Math.round(DIG_HP.sample * (1 + 0.08 * depth)) };
+  const r = digHash_(g + ":" + depth + ":" + i), soil = Math.min(0.55, 0.25 + 0.01 * depth);
+  const t = r < soil ? "soil" : r < soil + (1 - soil) * 0.56 ? "rock" : r < soil + (1 - soil) * 0.78 ? "ice" : "iron";
+  return { t: t, hp: Math.round(DIG_HP[t] * (1 + 0.08 * depth)) };
+}
+function cleanDigG_(o) {
+  o = o || {};
+  const L = {}, U = {};
+  ["rock", "iron", "ice"].forEach(k => { L[k] = n_((o.loot || {})[k], 9999); U[k] = n_((o.used || {})[k], 9999); });
+  const dmg = []; for (let i = 0; i < DIG_BLOCKS; i++) dmg.push(Math.max(0, Math.min(999, Number((o.dmg || [])[i]) || 0)));
+  return { depth: n_(o.depth, 9999), dmg: dmg, pick: Math.max(1, Math.min(3, n_(o.pick, 3) || 1)), loot: L, used: U,
+    samples: (Array.isArray(o.samples) ? o.samples : []).filter((x, i, a) => SAMPLES.indexOf(x) >= 0 && a.indexOf(x) === i),
+    hits: n_(o.hits, 1e9), at: Number(o.at) || 0, credit: Math.max(0, Math.min(DIG_BURST, Number(o.credit) || 0)) };
+}
+function cleanDig_(o) { o = o || {}; const g = {}; GIDS.forEach(k => { g[k] = cleanDigG_((o.g || {})[k]); }); return { open: !!o.open, g: g }; }
+function digStore_() { return cleanDig_(read_("dig")); }
+function publicDig_() {
+  const D = digStore_(), depth = {};
+  GIDS.forEach(g => { depth[g] = D.g[g].depth; });
+  return { open: D.open, depth: depth };
+}
+// طبقة كلها أصلب من المعول (مثل جليد وحديد بالمعول الأول) تُتجاوز وحدها إلى المتر التالي
+function digLeft_(g, G) { let left = 0; for (let k = 0; k < DIG_BLOCKS; k++) { const b = digBlock_(g, G.depth, k); if (PICKS[G.pick].breaks.indexOf(b.t) >= 0 && G.dmg[k] < b.hp) left++; } return left; }
+function digSkip_(g, G) { let n = 0; while (!digLeft_(g, G) && n < 50) { G.depth++; G.dmg = G.dmg.map(() => 0); n++; } return n; }
+function digState_(g, D) {
+  const G = D.g[g], blocks = [];
+  for (let i = 0; i < DIG_BLOCKS; i++) { const b = digBlock_(g, G.depth, i); blocks.push({ t: b.t, hp: b.hp, dmg: Math.min(b.hp, G.dmg[i]), can: PICKS[G.pick].breaks.indexOf(b.t) >= 0 }); }
+  return { depth: G.depth, pick: G.pick, blocks: blocks, loot: G.loot, samples: G.samples };
+}
+function digPlay_(type, g, d) {
+  const D = digStore_(), G = D.g[g], now = Date.now();
+  const reply = extra => Object.assign({ ok: true, dig: digState_(g, D), digPub: publicDig_(), eco: eco_(g, meteorStore_()), now: now }, extra || {});
+  if (base_(g).built.indexOf("solar") < 0) return Object.assign(reply(), { ok: false, error: "locked" });
+  if (digSkip_(g, G)) write_("dig", D);
+  if (type === "djoin") return reply();
+  if (type === "dpick") {
+    const lv = Math.round(Number(d.lv) || 0);
+    if (lv !== G.pick + 1 || !PICKS[lv]) return Object.assign(reply(), { ok: false, error: "bad" });
+    const inv = eco_(g, meteorStore_()).inv, cost = PICKS[lv].cost;
+    if (Object.keys(cost).some(k => (inv[k] || 0) < cost[k])) return Object.assign(reply(), { ok: false, error: "mats" });
+    Object.keys(cost).forEach(k => { G.used[k] += cost[k]; });
+    G.pick = lv;
+    digSkip_(g, G);
+    write_("dig", D);
+    return reply();
+  }
+  // dhit: { depth, hits: [[مكان الكتلة, على العِرق؟ 1:0], …] }
+  if (!D.open) return Object.assign(reply(), { ok: false, error: "closed" });
+  const ms = read_("meteor") || {};
+  if (ms.phase === "pause") return Object.assign(reply(), { ok: false, error: "paused" });
+  if (Math.round(Number(d.depth)) !== G.depth) return Object.assign(reply(), { ok: false, error: "stale" });
+  const hits = (Array.isArray(d.hits) ? d.hits : []).slice(0, 60);
+  // حدّ السرعة: ٨ ضربات في الثانية، مع رصيد ١٤ لدفعة الإرسال
+  G.credit = Math.min(DIG_BURST, (G.at ? G.credit + (now - G.at) / 1000 * DIG_RATE : DIG_BURST));
+  G.at = now;
+  const P = PICKS[G.pick], got = { rock: 0, ice: 0, iron: 0 }, found = [];
+  let veins = 0, used = 0, layers = 0;
+  for (let j = 0; j < hits.length && G.credit >= 1; j++) {
+    const i = Math.round(Number((hits[j] || [])[0])), v = !!(hits[j] || [])[1];
+    if (!(i >= 0 && i < DIG_BLOCKS)) continue;
+    G.credit -= 1; used++;
+    const b = digBlock_(g, G.depth, i);
+    if (P.breaks.indexOf(b.t) < 0 || G.dmg[i] >= b.hp) continue;   // كتلة أصلب من المعول، أو مكسورة
+    const vein = v && veins < Math.ceil(used / 2);                   // العِرق يضاعف الضربة (حدّ أقصى نصف الضربات)
+    if (vein) veins++;
+    G.dmg[i] = Math.min(b.hp, G.dmg[i] + P.power * (vein ? 2 : 1));
+    if (G.dmg[i] >= b.hp) {   // انكسرت: ما تُسقطه
+      if (b.t === "rock") { const n = digHash_(g + ":" + G.depth + ":" + i + ":drop") < 0.15 ? 2 : 1; G.loot.rock += n; got.rock += n; }
+      else if (b.t === "ice" || b.t === "iron") { G.loot[b.t] += 1; got[b.t] += 1; }
+      else if (b.t === "sample") {
+        const s = SAMPLES.filter(x => G.samples.indexOf(x) < 0)[0];
+        if (s) { G.samples.push(s); found.push(s); } else { G.loot.rock += 2; got.rock += 2; }
+      }
+    }
+    // اكتملت الطبقة: كل ما يكسره المعول انكسر ← المتر التالي
+    if (!digLeft_(g, G)) { G.depth++; layers++; G.dmg = G.dmg.map(() => 0); digSkip_(g, G); break; }
+  }
+  G.hits += used;
+  write_("dig", D);
+  return reply({ got: got, found: found, layers: layers, used: used });
 }
 
 /* ---------------- جدول «تقييم الفصل» ---------------- */
