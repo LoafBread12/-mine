@@ -125,7 +125,7 @@ function publicData_(who) {
   GIDS.forEach(g => { eco[g] = eco_(g, ms); });
   return { ok: true, public: read_("public") || null, bases: bases, harvest: publicHarvest_(),
     prices: COSTS, yields: YIELDS, order: ORDER, recipes: RECIPES, matVal: MAT_VAL, eco: eco,
-    meteor: publicMeteor_(ms, who || null), ship: !!(read_("ship") || {}).on, sfx: !!(read_("sfx") || {}).on, launches: launches_(), fuelNeed: FUEL_NEED, fuelPerIce: FUEL_PER_ICE, quiz: publicQuiz_(who === "all" ? "all" : null), now: Date.now() };
+    meteor: publicMeteor_(ms, who || null), ship: !!(read_("ship") || {}).on, sfx: !!(read_("sfx") || {}).on, launches: launches_(), route: routeOpen_(), fuelNeed: FUEL_NEED, fuelPerIce: FUEL_PER_ICE, quiz: publicQuiz_(who === "all" ? "all" : null), now: Date.now() };
 }
 
 function doPost(e) {
@@ -681,12 +681,21 @@ function launches_() {
   GIDS.forEach(g => { if (o[g] && o[g].at) out[g] = { at: Number(o[g].at) || 0, order: Math.max(1, Math.min(4, Math.round(Number(o[g].order) || 1))) }; });
   return out;
 }
+// «العاصفة الشمسية»: طريق العودة مغلق حتى الكوكب الخامس (لا يُكتب الرقم للطلاب).
+// يُفتح إذا شغّل المعلّم «سفينة الإمداد الأخيرة»، أو بدأ حصاد الكوكب الخامس (أو حُفظ).
+function routeOpen_() {
+  if ((read_("ship") || {}).on) return true;
+  const h = read_("harvest") || {}, last = N_ACT - 1;
+  if (h.live && Math.round(Number(h.live.act)) >= last) return true;
+  return !!(h.done && h.done[last]);
+}
 function launch_(g) {
   const L = launches_();
   if (L[g]) return { ok: false, error: "done" };
   if (base_(g).built.indexOf("rocket") < 0) return { ok: false, error: "norocket" };
   const ms = meteorStore_(), e = eco_(g, ms);
   if ((e.inv.fuel || 0) < FUEL_NEED) return { ok: false, error: "fuel" };
+  if (!routeOpen_()) return { ok: false, error: "storm" };
   const m = matStore_(g);
   m.fuelUsed = (m.fuelUsed || 0) + FUEL_NEED;
   write_("mat:" + g, m);
