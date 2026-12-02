@@ -723,6 +723,9 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 .dg-wall{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px;border-radius:18px;
   background:linear-gradient(180deg,#3b2c22,#21170f);box-shadow:inset 0 0 0 2px rgba(255,255,255,.06),inset 0 -30px 60px rgba(0,0,0,.45)}
 .dg-wall.off{filter:saturate(.4) brightness(.75)}
+.dg-b.lock svg{filter:grayscale(.75) brightness(.55)}.dg-b.lock{cursor:not-allowed}
+.dg-how{font-size:13px;padding:0 4px}.dg-how summary{cursor:pointer;color:#ffd9a0}.dg-how p{margin:6px 0 0;line-height:1.7}
+@media (min-width:900px){.dg{max-width:760px}.dg-wall{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .dg-b{position:relative;aspect-ratio:1/1;border:0;padding:0;border-radius:14px;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .dg-b svg{width:100%;height:100%;display:block}
 .dg-b:active:not(:disabled) svg{transform:scale(.97)}
@@ -732,7 +735,7 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 .dg-b .gone{background:rgba(0,0,0,.35);color:var(--ink-mut)}
 .dg-b .bar{position:absolute;inset:auto 14px 10px;height:7px;border-radius:9px;background:rgba(255,255,255,.22);box-shadow:0 0 0 1.5px rgba(0,0,0,.5);overflow:hidden}.dg-b .bar i{display:block;height:100%;background:#ffc94d}
 .dg-gauge{position:absolute;left:10%;right:10%;top:9px;height:16px;border-radius:9px;background:#2a1d14;box-shadow:0 0 0 2px rgba(0,0,0,.55);overflow:hidden;direction:ltr}
-.dg-gauge i{position:absolute;top:0;bottom:0}.dg-gauge .z2{left:32%;width:36%;background:#3fbf6a}.dg-gauge .z3{left:43%;width:14%;background:#ffc94d}
+.dg-gauge i{position:absolute;top:0;bottom:0}.dg-gauge .z2{left:30%;width:40%;background:#3fbf6a}.dg-gauge .z3{left:42.5%;width:15%;background:#ffc94d}
 .dg-gauge .ndl{position:absolute;top:-1px;bottom:-1px;width:5px;margin-left:-2.5px;border-radius:3px;background:#fff;box-shadow:0 0 6px #fff;left:50%}
 .dg-tag{position:absolute;inset:30px 6px auto;font-size:11.5px;line-height:1.3;padding:3px 6px;border-radius:8px;background:rgba(0,0,0,.55);color:#ffe7b0}
 .dg-vein{position:absolute;width:38%;height:38%;pointer-events:auto;filter:drop-shadow(0 0 8px #ffb020)}
@@ -2895,16 +2898,37 @@ async function pollPublic() {
 }
 
 /* ===================== «الحفريات»: محطة حفر لكل مجموعة ===================== */
-let DIGPUB = { open: false, depth: {} };          // العامّ: مفتوحة؟ وعمق كل مجموعة
-let dgGroup = null, dgCode = "", DG = null, dgErr = "", dgQ = [], dgSending = null, dgTimer = null, dgNetAt = 0, dgLastTap = 0, dgVeinAt = 0, dgVein = [];
+let DIGPUB = { open: false, paused: false, depth: {} };   // العامّ: مفتوحة؟ موقوفة (صلاة أو درس)؟ وعمق كل مجموعة
+// DGS: آخر حالة من السكربت. DG: ما يُعرض = حالة السكربت + الضربات التي لم يؤكّدها بعد (في الطريق أو في الطابور)،
+// فلا يرجع الشريط إلى الوراء ولا تعود كتلة مكسورة. كل ضربة في الطابور تحمل مجموعتها ورمزها وعمقها، فلا تُرسل لغيرها.
+let dgGroup = null, dgCode = "", DG = null, DGS = null, dgErr = "", dgNet = "", dgQ = [], dgFly = null, dgSending = null, dgTimer = null, dgDue = 0,
+  dgNetAt = 0, dgLastTap = 0, dgLastI = -1, dgVeinAt = 0, dgReq = 0, dgHitReq = 0, dgFails = 0, dgSig = "", dgNdlP = .5, dgLoop = false;
 const PICK_INFO = {
   1: { name: "معول الصخر", breaks: "الصخر", power: 1 },
   2: { name: "معول الصقيع", breaks: "الصخر والجليد", power: 1.5, cost: { rock: 4 } },
   3: { name: "معول النيزك", breaks: "الصخر والجليد والحديد", power: 2, cost: { rock: 3, ice: 2 } } };
-const DIG_T = { rock: "صخر", ice: "جليد", iron: "حديد-نيكل", soil: "ثرى", sample: "عيّنة نادرة", boulder: "صخرة كبيرة" };
-// «الصخرة الكبيرة»: مؤشّر يتأرجح ذهابًا وإيابًا. الضربة في الذهبي ×٣، وفي الأخضر ×٢ (السكربت يقبل الثلاثة على الصخرة الكبيرة وحدها)
-const dgNeedle = now => (Math.sin(now / 1000 * Math.PI * 1.3) + 1) / 2;
-const dgZone = p => { const d = Math.abs(p - .5); return d < .07 ? 2 : d < .18 ? 1 : 0; };
+const DIG_T = { rock: "صخر", ice: "جليد", iron: "حديد ونيكل", soil: "تراب", sample: "عيّنة نادرة", boulder: "صخرة كبيرة" };
+// «الصخرة الكبيرة»: مؤشّر يتحرّك بسرعة ثابتة ذهابًا وإيابًا (دورة كاملة في ثانيتين). الذهبي ×٣ وعرضه ١٥٪ (نحو ١٥٠ مللي ثانية)،
+// والأخضر ×٢ وعرضه ٤٠٪. يُحسب من موضع المؤشّر المرسوم أمام الطفل
+const dgNeedle = now => { const x = (now / 2000) % 1; return x < .5 ? 2 * x : 2 - 2 * x; };
+const dgZone = p => { const d = Math.abs(p - .5); return d < .075 ? 2 : d < .2 ? 1 : 0; };
+// المضاعف كما يحسبه السكربت: العِرق ×٢ (لا على التراب والصخرة الكبيرة)، وعلى الصخرة الكبيرة الأخضر ×٢ والذهبي ×٣.
+// ولا تزيد ضربات المكافأة على نصف ضربات الطبقة كلها (الصفحة والسكربت يحسبانها معًا)
+const dgMult = (t, v) => t === "boulder" ? (v === 2 ? 3 : v === 1 ? 2 : 1) : v === 1 && t !== "soil" ? 2 : 1;
+function dgApply(S, i, v) {   // ضربة واحدة على حالة: تُرجع المضاعف الذي حُسب (٠ إن لم تُحسب)
+  const b = S.blocks[i]; if (!b || !b.can || b.dmg >= b.hp) return 0;
+  S.vu = (+S.vu || 0) + 1; S.vb = +S.vb || 0;
+  let m = dgMult(b.t, v);
+  if (m > 1) { if (S.vb < Math.ceil(S.vu / 2)) S.vb++; else m = 1; }
+  b.dmg = Math.min(b.hp, b.dmg + PICK_INFO[S.pick].power * m);
+  return m;
+}
+function dgRebuild() {
+  if (!DGS) { DG = null; return; }
+  DG = JSON.parse(JSON.stringify(DGS));
+  (dgFly || []).concat(dgQ).forEach(h => { if (h.g === dgGroup && h.d === DG.depth) dgApply(DG, h.i, h.v); });
+}
+const dgLive = S => S.blocks.some(b => b.can && b.dmg < b.hp);
 // عيّنات للجمع فقط، ومع كل واحدة معلومة
 const SAMPLE_INFO = {
   quartz: ["الكوارتز", "من أكثر المعادن انتشارًا في قشرة الأرض، وبلّوراته سداسية الأضلاع.", "#e9f3ff"],
@@ -2958,23 +2982,27 @@ function renderDG() {
   }
   game.hidden = false; game.style.setProperty("--g", g.color);
   if (!DG && !dgErr) { game.innerHTML = `<div class="dg-state">لحظة، نفتح الحفريات…</div>`; dgPoll(true); return; }
-  if (dgErr === "locked" || !bases[g.id].built.includes("solar")) {
+  if (dgErr === "net" && !DG) return;
+  // القفل من ردّ السكربت وحده (الحالة تُسأل كل ٣–٤ ثوانٍ، فتنفتح الشاشة وحدها حين تُبنى الألواح)
+  if (dgErr === "locked" || !DG) {
     game.innerHTML = `<div class="panel dg-sec"><h3>الحفريات مقفلة</h3><p class="sub" style="margin:0">ابنوا «الألواح الشمسية» في الورشة أولًا: الحفّارة تحتاج طاقتها.</p><button class="btn" type="button" data-dgback>رجوع</button></div>`;
     return;
   }
   const inv = invOf(g.id), P = PICK_INFO[DG.pick], nx = PICK_INFO[DG.pick + 1];
-  const off = !DIGPUB.open ? "الحفريات مغلقة الآن. سيفتحها المعلّم." : dgErr === "paused" ? "توقّف مؤقت (صلاة أو درس). نكمل بعده إن شاء الله." : "";
+  const off = dgOff();
+  dgSig = dgSigOf();
   const L = DG.loot || {}, board = CONFIG.groups.map(x => [x, +(DIGPUB.depth || {})[x.id] || 0]).sort((a, b) => b[1] - a[1]);
   game.innerHTML = `<div class="panel dg-top"><span class="emb">${embSVG(embOf(g))}</span><span class="t"><b>حفريات ${esc(g.name)}</b><small class="sub">${esc(P.name)}: يكسر ${esc(P.breaks)}</small></span>
-      <span class="dg-depth">${ar(DG.depth)}<small>متر في العمق</small></span></div>
-    <div class="dg-state ${off ? "off" : ""}" aria-live="polite">${off || "اضربوا الكتل! العِرق اللامع ⚡ يضاعف الضربة، و«الصخرة الكبيرة» اضربوها حين يقف المؤشّر في الذهبي (×٣). اكسروا كل ما يكسره معولكم فتنزلوا مترًا، وكلما نزلتم صارت الصخور أصلب."}</div>
-    <div class="dg-wall ${off ? "off" : ""}" id="dgWall">${DG.blocks.map((b, i) => `<button class="dg-b" type="button" data-db="${i}" aria-label="${esc(DIG_T[b.t])}${b.can ? "" : "، أصلب من معولكم"}" ${off || !b.can || b.dmg >= b.hp ? "disabled" : ""}>${digBlockSVG(b, i)}
+      <span class="dg-depth" aria-live="polite">${ar(DG.depth)}<small>متر في العمق</small></span></div>
+    <div class="dg-state ${off || dgNet ? "off" : ""}" id="dgState" aria-live="polite">${dgStateText()}</div>
+    ${off ? "" : `<details class="dg-how"><summary>كيف نلعب؟</summary><p>اضربوا الكتل حتى تنكسر. العِرق اللامع ⚡ يضاعف الضربة. «الصخرة الكبيرة»: اضربوها حين يكون المؤشّر في الذهبي (×٣) أو الأخضر (×٢). اكسروا كل ما يكسره معولكم فتنزلوا مترًا، وكلما نزلتم صارت الصخور أصلب. الجليد والحديد يحتاجان معولًا أقوى.</p></details>`}
+    <div class="dg-wall ${off ? "off" : ""}" id="dgWall">${DG.blocks.map((b, i) => `<button class="dg-b ${!b.can && b.dmg < b.hp ? "lock" : ""}" type="button" data-db="${i}" aria-label="${dgLabel(b)}" ${off || b.dmg >= b.hp ? "disabled" : ""} ${!b.can ? 'aria-disabled="true"' : ""}>${digBlockSVG(b, i)}
         ${b.dmg >= b.hp ? `<span class="gone">انكسرت ✓</span>` : !b.can ? `<span class="hard">${esc(DIG_T[b.t])}: أصلب من معولكم 🔒</span>` : `${b.t === "boulder" && !off ? `<span class="dg-gauge" aria-hidden="true"><i class="z2"></i><i class="z3"></i><b class="ndl"></b></span><span class="dg-tag">اضربوا في الذهبي!</span>` : ""}<span class="bar"><i style="width:${Math.round(100 * b.dmg / b.hp)}%"></i></span>`}</button>`).join("")}</div>
     <div class="panel dg-sec"><h3>ما حفرتموه حتى الآن</h3><div class="matrow">${["rock", "ice", "iron"].map(k => matChip(k, +L[k] || 0)).join("")}</div>
       <small class="sub">يذهب إلى مخزن القاعدة للبناء (لا يُباع). في مخزنكم الآن: ${matsHTML(inv, false) || "لا شيء"}</small></div>
     <div class="panel dg-sec"><h3>المعاول</h3><div class="dg-picks">${[1, 2, 3].map(lv => { const I = PICK_INFO[lv], c = I.cost || {}, have = Object.keys(c).every(k => (inv[k] || 0) >= c[k]);
-      return `<div class="dg-pk ${DG.pick === lv ? "on" : ""}">${pickSVG(lv)}<span><b>${esc(I.name)}</b><small>يكسر ${esc(I.breaks)}${lv > 1 ? ` · الضربة أقوى ×${ar(I.power)}` : ""}</small></span>
-        ${DG.pick >= lv ? `<span class="done-tag">${DG.pick === lv ? "معكم" : "✓"}</span>` : lv === DG.pick + 1 ? `<button class="buy" type="button" data-dpick="${lv}" ${have ? "" : "disabled"}>رقّوا: ${Object.keys(c).map(k => `${MAT[k].svg}${ar(c[k])}`).join(" ")}</button>` : `<small>بعد ${esc(PICK_INFO[lv - 1].name)}</small>`}</div>`; }).join("")}</div>
+      return `<div class="dg-pk ${DG.pick === lv ? "on" : ""}">${pickSVG(lv)}<span><b>${esc(I.name)}</b><small>يكسر ${esc(I.breaks)}${lv > 1 ? ` · ${I.power === 2 ? "الضربة أقوى مرّتين" : "الضربة أقوى بالنصف"}` : ""}</small></span>
+        ${DG.pick >= lv ? `<span class="done-tag">${DG.pick === lv ? "معكم" : "✓"}</span>` : lv === DG.pick + 1 ? `<button class="buy" type="button" data-dpick="${lv}" ${have ? "" : "disabled"} title="${esc(Object.keys(c).map(k => `${ar(c[k])} ${MAT[k].name}`).join(" و"))}" aria-label="طوّروا المعول بـ${esc(Object.keys(c).map(k => `${ar(c[k])} ${MAT[k].name}`).join(" و"))}">طوّروا: ${Object.keys(c).map(k => `${MAT[k].svg}${ar(c[k])}`).join(" ")}</button>` : `<small>بعد ${esc(PICK_INFO[lv - 1].name)}</small>`}</div>`; }).join("")}</div>
       ${nx ? `<small class="sub">الترقية بالمواد من مخزنكم، بلا كريستالات.</small>` : ""}</div>
     <div class="panel dg-sec"><h3>خزانة العيّنات (${ar(DG.samples.length)} من ${ar(SAMPLE_KEYS.length)})</h3><small class="sub">عيّنة نادرة كل ١٠ أمتار، للجمع والمعرفة فقط.</small>
       <div class="dg-samples">${SAMPLE_KEYS.map(k => { const S = SAMPLE_INFO[k], has = DG.samples.includes(k);
@@ -2982,97 +3010,188 @@ function renderDG() {
     <div class="panel dg-sec"><h3>أعمق مجموعة</h3><div class="dg-board">${board.map(([x, d]) => `<div><span class="emb" style="--g:${x.color}">${embSVG(embOf(x))}</span>${esc(x.name)}<b>${ar(d)} م</b></div>`).join("")}</div></div>
     <p style="text-align:center"><button class="btn" type="button" data-dgback>رجوع</button></p>`;
   dgVeinPlace(true);
+  dgStartLoop();
 }
-// العِرق اللامع: يظهر في كتلة يكسرها المعول، ويتنقّل كل ثانيتين ونصف
+const dgOff = () => !DIGPUB.open ? "الحفريات مغلقة الآن. سيفتحها المعلّم." : DIGPUB.paused || dgErr === "paused" ? "توقّف مؤقت (صلاة أو درس). نكمل بعده إن شاء الله." : "";
+const dgStateText = () => dgOff() || (dgNet === "slow" ? "الاتصال بطيء قليلًا… ضرباتكم محفوظة، وسنرسلها وحدها." : dgNet === "fast" ? "مهلًا! الضربات أسرع مما يتّسع له الحفّار، نرسلها بعد لحظة." : "اضربوا الكتل! العِرق اللامع ⚡ يضاعف الضربة.");
+const dgLabel = b => `${esc(DIG_T[b.t])}${b.dmg >= b.hp ? "، انكسرت" : b.can ? `، ${ar(Math.round(100 * b.dmg / b.hp))}٪` : "، أصلب من معولكم"}`;
+// يُعاد رسم الشاشة كلها فقط إن تغيّر ما فيها (العمق، المعول، كتلة انكسرت، المخزن…)، وإلا تُحدَّث الأشرطة في مكانها
+function dgSigOf() {
+  if (!DG) return "";
+  return JSON.stringify([dgGroup, DG.depth, DG.pick, dgOff(), dgErr, DG.blocks.map(b => [b.t, b.can, b.dmg >= b.hp]), DG.samples, DG.loot, DIGPUB.depth, invOf(dgGroup)]);
+}
+function dgPaint() {
+  const wall = $("#dgWall"); if (!wall || !DG) return;
+  if (dgSigOf() !== dgSig) { renderDG(); return; }
+  DG.blocks.forEach((b, i) => {
+    const btn = wall.querySelector(`[data-db="${i}"]`); if (!btn) return;
+    const bar = btn.querySelector(".bar i"); if (bar) bar.style.width = Math.round(100 * b.dmg / b.hp) + "%";
+    const n = String(Math.ceil(Math.min(1, b.dmg / b.hp) * 6));
+    if (btn.dataset.n !== n) { btn.dataset.n = n; const svg = btn.querySelector(":scope > svg"); if (svg) svg.outerHTML = digBlockSVG(b, i); }
+    btn.setAttribute("aria-label", dgLabel(b));
+  });
+  const st = $("#dgState"); if (st) { st.textContent = dgStateText(); st.classList.toggle("off", !!(dgOff() || dgNet)); }
+}
+// العِرق اللامع: يظهر في كتلة يكسرها المعول، ويتنقّل كل ثانيتين ونصف (ولا يتنقّل والطفل يضرب كتلته للتوّ)
 function dgVeinPlace(force) {
   const wall = $("#dgWall"); if (!wall || !DG) return;
   if (!force && Date.now() - dgVeinAt < 2500) return;
+  const cur = wall.querySelector(".dg-vein"), curI = cur ? +cur.parentNode.dataset.db : -1;
+  if (!force && curI === dgLastI && Date.now() - dgLastTap < 700) return;
   dgVeinAt = Date.now();
   wall.querySelectorAll(".dg-vein").forEach(v => v.remove());
   const live = DG.blocks.map((b, i) => [b, i]).filter(([b]) => b.can && b.dmg < b.hp && b.t !== "soil" && b.t !== "boulder");
-  if (!live.length || !DIGPUB.open) return;
+  if (!live.length || dgOff()) return;
   const [, i] = live[Math.floor(Math.random() * live.length)], btn = wall.querySelector(`[data-db="${i}"]`); if (!btn) return;
   const v = document.createElement("span"); v.className = "dg-vein"; v.innerHTML = VEIN_SVG;
   v.style.left = (12 + Math.random() * 50) + "%"; v.style.top = (12 + Math.random() * 46) + "%"; btn.appendChild(v);
 }
 setInterval(() => { if (view === "dig") dgVeinPlace(false); }, 500);
-function dgNeedleLoop() {   // مؤشّر الصخرة الكبيرة
-  if (view === "dig") { const p = dgNeedle(Date.now()); document.querySelectorAll("#dgWall .ndl").forEach(n => { n.style.left = (p * 100).toFixed(1) + "%"; }); }
-  requestAnimationFrame(dgNeedleLoop);
+// مؤشّر الصخرة الكبيرة: يعمل على صفحة الحفريات وحدها، ويُحفظ موضعه المرسوم لتُحسب الضربة منه
+function dgStartLoop() {
+  if (dgLoop) return; dgLoop = true;
+  const step = () => {
+    if (view !== "dig") { dgLoop = false; return; }
+    dgNdlP = dgNeedle(Date.now());
+    document.querySelectorAll("#dgWall .ndl").forEach(n => { n.style.left = (dgNdlP * 100).toFixed(1) + "%"; });
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
-requestAnimationFrame(dgNeedleLoop);
-function dgFx(btn, text, big) {
+function dgFx(btn, text, big, low) {
   const f = document.createElement("div"); f.className = "dg-float" + (big ? " big" : ""); f.textContent = text;
-  f.style.right = "50%"; f.style.top = "40%"; btn.appendChild(f); setTimeout(() => f.remove(), 950);
+  f.style.right = "50%"; f.style.top = low ? "68%" : "40%"; btn.appendChild(f); setTimeout(() => f.remove(), 950);
 }
+const DG_NEED = { ice: 2, iron: 3 };
 function dgTap(e) {
   const btn = e.target.closest("[data-db]"); if (!btn || btn.disabled || !DG) return;
-  const now = Date.now(); if (now - dgLastTap < 110) return;   // لا أسرع من ٨ ضربات في الثانية
-  dgLastTap = now;
   const i = +btn.dataset.db, b = DG.blocks[i];
-  if (!b || !b.can || b.dmg >= b.hp) return;
-  const v = b.t === "boulder" ? dgZone(dgNeedle(now)) : e.target.closest(".dg-vein") ? 1 : 0;
-  b.dmg = Math.min(b.hp, b.dmg + PICK_INFO[DG.pick].power * (v === 2 ? 3 : v === 1 ? 2 : 1));
-  dgQ.push([i, v]);
+  if (!b || b.dmg >= b.hp) return;
+  if (!b.can) {   // كتلة أصلب من المعول: تهتزّ وتقول ما تحتاجه
+    if (Date.now() - dgLastTap < 400) return; dgLastTap = Date.now();
+    btn.classList.remove("hit"); void btn.offsetWidth; btn.classList.add("hit");
+    const need = PICK_INFO[DG_NEED[b.t]]; dgFx(btn, need ? `تحتاجون ${need.name}` : "أصلب من معولكم", false); return;
+  }
+  const now = Date.now(); if (now - dgLastTap < 125) return;   // لا أسرع من ٨ ضربات في الثانية (والسكربت يقبل ١٤ للمجموعة)
+  if (dgQ.length >= 150) { dgNet = "slow"; dgPaint(); return; }   // الاتصال مقطوع طويلًا: لا نجمع أكثر
+  dgLastTap = now; dgLastI = i;
+  const v = b.t === "boulder" ? dgZone(dgNdlP) : e.target.closest(".dg-vein") ? 1 : 0;
+  const want = dgMult(b.t, v), m = dgApply(DG, i, v);
+  dgQ.push({ g: dgGroup, c: dgCode, d: DG.depth, i, v });
   btn.classList.remove("hit"); void btn.offsetWidth; btn.classList.add("hit");
-  if (b.t === "boulder") dgFx(btn, v === 2 ? "ممتاز! ×٣" : v === 1 ? "جيد ×٢" : "ضربة", v === 2);
-  else if (v) { dgFx(btn, "⚡ ×٢", true); dgVeinPlace(true); }
-  const bar = btn.querySelector(".bar i"); if (bar) bar.style.width = Math.round(100 * b.dmg / b.hp) + "%";
-  if (b.dmg >= b.hp) { SFX.crack(); btn.innerHTML = digBlockSVG(b, i) + `<span class="gone">انكسرت ✓</span>`; btn.disabled = true; dgSend(); }
-  else { SFX.tap(); const svg = btn.querySelector("svg"); if (svg) svg.outerHTML = digBlockSVG(b, i); dgQueue(); }
+  if (b.t === "boulder") dgFx(btn, m === 3 ? "ممتاز! ×٣" : m === 2 ? "جيد ×٢" : want > 1 ? "ذهبي، لكن ×١ هذه المرة" : "ضربة", m > 1, true);
+  else if (v) { dgFx(btn, m > 1 ? "⚡ ×٢" : "⚡ ×١ هذه المرة", m > 1); dgVeinPlace(true); }
+  if (b.dmg >= b.hp) {
+    SFX.crack(); btn.innerHTML = digBlockSVG(b, i) + `<span class="gone">انكسرت ✓</span>`; btn.disabled = true; btn.setAttribute("aria-label", dgLabel(b));
+    if (!dgLive(DG)) dgSend(); else dgQueue(400);   // اكتملت الطبقة: تُرسل فورًا ليأتي المتر التالي
+  } else {
+    SFX.tap();
+    const bar = btn.querySelector(".bar i"); if (bar) bar.style.width = Math.round(100 * b.dmg / b.hp) + "%";
+    const n = String(Math.ceil(Math.min(1, b.dmg / b.hp) * 6));
+    if (btn.dataset.n !== n) { btn.dataset.n = n; const svg = btn.querySelector(":scope > svg"); if (svg) svg.outerHTML = digBlockSVG(b, i); }
+    btn.setAttribute("aria-label", dgLabel(b));
+    dgQueue(1800);
+  }
 }
-function dgQueue() { clearTimeout(dgTimer); dgTimer = setTimeout(dgSend, dgQ.length >= 10 ? 0 : 1000); }
+// الإرسال على دفعات (كل ثانيتين تقريبًا) حتى لا يزدحم السكربت
+function dgQueue(ms) {
+  if (dgTimer && dgDue - Date.now() <= ms) return;
+  clearTimeout(dgTimer); dgDue = Date.now() + ms;
+  dgTimer = setTimeout(() => { dgTimer = null; dgSend(); }, ms);
+}
+const dgDrop = (g, d) => { dgQ = dgQ.filter(h => h.g !== g || (d != null && h.d === d)); };
 async function dgSend() {
-  clearTimeout(dgTimer);
-  if (dgSending || !dgQ.length || !DG || !SYNC) return;
-  const hits = dgQ.splice(0, 40), g = dgGroup;
-  dgSending = sheetPost(dgAuth({ type: "dhit", group: g, depth: DG.depth, hits }));
+  if (dgTimer) { clearTimeout(dgTimer); dgTimer = null; }
+  if (dgSending || !dgQ.length || !SYNC) return;
+  const h0 = dgQ[0];
+  let n = dgQ.findIndex(h => h.g !== h0.g || h.d !== h0.d || h.c !== h0.c); if (n < 0) n = dgQ.length;
+  const fly = dgQ.splice(0, Math.min(60, n)), seq = ++dgReq;
+  dgFly = fly; dgHitReq = seq;
+  const body = { type: "dhit", group: h0.g, depth: h0.d, hits: fly.map(h => [h.i, h.v]), seq };
+  if (canWrite && token && !preview) body.token = token; else body.code = h0.c;
   let d = null;
+  dgSending = sheetPost(body);
   try { d = await dgSending; setConn(true); } catch (e) { setConn(false); }
-  dgSending = null;
-  if (g !== dgGroup) return;
-  dgGot(d, true);
-  if (dgQ.length) dgQueue();
+  dgSending = null; dgFly = null;
+  const mine = view === "dig" && h0.g === dgGroup;
+  if (!d || d.error === "busy" || d.error === "json") {   // الشبكة أو السكربت مشغول: تعود الضربات إلى الطابور، ونعيد بعد قليل
+    dgQ = fly.concat(dgQ); dgFails++;
+    if (!mine && dgFails > 5) dgDrop(h0.g);   // خرجوا من الحفريات والشبكة مقطوعة طويلًا: تُترك
+    if (mine) { dgNet = "slow"; dgRebuild(); dgPaint(); }
+    if (dgQ.length) dgQueue(Math.min(8000, 1500 * dgFails));
+    return;
+  }
+  dgFails = 0;
+  if (d.ok && d.more > 0) dgQ = fly.slice(fly.length - d.more).concat(dgQ);   // لم يتّسع لها رصيد السكربت: تُعاد
+  if (mine) dgGot(d, true, seq);
+  else {
+    if (d.eco && ECO) ECO[h0.g] = d.eco;
+    if (!d.ok) { if (["stale", "closed", "paused", "code", "wait", "locked", "group", "token"].includes(d.error)) dgDrop(h0.g, d.dig && d.error === "stale" ? d.dig.depth : null); }
+    else if (d.dig) dgDrop(h0.g, d.dig.depth);
+  }
+  if (dgQ.length) dgQueue(d.more > 0 ? 900 : !dgQ.length || !DG || dgLive(DG) ? 1800 : 0);
 }
 async function dgPoll(force) {
-  if (!SYNC || !dgGroup || dgSending || (!force && Date.now() - dgNetAt < 4000)) return;
+  if (!SYNC || !dgGroup || dgSending || (!force && Date.now() - dgNetAt < 3000)) return;
   dgNetAt = Date.now();
+  const g = dgGroup, seq = ++dgReq;
   let d = null;
-  try { d = await sheetPost(dgAuth({ type: "djoin", group: dgGroup })); setConn(true); } catch (e) { setConn(false); }
-  dgGot(d, false);
+  try { d = await sheetPost(dgAuth({ type: "djoin", group: g })); setConn(true); } catch (e) { setConn(false); }
+  if (g !== dgGroup) return;
+  dgGot(d, false, seq);
 }
-function dgGot(d, fromHit) {
-  if (!d) { if (!DG) { dgErr = "net"; $("#dgGame").innerHTML = `<div class="dg-state off">تعذّر الاتصال. تأكّدوا من الإنترنت.</div><p><button class="btn" type="button" data-dgretry>حاولوا مرة أخرى</button></p>`; } return; }
-  if (d.error === "code" || d.error === "wait") { setMe(null); dgCode = ""; DG = null; dgErr = ""; toast("انتهت صلاحية دخول المجموعة، أدخلوا الرمز من جديد"); renderDG(); return; }
+let dgLayerT = 0;
+function dgGot(d, fromHit, seq) {
+  if (!d) { if (!DG) { dgErr = "net"; $("#dgGame").innerHTML = `<div class="dg-state off">تعذّر الاتصال. تأكّدوا من الإنترنت.</div><p><button class="btn" type="button" data-dgretry>حاولوا مرة أخرى</button></p>`; } else { dgNet = "slow"; dgPaint(); } return; }
+  if (d.error === "code" || d.error === "wait") { dgDrop(dgGroup); setMe(null); dgCode = ""; DG = null; DGS = null; dgErr = ""; toast("انتهت صلاحية دخول المجموعة، أدخلوا الرمز من جديد"); renderDG(); return; }
+  // ردّ قديم (أُرسلت بعده ضربات، أو ما زالت في الطريق): لا يحلّ محلّ ما هو أحدث منه
+  if (!fromHit && seq && (dgSending || dgHitReq > seq)) return;
+  if (d.error === "busy") { dgNet = "slow"; dgPaint(); return; }
   if (d.eco && dgGroup) ECO[dgGroup] = d.eco;
   if (d.digPub) DIGPUB = d.digPub;
-  const before = DG ? DG.depth : null;
-  if (d.dig) DG = d.dig;
+  if (d.error === "paused") DIGPUB.paused = true;
+  if (d.error === "closed") DIGPUB.open = false;
+  if (d.dig) DGS = d.dig;
   dgErr = d.ok ? "" : d.error || "";
-  if (dgErr === "stale" || dgErr === "closed") dgQ = [];
+  if (dgErr !== "net") dgNet = fromHit && d.ok && d.more > 0 ? "fast" : "";
+  if (["stale", "closed", "paused"].includes(dgErr)) dgDrop(dgGroup);
+  if (DGS) dgDrop(dgGroup, DGS.depth);   // ضربات طبقة انتهت: لا معنى لها
+  dgRebuild();
   if (fromHit && d.ok) {
     const got = d.got || {}, parts = ["rock", "ice", "iron"].filter(k => got[k]).map(k => `+${ar(got[k])} ${MAT[k].name}`);
     const wall = $("#dgWall"), any = wall && wall.querySelector(".dg-b");
     if (parts.length && any) dgFx(any.parentNode, parts.join(" · "), true);
-    (d.found || []).forEach(k => { const S = SAMPLE_INFO[k]; if (S) toast(`عيّنة نادرة: ${S[0]}! ${S[1]}`); });
-    if (d.layers) { toast(`نزلتم إلى عمق ${ar(DG.depth)} م! الصخور هنا أصلب`); if (typeof SFX.build === "function") SFX.build(); }
+    const found = (d.found || []).map(k => SAMPLE_INFO[k]).filter(Boolean);
+    // العيّنة النادرة: معلومتها تبقى وقتًا يكفي للقراءة، وخبر الطبقة الجديدة يأتي بعدها
+    found.forEach(S => toast(`عيّنة نادرة: ${S[0]}! ${S[1]}`, null, 7000));
+    if (d.layers) {
+      const msg = `نزلتم إلى عمق ${ar(DG.depth)} م! الصخور هنا أصلب`;
+      clearTimeout(dgLayerT);
+      if (found.length) dgLayerT = setTimeout(() => { if (view === "dig") toast(msg); }, 7000); else toast(msg);
+      if (typeof SFX.build === "function") SFX.build();
+    }
   }
-  if (view === "dig" && (!fromHit || d.layers || !d.ok || before !== DG.depth || (d.found || []).length)) renderDG();
+  if (view === "dig") { if (dgSigOf() !== dgSig || !$("#dgWall")) renderDG(); else dgPaint(); }
 }
+// يُرسل ما في الطابور لمجموعته قبل الانتقال إلى مجموعة أخرى (شاشة المعلّم)
+function dgSwitch(g) { dgSend(); dgGroup = g; dgCode = ""; DG = null; DGS = null; dgErr = ""; dgNet = ""; dgSig = ""; }
 $("#view-dig").addEventListener("pointerdown", e => { if (e.target.closest("[data-db]")) { e.preventDefault(); dgTap(e); } });
+$("#view-dig").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.closest("[data-db]")) { e.preventDefault(); if (!e.repeat) dgTap(e); } });
 $("#view-dig").addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t) return;
-  if (t.dataset.dgg) { dgGroup = t.dataset.dgg; dgCode = ""; DG = null; dgErr = ""; renderDG(); return; }
-  if (t.hasAttribute("data-dgback")) { if (studentSide()) show("ws"); else { dgGroup = null; DG = null; renderDG(); } return; }
-  if (t.hasAttribute("data-dgretry")) { DG = null; dgErr = ""; renderDG(); return; }
-  if (t.dataset.smp) { const S = SAMPLE_INFO[t.dataset.smp]; toast(`${S[0]}: ${S[1]}`); return; }
+  if (t.dataset.dgg) { dgSwitch(t.dataset.dgg); renderDG(); return; }
+  if (t.hasAttribute("data-dgback")) { if (studentSide()) show("ws"); else { dgSwitch(null); renderDG(); } return; }
+  if (t.hasAttribute("data-dgretry")) { DG = null; DGS = null; dgErr = ""; renderDG(); return; }
+  if (t.dataset.smp) { const S = SAMPLE_INFO[t.dataset.smp]; toast(`${S[0]}: ${S[1]}`, null, 7000); return; }
   if (t.dataset.dpick) {
     t.disabled = true; await dgSend();
+    while (dgSending) await dgSending.catch(() => null);
+    const seq = ++dgReq; dgHitReq = seq;
     let d = null;
     try { d = await sheetPost(dgAuth({ type: "dpick", group: dgGroup, lv: +t.dataset.dpick })); setConn(true); } catch (er) { setConn(false); }
     if (d && d.ok) toast(`صار معكم ${PICK_INFO[d.dig.pick].name}! يكسر ${PICK_INFO[d.dig.pick].breaks}`);
-    else toast(!d ? "تعذّر الاتصال" : d.error === "mats" ? "المواد في مخزنكم لا تكفي" : "لم يُرقَّ المعول");
-    dgGot(d, false); renderDG();
+    else toast(!d ? "تعذّر الاتصال" : d.error === "mats" ? "المواد في مخزنكم لا تكفي" : "لم يُطوَّر المعول");
+    dgGot(d, true, seq); renderDG();
   }
 });
 $("#dgLockBack").addEventListener("click", () => { dgGroup = null; renderDG(); });
@@ -3087,7 +3206,7 @@ $("#dgPin").addEventListener("input", async e => {
   let d = null;
   try { d = await sheetPost({ type: "djoin", group: gid, code }); setConn(true); } catch (er) { setConn(false); }
   if (dgGroup !== gid) return;
-  if (d && (d.ok || d.error === "locked")) { dgCode = code; setMe(gid, code); DG = null; dgErr = ""; dgGot(d, false); toast(`أهلًا بمجموعة ${g.name}!`); renderDG(); }
+  if (d && (d.ok || d.error === "locked")) { dgCode = code; setMe(gid, code); DG = null; DGS = null; dgErr = ""; dgGot(d, false); toast(`أهلًا بمجموعة ${g.name}!`); renderDG(); }
   else {
     const l = $("#dgLock"); l.classList.remove("shake"); void l.offsetWidth; l.classList.add("shake");
     $("#dgLockMsg").textContent = !d ? "تعذّر الاتصال. تأكّدوا من الإنترنت وحاولوا مرة أخرى." : d.error === "wait" ? "محاولات خاطئة كثيرة. انتظروا قليلًا ثم حاولوا." : "الرمز غير صحيح. اسألوا المعلّم.";
@@ -3134,7 +3253,8 @@ function show(v) {
   if (v !== "ws") { lockWS(); wsGroup = null; }
   if (v !== "meteor" && view === "meteor") { mtSend(); mtUnlocked = null; mtCode = ""; mtGroup = null; mtShell = ""; }
   if (v !== "map") document.body.classList.remove("classmode");
-  if (v !== "dig" && view === "dig") { dgSend(); DG = null; dgErr = ""; if (studentSide()) dgGroup = null; }
+  // الخروج من الحفريات: ما في الطابور يُرسل لمجموعته (لا يبقى عالقًا ولا يذهب لغيرها)
+  if (v !== "dig" && view === "dig") { dgSend(); DG = null; DGS = null; dgErr = ""; dgNet = ""; dgSig = ""; if (studentSide()) dgGroup = null; }
   view = v;
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.view === v));
   ["map", "play", "hq", "ws", "eval", "report", "meteor", "quiz", "dig"].forEach(x => setHidden("#view-" + x, x !== v));
@@ -4728,12 +4848,12 @@ $("#qzPin").addEventListener("keydown", e => {
 /* ===================== عام ===================== */
 let tt;
 // رسالة قصيرة أسفل الشاشة، ومعها زرّ «تراجع» إن أُعطيت دالة
-function toast(msg, undo) {
+function toast(msg, undo, ms) {
   const t = $("#toast");
   t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button type="button" class="toast-undo">تراجع</button>' : ""}`;
   t.classList.toggle("act", !!undo);
   if (undo) t.querySelector("button").onclick = () => { undo(); t.classList.remove("show", "act"); toast("تمّ التراجع"); };
-  t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show", "act"), undo ? 6000 : 2800);
+  t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show", "act"), undo ? 6000 : ms || 2800);
 }
 (function stars() { let h = ""; for (let k = 0; k < 90; k++) h += `<i style="top:${(Math.random() * 100).toFixed(1)}%;left:${(Math.random() * 100).toFixed(1)}%;animation-delay:${(-Math.random() * 3).toFixed(2)}s;animation-duration:${(2 + Math.random() * 3).toFixed(1)}s"></i>`; $("#sky").innerHTML = h; })();
 setConn(false);
@@ -4742,7 +4862,7 @@ show(studentSide() ? "map" : "hq");
 // لوحة المعلّم تتحدّث كل ٣ ثوانٍ، وأجهزة الطلاب كل ١٥ ثانية حتى لا يزدحم السكربت، ولا تحديث والصفحة مخفية.
 // أثناء الحصاد تتحدّث صفحة الكواكب (شاشة العرض) كل ٥ ثوانٍ، فيصل الإيقاف والتنبيه سريعًا.
 // في «كاسر النيزك»: جهاز المجموعة كل ٣ ثوانٍ (ويكفيه ردّ النقر إن وصل للتوّ)، وشاشة العرض كل ٤ ثوانٍ
-const pollEvery = () => canWrite && token ? 3000 : view === "meteor" ? 3000 : view === "map" && HV.live && HV.live.running ? 5000
+const pollEvery = () => canWrite && token ? 3000 : view === "meteor" ? 3000 : view === "dig" ? 3500 : view === "map" && HV.live && HV.live.running ? 5000
   : view === "map" && mtA() && mtA().phase === "run" ? 6000 : 15000;
 if (SYNC) {
   let polling = false, last = 0;
