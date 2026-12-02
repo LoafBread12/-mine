@@ -1155,9 +1155,10 @@ function meteorOp_(d) {
    السكربت وحده يعرف أنواع الكتل وصلابتها وما تُسقطه، والجهاز يرسل الضربات فقط.
    المعلّم يفتحها ويغلقها، وإيقاف «كاسر النيزك» (صلاة أو درس) يوقفها أيضًا. لا طاقة الآن (قرار صاحب المشروع لاحقًا). */
 const DIG_BLOCKS = 4, DIG_RATE = 8, DIG_BURST = 14;
-const PICKS = { 1: { power: 1, breaks: ["soil", "rock", "sample"] }, 2: { power: 1.5, breaks: ["soil", "rock", "sample", "ice"], cost: { rock: 4 } },
-  3: { power: 2, breaks: ["soil", "rock", "sample", "ice", "iron"], cost: { rock: 3, ice: 2 } } };
-const DIG_HP = { soil: 5, rock: 14, sample: 16, ice: 20, iron: 24 };
+const PICKS = { 1: { power: 1, breaks: ["soil", "rock", "boulder", "sample"] }, 2: { power: 1.5, breaks: ["soil", "rock", "boulder", "sample", "ice"], cost: { rock: 4 } },
+  3: { power: 2, breaks: ["soil", "rock", "boulder", "sample", "ice", "iron"], cost: { rock: 3, ice: 2 } } };
+// «الصخرة الكبيرة» (جلمود): لعبة توقيت. مؤشّر يتأرجح، والضربة في المنطقة الذهبية ×٣، والخضراء ×٢. تُسقط ٣ صخرات
+const DIG_HP = { soil: 6, rock: 21, sample: 24, ice: 30, iron: 36, boulder: 80 };   // أصلب ١٫٥ مرة (٢ ديسمبر)
 // عيّنات للجمع فقط (لا تدخل في البناء): واحدة كل ١٠ أمتار
 const SAMPLES = ["quartz", "basalt", "granite", "obsidian", "hematite", "mica", "calcite", "chondrite"];
 function digHash_(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h / 4294967296; }
@@ -1165,7 +1166,8 @@ function digHash_(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { 
 function digBlock_(g, depth, i) {
   if (depth % 10 === 9 && i === Math.floor(depth / 10) % DIG_BLOCKS) return { t: "sample", hp: Math.round(DIG_HP.sample * (1 + 0.08 * depth)) };
   const r = digHash_(g + ":" + depth + ":" + i), soil = Math.min(0.55, 0.25 + 0.01 * depth);
-  const t = r < soil ? "soil" : r < soil + (1 - soil) * 0.56 ? "rock" : r < soil + (1 - soil) * 0.78 ? "ice" : "iron";
+  let t = r < soil ? "soil" : r < soil + (1 - soil) * 0.56 ? "rock" : r < soil + (1 - soil) * 0.78 ? "ice" : "iron";
+  if (t === "rock" && digHash_(g + ":" + depth + ":" + i + ":b") < 0.12) t = "boulder";
   return { t: t, hp: Math.round(DIG_HP[t] * (1 + 0.08 * depth)) };
 }
 function cleanDigG_(o) {
@@ -1209,7 +1211,7 @@ function digPlay_(type, g, d) {
     write_("dig", D);
     return reply();
   }
-  // dhit: { depth, hits: [[مكان الكتلة, على العِرق؟ 1:0], …] }
+  // dhit: { depth, hits: [[مكان الكتلة, 0 عادية | 1 على العِرق ×٢ | 2 توقيت ذهبي على الصخرة الكبيرة ×٣], …] }
   if (!D.open) return Object.assign(reply(), { ok: false, error: "closed" });
   const ms = read_("meteor") || {};
   if (ms.phase === "pause") return Object.assign(reply(), { ok: false, error: "paused" });
@@ -1221,16 +1223,18 @@ function digPlay_(type, g, d) {
   const P = PICKS[G.pick], got = { rock: 0, ice: 0, iron: 0 }, found = [];
   let veins = 0, used = 0, layers = 0;
   for (let j = 0; j < hits.length && G.credit >= 1; j++) {
-    const i = Math.round(Number((hits[j] || [])[0])), v = !!(hits[j] || [])[1];
+    const i = Math.round(Number((hits[j] || [])[0])), v = Math.round(Number((hits[j] || [])[1]) || 0);
     if (!(i >= 0 && i < DIG_BLOCKS)) continue;
     G.credit -= 1; used++;
     const b = digBlock_(g, G.depth, i);
     if (P.breaks.indexOf(b.t) < 0 || G.dmg[i] >= b.hp) continue;   // كتلة أصلب من المعول، أو مكسورة
-    const vein = v && veins < Math.ceil(used / 2);                   // العِرق يضاعف الضربة (حدّ أقصى نصف الضربات)
-    if (vein) veins++;
-    G.dmg[i] = Math.min(b.hp, G.dmg[i] + P.power * (vein ? 2 : 1));
+    const bonus = v > 0 && veins < Math.ceil(used / 2);               // العِرق أو التوقيت (حدّ أقصى نصف الضربات)
+    if (bonus) veins++;
+    const mult = !bonus ? 1 : v === 2 && b.t === "boulder" ? 3 : 2;
+    G.dmg[i] = Math.min(b.hp, G.dmg[i] + P.power * mult);
     if (G.dmg[i] >= b.hp) {   // انكسرت: ما تُسقطه
-      if (b.t === "rock") { const n = digHash_(g + ":" + G.depth + ":" + i + ":drop") < 0.15 ? 2 : 1; G.loot.rock += n; got.rock += n; }
+      if (b.t === "boulder") { G.loot.rock += 3; got.rock += 3; }
+      else if (b.t === "rock") { const n = digHash_(g + ":" + G.depth + ":" + i + ":drop") < 0.15 ? 2 : 1; G.loot.rock += n; got.rock += n; }
       else if (b.t === "ice" || b.t === "iron") { G.loot[b.t] += 1; got[b.t] += 1; }
       else if (b.t === "sample") {
         const s = SAMPLES.filter(x => G.samples.indexOf(x) < 0)[0];

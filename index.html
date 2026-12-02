@@ -731,6 +731,10 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 .dg-b .hard,.dg-b .gone{position:absolute;inset:auto 6px 6px;font-size:11.5px;line-height:1.3;padding:4px 6px;border-radius:8px;background:rgba(0,0,0,.6);color:#ffd8a8}
 .dg-b .gone{background:rgba(0,0,0,.35);color:var(--ink-mut)}
 .dg-b .bar{position:absolute;inset:auto 14px 10px;height:7px;border-radius:9px;background:rgba(255,255,255,.22);box-shadow:0 0 0 1.5px rgba(0,0,0,.5);overflow:hidden}.dg-b .bar i{display:block;height:100%;background:#ffc94d}
+.dg-gauge{position:absolute;left:10%;right:10%;top:9px;height:16px;border-radius:9px;background:#2a1d14;box-shadow:0 0 0 2px rgba(0,0,0,.55);overflow:hidden;direction:ltr}
+.dg-gauge i{position:absolute;top:0;bottom:0}.dg-gauge .z2{left:32%;width:36%;background:#3fbf6a}.dg-gauge .z3{left:43%;width:14%;background:#ffc94d}
+.dg-gauge .ndl{position:absolute;top:-1px;bottom:-1px;width:5px;margin-left:-2.5px;border-radius:3px;background:#fff;box-shadow:0 0 6px #fff;left:50%}
+.dg-tag{position:absolute;inset:30px 6px auto;font-size:11.5px;line-height:1.3;padding:3px 6px;border-radius:8px;background:rgba(0,0,0,.55);color:#ffe7b0}
 .dg-vein{position:absolute;width:38%;height:38%;pointer-events:auto;filter:drop-shadow(0 0 8px #ffb020)}
 .dg-vein svg{width:100%;height:100%}
 .dg-vein path{animation:tw .7s steps(2) infinite}
@@ -2897,7 +2901,10 @@ const PICK_INFO = {
   1: { name: "معول الصخر", breaks: "الصخر", power: 1 },
   2: { name: "معول الصقيع", breaks: "الصخر والجليد", power: 1.5, cost: { rock: 4 } },
   3: { name: "معول النيزك", breaks: "الصخر والجليد والحديد", power: 2, cost: { rock: 3, ice: 2 } } };
-const DIG_T = { rock: "صخر", ice: "جليد", iron: "حديد-نيكل", soil: "ثرى", sample: "عيّنة نادرة" };
+const DIG_T = { rock: "صخر", ice: "جليد", iron: "حديد-نيكل", soil: "ثرى", sample: "عيّنة نادرة", boulder: "صخرة كبيرة" };
+// «الصخرة الكبيرة»: مؤشّر يتأرجح ذهابًا وإيابًا. الضربة في الذهبي ×٣، وفي الأخضر ×٢ (السكربت يقبل الثلاثة على الصخرة الكبيرة وحدها)
+const dgNeedle = now => (Math.sin(now / 1000 * Math.PI * 1.3) + 1) / 2;
+const dgZone = p => { const d = Math.abs(p - .5); return d < .07 ? 2 : d < .18 ? 1 : 0; };
 // عيّنات للجمع فقط، ومع كل واحدة معلومة
 const SAMPLE_INFO = {
   quartz: ["الكوارتز", "من أكثر المعادن انتشارًا في قشرة الأرض، وبلّوراته سداسية الأضلاع.", "#e9f3ff"],
@@ -2919,12 +2926,13 @@ function pickSVG(lv) {
 function digBlockSVG(b, i) {
   const id = "db" + (uid++), f = b.hp ? Math.min(1, b.dmg / b.hp) : 0, n = Math.ceil(f * 6);
   const C = { rock: ["#c9cfdc", "#8e96a8", "#5b6274"], ice: ["#e9fbff", "#8fe0ff", "#3d8fb8"], iron: ["#e3e8f2", "#9ba6ba", "#4c5566"],
-    soil: ["#a8805c", "#7a5638", "#4d3420"], sample: ["#fff1c9", "#d9b36a", "#7c5a2a"] }[b.t] || ["#999", "#777", "#555"];
-  const shape = ["M8 20 L30 6 L72 8 L94 28 L92 74 L70 94 L26 92 L6 70Z", "M10 14 L60 6 L94 24 L90 82 L48 96 L8 78Z", "M6 30 L28 8 L80 10 L96 46 L84 90 L22 94 L4 64Z", "M12 10 L88 12 L96 58 L74 94 L18 90 L4 50Z"][i % 4];
+    soil: ["#a8805c", "#7a5638", "#4d3420"], sample: ["#fff1c9", "#d9b36a", "#7c5a2a"], boulder: ["#e2d2bd", "#a48b72", "#5e4a38"] }[b.t] || ["#999", "#777", "#555"];
+  const shape = b.t === "boulder" ? "M50 4 C78 4 96 22 96 50 C96 80 76 96 50 96 C22 96 4 78 4 50 C4 22 24 4 50 4Z" : ["M8 20 L30 6 L72 8 L94 28 L92 74 L70 94 L26 92 L6 70Z", "M10 14 L60 6 L94 24 L90 82 L48 96 L8 78Z", "M6 30 L28 8 L80 10 L96 46 L84 90 L22 94 L4 64Z", "M12 10 L88 12 L96 58 L74 94 L18 90 L4 50Z"][i % 4];
   const cr = ["M50 50 L30 24", "M50 50 L78 34", "M50 50 L70 80", "M50 50 L24 70", "M50 50 L52 14", "M50 50 L88 60"].slice(0, n);
   const deco = b.t === "ice" ? '<path d="M50 22v56M26 36l48 28M26 64l48-28" stroke="#fff" stroke-width="3" opacity=".55"/>'
     : b.t === "iron" ? '<path d="M18 40 L82 28M22 62 L78 54M30 80 L70 74" stroke="#ffb05a" stroke-width="3" opacity=".7"/><path d="M24 30 L46 26" stroke="#fff" stroke-width="2" opacity=".6"/>'
     : b.t === "soil" ? '<circle cx="30" cy="40" r="4" fill="#5b3d26"/><circle cx="64" cy="34" r="3" fill="#5b3d26"/><circle cx="56" cy="66" r="5" fill="#5b3d26"/><circle cx="34" cy="72" r="3" fill="#5b3d26"/>'
+    : b.t === "boulder" ? '<circle cx="50" cy="50" r="40" fill="none" stroke="#ffc94d" stroke-width="2.5" stroke-dasharray="6 6" opacity=".8"/><path d="M26 40 L44 32 L48 46Z M60 64 L78 58 L70 76Z" fill="#fff" opacity=".25"/>'
     : b.t === "sample" ? '<path d="M50 30 L64 50 L50 72 L36 50Z" fill="#ffe08a" stroke="#fff7d6" stroke-width="2"/><path d="M50 22v-8M72 40l7-4M28 40l-7-4" stroke="#fff3b0" stroke-width="2.4" stroke-linecap="round"/>'
     : '<path d="M20 34 L44 28 L50 44Z M60 60 L80 56 L74 76Z" fill="#fff" opacity=".22"/>';
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".55" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient></defs>
@@ -2959,9 +2967,9 @@ function renderDG() {
   const L = DG.loot || {}, board = CONFIG.groups.map(x => [x, +(DIGPUB.depth || {})[x.id] || 0]).sort((a, b) => b[1] - a[1]);
   game.innerHTML = `<div class="panel dg-top"><span class="emb">${embSVG(embOf(g))}</span><span class="t"><b>حفريات ${esc(g.name)}</b><small class="sub">${esc(P.name)}: يكسر ${esc(P.breaks)}</small></span>
       <span class="dg-depth">${ar(DG.depth)}<small>متر في العمق</small></span></div>
-    <div class="dg-state ${off ? "off" : ""}" aria-live="polite">${off || "اضربوا الكتل! العِرق اللامع ⚡ يضاعف الضربة. اكسروا كل ما يكسره معولكم فتنزلوا مترًا. وكلما نزلتم صارت الصخور أصلب."}</div>
+    <div class="dg-state ${off ? "off" : ""}" aria-live="polite">${off || "اضربوا الكتل! العِرق اللامع ⚡ يضاعف الضربة، و«الصخرة الكبيرة» اضربوها حين يقف المؤشّر في الذهبي (×٣). اكسروا كل ما يكسره معولكم فتنزلوا مترًا، وكلما نزلتم صارت الصخور أصلب."}</div>
     <div class="dg-wall ${off ? "off" : ""}" id="dgWall">${DG.blocks.map((b, i) => `<button class="dg-b" type="button" data-db="${i}" aria-label="${esc(DIG_T[b.t])}${b.can ? "" : "، أصلب من معولكم"}" ${off || !b.can || b.dmg >= b.hp ? "disabled" : ""}>${digBlockSVG(b, i)}
-        ${b.dmg >= b.hp ? `<span class="gone">انكسرت ✓</span>` : !b.can ? `<span class="hard">${esc(DIG_T[b.t])}: أصلب من معولكم 🔒</span>` : `<span class="bar"><i style="width:${Math.round(100 * b.dmg / b.hp)}%"></i></span>`}</button>`).join("")}</div>
+        ${b.dmg >= b.hp ? `<span class="gone">انكسرت ✓</span>` : !b.can ? `<span class="hard">${esc(DIG_T[b.t])}: أصلب من معولكم 🔒</span>` : `${b.t === "boulder" && !off ? `<span class="dg-gauge" aria-hidden="true"><i class="z2"></i><i class="z3"></i><b class="ndl"></b></span><span class="dg-tag">اضربوا في الذهبي!</span>` : ""}<span class="bar"><i style="width:${Math.round(100 * b.dmg / b.hp)}%"></i></span>`}</button>`).join("")}</div>
     <div class="panel dg-sec"><h3>ما حفرتموه حتى الآن</h3><div class="matrow">${["rock", "ice", "iron"].map(k => matChip(k, +L[k] || 0)).join("")}</div>
       <small class="sub">يذهب إلى مخزن القاعدة للبناء (لا يُباع). في مخزنكم الآن: ${matsHTML(inv, false) || "لا شيء"}</small></div>
     <div class="panel dg-sec"><h3>المعاول</h3><div class="dg-picks">${[1, 2, 3].map(lv => { const I = PICK_INFO[lv], c = I.cost || {}, have = Object.keys(c).every(k => (inv[k] || 0) >= c[k]);
@@ -2981,13 +2989,18 @@ function dgVeinPlace(force) {
   if (!force && Date.now() - dgVeinAt < 2500) return;
   dgVeinAt = Date.now();
   wall.querySelectorAll(".dg-vein").forEach(v => v.remove());
-  const live = DG.blocks.map((b, i) => [b, i]).filter(([b]) => b.can && b.dmg < b.hp && b.t !== "soil");
+  const live = DG.blocks.map((b, i) => [b, i]).filter(([b]) => b.can && b.dmg < b.hp && b.t !== "soil" && b.t !== "boulder");
   if (!live.length || !DIGPUB.open) return;
   const [, i] = live[Math.floor(Math.random() * live.length)], btn = wall.querySelector(`[data-db="${i}"]`); if (!btn) return;
   const v = document.createElement("span"); v.className = "dg-vein"; v.innerHTML = VEIN_SVG;
   v.style.left = (12 + Math.random() * 50) + "%"; v.style.top = (12 + Math.random() * 46) + "%"; btn.appendChild(v);
 }
 setInterval(() => { if (view === "dig") dgVeinPlace(false); }, 500);
+function dgNeedleLoop() {   // مؤشّر الصخرة الكبيرة
+  if (view === "dig") { const p = dgNeedle(Date.now()); document.querySelectorAll("#dgWall .ndl").forEach(n => { n.style.left = (p * 100).toFixed(1) + "%"; }); }
+  requestAnimationFrame(dgNeedleLoop);
+}
+requestAnimationFrame(dgNeedleLoop);
 function dgFx(btn, text, big) {
   const f = document.createElement("div"); f.className = "dg-float" + (big ? " big" : ""); f.textContent = text;
   f.style.right = "50%"; f.style.top = "40%"; btn.appendChild(f); setTimeout(() => f.remove(), 950);
@@ -2996,12 +3009,14 @@ function dgTap(e) {
   const btn = e.target.closest("[data-db]"); if (!btn || btn.disabled || !DG) return;
   const now = Date.now(); if (now - dgLastTap < 110) return;   // لا أسرع من ٨ ضربات في الثانية
   dgLastTap = now;
-  const i = +btn.dataset.db, b = DG.blocks[i], vein = !!e.target.closest(".dg-vein");
+  const i = +btn.dataset.db, b = DG.blocks[i];
   if (!b || !b.can || b.dmg >= b.hp) return;
-  b.dmg = Math.min(b.hp, b.dmg + PICK_INFO[DG.pick].power * (vein ? 2 : 1));
-  dgQ.push([i, vein ? 1 : 0]);
+  const v = b.t === "boulder" ? dgZone(dgNeedle(now)) : e.target.closest(".dg-vein") ? 1 : 0;
+  b.dmg = Math.min(b.hp, b.dmg + PICK_INFO[DG.pick].power * (v === 2 ? 3 : v === 1 ? 2 : 1));
+  dgQ.push([i, v]);
   btn.classList.remove("hit"); void btn.offsetWidth; btn.classList.add("hit");
-  if (vein) { dgFx(btn, "⚡ ×٢", true); dgVeinPlace(true); }
+  if (b.t === "boulder") dgFx(btn, v === 2 ? "ممتاز! ×٣" : v === 1 ? "جيد ×٢" : "ضربة", v === 2);
+  else if (v) { dgFx(btn, "⚡ ×٢", true); dgVeinPlace(true); }
   const bar = btn.querySelector(".bar i"); if (bar) bar.style.width = Math.round(100 * b.dmg / b.hp) + "%";
   if (b.dmg >= b.hp) { SFX.crack(); btn.innerHTML = digBlockSVG(b, i) + `<span class="gone">انكسرت ✓</span>`; btn.disabled = true; dgSend(); }
   else { SFX.tap(); const svg = btn.querySelector("svg"); if (svg) svg.outerHTML = digBlockSVG(b, i); dgQueue(); }
