@@ -4036,11 +4036,25 @@ function sfxInit() {
   for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   sfxNoise = b; return sfxCtx;
 }
-document.addEventListener("pointerdown", () => { if (!SFX_ON) return; const c = sfxInit(); if (c && c.state === "suspended") c.resume().catch(() => {}); }, true);
+// فتح الصوت: المتصفّحات لا تسمح بالصوت إلا بعد لمسة. على اللمس يُحسب رفع الإصبع (pointerup/touchend/click) لا وضعه،
+// وفي آيفون يلزم تشغيل شيء صامت داخل اللمسة نفسها، ووضع «التشغيل» حتى لا يكتمه زرّ الصامت (iOS 17 فما بعد).
+let sfxUnlocked = false;
+function sfxUnlock() {
+  if (!SFX_ON) return;
+  const c = sfxInit(); if (!c) return;
+  try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch (e) {}
+  if (c.state !== "running") c.resume().catch(() => {});
+  if (!sfxUnlocked) {
+    try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, c.sampleRate); s.connect(c.destination); s.start(0); } catch (e) {}
+    if (c.state === "running") sfxUnlocked = true;
+  }
+}
+["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, sfxUnlock, { capture: true, passive: true }));
 // صوت واحد: at بعد كم ثانية، a صعود، hold ثبات، dur تلاشٍ
 function sfxBurst(o) {
   if (!SFX_ON) return;
   const c = sfxInit(); if (!c) return;
+  if (c.state === "suspended") c.resume().catch(() => {});
   try {
     const t = c.currentTime + (o.at || 0), a = o.a || 0.005, h = o.hold || 0, end = t + a + h + o.dur;
     const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
