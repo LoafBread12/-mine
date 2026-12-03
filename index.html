@@ -2867,7 +2867,7 @@ function gotPublic(d) {
   if (d.eco && typeof d.eco === "object") ECO = d.eco;
   if (d.quiz && typeof d.quiz === "object") QZ = d.quiz;
   if ("ship" in d) SHIP = !!d.ship;
-  if ("route" in d) { const was = ROUTE; ROUTE = !!d.route; if (!was && ROUTE && pub) toast("هدأت العاصفة الشمسية! طريق العودة إلى الأرض مفتوح الآن"); }
+  if ("route" in d) { const was = ROUTE; ROUTE = !!d.route; if (!was && ROUTE && pub) SFX.wind(); if (!was && ROUTE && pub) toast("هدأت العاصفة الشمسية! طريق العودة إلى الأرض مفتوح الآن"); }
   if ("sfx" in d) SFX_ON = !!d.sfx;
   if (d.launches && typeof d.launches === "object") { const was = LAUNCH; LAUNCH = d.launches; if (typeof launchNews === "function") launchNews(was); }
   if (+d.fuelNeed) FUEL_NEED = +d.fuelNeed;
@@ -3070,7 +3070,7 @@ function dgTap(e) {
   if (!b.can) {   // كتلة أصلب من المعول: تهتزّ وتقول ما تحتاجه
     if (Date.now() - dgLastTap < 400) return; dgLastTap = Date.now();
     btn.classList.remove("hit"); void btn.offsetWidth; btn.classList.add("hit");
-    const need = PICK_INFO[DG_NEED[b.t]]; dgFx(btn, need ? `تحتاجون ${need.name}` : "أصلب من معولكم", false); return;
+    SFX.locked(); const need = PICK_INFO[DG_NEED[b.t]]; dgFx(btn, need ? `تحتاجون ${need.name}` : "أصلب من معولكم", false); return;
   }
   const now = Date.now(); if (now - dgLastTap < 125) return;   // لا أسرع من ٨ ضربات في الثانية (والسكربت يقبل ١٤ للمجموعة)
   if (dgQ.length >= 150) { dgNet = "slow"; dgPaint(); return; }   // الاتصال مقطوع طويلًا: لا نجمع أكثر
@@ -3079,13 +3079,14 @@ function dgTap(e) {
   const want = dgMult(b.t, v), m = dgApply(DG, i, v);
   dgQ.push({ g: dgGroup, c: dgCode, d: DG.depth, i, v });
   btn.classList.remove("hit"); void btn.offsetWidth; btn.classList.add("hit");
+  if (b.t === "boulder") { if (m === 3) SFX.gold(); else if (m === 2) SFX.good(); }
   if (b.t === "boulder") dgFx(btn, m === 3 ? "ممتاز! ×٣" : m === 2 ? "جيد ×٢" : want > 1 ? "ذهبي، لكن ×١ هذه المرة" : "ضربة", m > 1, true);
   else if (v) { dgFx(btn, m > 1 ? "⚡ ×٢" : "⚡ ×١ هذه المرة", m > 1); dgVeinPlace(true); }
   if (b.dmg >= b.hp) {
     SFX.crack(); btn.innerHTML = digBlockSVG(b, i) + `<span class="gone">انكسرت ✓</span>`; btn.disabled = true; btn.setAttribute("aria-label", dgLabel(b));
     if (!dgLive(DG)) dgSend(); else dgQueue(400);   // اكتملت الطبقة: تُرسل فورًا ليأتي المتر التالي
   } else {
-    SFX.tap();
+    if (!(b.t === "boulder" && m > 1)) SFX.dig(b.t);
     const bar = btn.querySelector(".bar i"); if (bar) bar.style.width = Math.round(100 * b.dmg / b.hp) + "%";
     const n = String(Math.ceil(Math.min(1, b.dmg / b.hp) * 6));
     if (btn.dataset.n !== n) { btn.dataset.n = n; const svg = btn.querySelector(":scope > svg"); if (svg) svg.outerHTML = digBlockSVG(b, i); }
@@ -3164,11 +3165,12 @@ function dgGot(d, fromHit, seq) {
     const found = (d.found || []).map(k => SAMPLE_INFO[k]).filter(Boolean);
     // العيّنة النادرة: معلومتها تبقى وقتًا يكفي للقراءة، وخبر الطبقة الجديدة يأتي بعدها
     found.forEach(S => toast(`عيّنة نادرة: ${S[0]}!`, null, 4000));
+    if (found.length) SFX.sample();
     if (d.layers) {
       const msg = `نزلتم إلى عمق ${ar(DG.depth)} م! الصخور هنا أصلب`;
       clearTimeout(dgLayerT);
       if (found.length) dgLayerT = setTimeout(() => { if (view === "dig") toast(msg); }, 4000); else toast(msg);
-      if (typeof SFX.build === "function") SFX.build();
+      SFX.descend();
     }
   }
   if (view === "dig") { if (dgSigOf() !== dgSig || !$("#dgWall")) renderDG(); else dgPaint(); }
@@ -3188,6 +3190,7 @@ $("#view-dig").addEventListener("click", async e => {
     const seq = ++dgReq, k = t.dataset.dref; dgHitReq = seq;
     let d = null;
     try { d = await sheetPost(dgAuth({ type: "drefine", group: dgGroup, mat: k })); setConn(true); } catch (er) { setConn(false); }
+    if (d && d.ok) SFX.refine();
     if (d && d.ok) toast(`نُقّيت: +${ar(1)} ${MAT[k].name} في المخزن`);
     else toast(!d ? "تعذّر الاتصال" : d.error === "ore" ? `تحتاجون ${ar(ORE_PER)} خام` : "لم تتمّ التنقية");
     dgGot(d, true, seq); renderDG();
@@ -3199,6 +3202,7 @@ $("#view-dig").addEventListener("click", async e => {
     const seq = ++dgReq; dgHitReq = seq;
     let d = null;
     try { d = await sheetPost(dgAuth({ type: "dpick", group: dgGroup, lv: +t.dataset.dpick })); setConn(true); } catch (er) { setConn(false); }
+    if (d && d.ok) SFX.upgrade();
     if (d && d.ok) toast(`صار معكم ${PICK_INFO[d.dig.pick].name}! يكسر ${PICK_INFO[d.dig.pick].breaks}`);
     else toast(!d ? "تعذّر الاتصال" : d.error === "mats" ? "المواد في مخزنكم لا تكفي" : "لم يُطوَّر المعول");
     dgGot(d, true, seq); renderDG();
@@ -3603,7 +3607,7 @@ function openHvDone(H, one) {
     <p class="hvd-clap">${one ? "تصفيق صامت لمجموعتكم!" : "تصفيق صامت لكل المجموعات!"}</p>
     <button class="btn gold" type="button" id="hvDoneClose">متابعة</button>
     <div class="hvd-time" aria-hidden="true"><i></i></div></div>`;
-  el.hidden = false;
+  el.hidden = false; SFX.wind();
   el.dataset.one = one ? one.id : "";
   $("#hvDoneClose").onclick = closeHvDone;
   clearTimeout(hvDoneTimer); hvDoneTimer = setTimeout(closeHvDone, 15000);
@@ -3922,7 +3926,7 @@ $("#wsTrip").addEventListener("click", async e => {
   t.disabled = true;
   if (t.dataset.fuel) {
     const d = await basePost(g.id, wsAuth({ type: "makeFuel", group: g.id, n: +t.dataset.fuel }));
-    if (d && d.ok) { if (d.eco) ECO[g.id] = d.eco; toast(`صنعتم ${ar(+t.dataset.fuel * FUEL_PER_ICE)} وحدة وقود`); }
+    if (d && d.ok) { if (d.eco) ECO[g.id] = d.eco; SFX.fuel(); toast(`صنعتم ${ar(+t.dataset.fuel * FUEL_PER_ICE)} وحدة وقود`); }
     else toast(!d ? "تعذّر الاتصال" : d.error === "mats" ? "الجليد في مخزنكم لا يكفي" : "لم يُصنع الوقود");
   } else if (t.id === "launchBtn") {
     const d = await basePost(g.id, wsAuth({ type: "launch", group: g.id }));
@@ -3994,7 +3998,7 @@ $("#market").addEventListener("click", async e => {
   if (!SYNC) { toast("الشراء يحتاج اتصالًا بجدول Google"); return; }
   b.disabled = true;
   const d = await basePost(g.id, wsAuth({ type: selling ? "sell" : "shop", group: g.id, mat: k, n: +n }));
-  if (d && d.ok) { if (d.eco) ECO[g.id] = d.eco; toast(selling ? `بعتم ${ar(+n)} ${MAT[k].name}، وعادت ${cnt(+n * (MATVAL[k] || 0), "crys")}` : `اشتريتم ${ar(+n)} ${MAT[k].name}`); }
+  if (d && d.ok) { if (d.eco) ECO[g.id] = d.eco; SFX.coin(); toast(selling ? `بعتم ${ar(+n)} ${MAT[k].name}، وعادت ${cnt(+n * (MATVAL[k] || 0), "crys")}` : `اشتريتم ${ar(+n)} ${MAT[k].name}`); }
   else if (d && (d.error === "code" || d.error === "token")) { setMe(null); lockWS(); toast("انتهت صلاحية دخول المجموعة، أدخلوا الرمز من جديد"); }
   else toast(!d ? "لم يتمّ الشراء. تأكّدوا من الاتصال." : d.error === "crystals" ? "الكريستالات لا تكفي" : d.error === "oliv" ? "الأوليفين لا يُباع الآن" : d.error === "notbought" ? "يُباع ما اشتريتموه من المتجر فقط" : "لم يتمّ الشراء");
   renderWS();
@@ -4064,6 +4068,30 @@ const SFX = {
   build: () => { sfxBurst({ type: "bandpass", f: 500, f2: 2500, q: .7, a: .25, dur: .2, vol: .2 }); sfxBurst({ at: .45, type: "lowpass", f: 160, dur: .55, vol: .8, a: .01 }); sfxBurst({ at: .5, type: "bandpass", f: 700, f2: 250, q: .5, dur: .9, vol: .25 }); },
   chain: () => sfxBurst({ type: "bandpass", f: 600, f2: 4000, q: .8, a: .05, dur: .5, vol: .3 }),
   pop: () => sfxBurst({ type: "highpass", f: 1200, dur: .08, vol: .3 }),
+  // الورشة: طقطقة كريستالات، وهسيس غاز
+  coin: () => { sfxBurst({ type: "highpass", f: 3200, dur: .05, vol: .22 }); sfxBurst({ at: .09, type: "highpass", f: 3800, dur: .06, vol: .18 }); },
+  fuel: () => { sfxBurst({ type: "highpass", f: 2800, a: .12, hold: .35, dur: .5, vol: .14 }); sfxBurst({ type: "bandpass", f: 900, q: .5, a: .1, dur: .6, vol: .08 }); },
+  // الحفريات: ضربة لكل مادة
+  dig: t => (SFX["dig_" + t] || SFX.dig_rock)(),
+  dig_soil: () => sfxBurst({ type: "lowpass", f: 380, dur: .12, vol: .32 }),
+  dig_rock: () => { sfxBurst({ type: "bandpass", f: 1300, q: .9, dur: .08, vol: .26 }); sfxBurst({ type: "lowpass", f: 200, dur: .12, vol: .3 }); },
+  dig_ice: () => { sfxBurst({ type: "highpass", f: 3500, dur: .07, vol: .2 }); sfxBurst({ type: "bandpass", f: 2400, q: .8, dur: .14, vol: .14 }); },
+  dig_iron: () => { sfxBurst({ type: "bandpass", f: 2100, q: 1.1, dur: .09, vol: .22 }); sfxBurst({ type: "lowpass", f: 300, dur: .1, vol: .28 }); },
+  dig_boulder: () => sfxBurst({ type: "lowpass", f: 170, dur: .2, vol: .5, a: .01 }),
+  dig_sample: () => { sfxBurst({ type: "bandpass", f: 1500, q: .9, dur: .08, vol: .24 }); sfxBurst({ type: "highpass", f: 4000, dur: .05, vol: .12 }); },
+  locked: () => sfxBurst({ type: "lowpass", f: 120, dur: .15, vol: .4 }),
+  good: () => { sfxBurst({ type: "lowpass", f: 200, dur: .25, vol: .6, a: .01 }); sfxBurst({ type: "bandpass", f: 1400, q: .8, dur: .14, vol: .3 }); },
+  gold: () => { SFX.good(); sfxBurst({ at: .05, type: "bandpass", f: 700, f2: 4000, q: .7, a: .04, dur: .4, vol: .25 }); },
+  descend: () => { sfxBurst({ type: "lowpass", f: 300, f2: 70, dur: .9, vol: .55, a: .02 }); [.15, .3, .5].forEach(at => sfxBurst({ at, type: "bandpass", f: 900, q: .7, dur: .07, vol: .16 })); },
+  sample: () => sfxBurst({ type: "bandpass", f: 1800, f2: 5000, q: .6, a: .08, dur: .6, vol: .2 }),
+  refine: () => { sfxBurst({ type: "bandpass", f: 700, q: .6, a: .05, hold: .3, dur: .25, vol: .18 }); sfxBurst({ at: .4, type: "lowpass", f: 220, dur: .25, vol: .4 }); },
+  upgrade: () => { sfxBurst({ type: "highpass", f: 1800, dur: .08, vol: .28 }); sfxBurst({ at: .14, type: "highpass", f: 2200, dur: .08, vol: .24 }); sfxBurst({ at: .25, type: "bandpass", f: 400, f2: 3000, q: .7, a: .1, dur: .45, vol: .22 }); },
+  // المسابقة
+  tick: () => sfxBurst({ type: "highpass", f: 4500, dur: .03, vol: .13 }),
+  correct: () => sfxBurst({ type: "bandpass", f: 500, f2: 3200, q: .6, a: .1, dur: .5, vol: .3 }),
+  wrong: () => sfxBurst({ type: "lowpass", f: 150, dur: .3, vol: .45, a: .01 }),
+  // الحصاد والعاصفة: ريح
+  wind: () => sfxBurst({ type: "bandpass", f: 500, f2: 1300, q: .5, a: .8, hold: .6, dur: 1.3, vol: .2 }),
 };
 // رحلة الإقلاع: نفس توقيت أنيميشن الرحلة إلى الأرض
 function sfxLaunch() {
@@ -4612,7 +4640,7 @@ $("#mtGame").addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t) return;
   if (t.hasAttribute("data-mtleave")) { if (ME && studentSide()) { groupLogout(); return; } await mtSend(); mtUnlocked = null; mtCode = ""; mtGroup = null; renderMT(); return; }
   if (t.hasAttribute("data-mtgows")) { show("ws"); return; }
-  if (t.hasAttribute("data-mtweapon")) { t.disabled = true; await mtPost({ type: "mweapon" }, "طُوّر سلاحكم! ما شاء الله"); return; }
+  if (t.hasAttribute("data-mtweapon")) { t.disabled = true; if (await mtPost({ type: "mweapon" }, "طُوّر سلاحكم! ما شاء الله")) SFX.upgrade(); return; }
   if (t.hasAttribute("data-mtretry")) { mtHealed = false; mtNextAttack = Date.now() + 4000; mtUpdate(); return; }
   if (t.hasAttribute("data-mtnext")) { const A = mtA(); if (A) mtSeenDone[mtGroup] = A.g[mtGroup].done || 0; mtFactSeen = {}; renderMT(); return; }
   if (t.hasAttribute("data-mtfactok")) { const a = mtActNow(); mtFactSeen[a + ":" + mtGroup + ":" + mtA().g[mtGroup].n + ":" + t.closest("[data-mtfact]").dataset.mtfact] = 1; mtUpdate(); return; }
@@ -4625,7 +4653,7 @@ $("#mtGame").addEventListener("click", async e => {
     const n = t.dataset.mtbuy === "fill" ? Math.min(wallet, Math.floor((Math.max(s.tank, (s.coreCost || 0) + s.rate - 1) - Math.max(0, v.avail)) / s.rate)) : 1;
     if (n < 1) return;
     t.disabled = true;
-    await mtPost({ type: "mbuy", n }, `اشتريتم ${ar(n * s.rate)} شحنة`);
+    if (await mtPost({ type: "mbuy", n }, `اشتريتم ${ar(n * s.rate)} شحنة`)) SFX.coin();
   }
 });
 
@@ -4782,11 +4810,19 @@ async function qzJoin() {
   try { const d = await sheetPost(qzAuth({ type: "qjoin" })); setConn(true); qzGot(d); } catch (e) { setConn(false); }
   qzJoining = false;
 }
+// صوت النتيجة: مرة واحدة لكل سؤال، حين يُكشف صواب إجابة مجموعتي أو خطؤها
+let qzSfxSeen = "";
+function qzSfxResult() {
+  if (!QZ || !QZ.q || !QZ.q.closed || !qzGroup || qzScreen() || view !== "quiz") return;
+  const p = (QZ.q.pts || {})[qzGroup], k = qzKey();
+  if (!p || p.ok == null || qzSfxSeen === k) return;
+  qzSfxSeen = k; if (p.ok) SFX.correct(); else SFX.wrong();
+}
 function qzGot(d) {
   if (!d) return;
-  if (d.quiz) { QZ = d.quiz; if (typeof d.now === "number") { const o = d.now - Date.now(); if (!offsetSet || Math.abs(o - offset) > 2000) { offset = o; offsetSet = true; } } }
+  if (d.quiz) { const was = qzSfxSeen === "" && QZ == null; QZ = d.quiz; if (was && QZ.q && QZ.q.closed) qzSfxSeen = qzKey(); if (typeof d.now === "number") { const o = d.now - Date.now(); if (!offsetSet || Math.abs(o - offset) > 2000) { offset = o; offsetSet = true; } } }
   if (d.ok === false && (d.error === "code" || d.error === "wait")) { qzCode = ""; if (ME) setMe(null); toast("انتهت صلاحية دخول المجموعة، أدخلوا الرمز من جديد"); renderQZ(true); return; }
-  if (view === "quiz") renderQZ();
+  if (view === "quiz") { qzSfxResult(); renderQZ(); }
 }
 async function qzPoll() {
   if (!SYNC || view !== "quiz" || Date.now() - qzPollAt < 1400) return;
@@ -4796,9 +4832,13 @@ async function qzPoll() {
 }
 setInterval(qzPoll, 500);
 // العدّاد يتحدّث في مكانه، وحين ينتهي الوقت تُقفل الأزرار
+let qzTickS = 0;
 setInterval(() => {
   if (!QZ || !qzOpen()) return;
   const left = qzLeft(), T = (QZ.secs || 30) * 1000;
+  const sec = Math.ceil(left / 1000);   // تكّة خفيفة في آخر خمس ثوانٍ
+  if (view === "quiz" && left > 0 && left < 6000 && sec !== qzTickS) SFX.tick();
+  qzTickS = sec;
   document.querySelectorAll("[data-qztime]").forEach(el => {
     el.querySelector("[data-qzt]").textContent = ar(Math.ceil(left / 1000));
     el.querySelector(".bar i").style.width = Math.round(100 * left / T) + "%";
@@ -4810,7 +4850,7 @@ async function qzAnswer(a) {
   if (qzBusy || !qzOpen() || qzMine()) return;
   qzBusy = true;
   const i = QZ.i, ms = Math.max(0, Math.round(snow() - QZ.at));
-  qzSaveMine(a); renderQZ(true);
+  qzSaveMine(a); SFX.pop(); renderQZ(true);
   let d = null;
   try { d = await sheetPost(qzAuth({ type: "qans", i, a, ms })); setConn(true); } catch (e) { setConn(false); }
   qzBusy = false;
