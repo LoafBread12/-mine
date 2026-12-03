@@ -250,6 +250,12 @@ function handle_(d) {
     const D = digStore_();
     if (d.op === "open") D.open = true; else if (d.op === "close") D.open = false;
     else if (d.op === "reset") { const g = String(d.group || ""); if (!GROUP_CODES[g]) return { ok: false, error: "group" }; digReset_(g); return Object.assign(publicData_("all"), { ok: true }); }
+    else if (d.op === "pickreset") {   // المعلّم: يعيد معول مجموعة إلى «معول الصخر»، وتعود مواد الترقيات إلى مخزنها
+      const g = String(d.group || ""); if (!GROUP_CODES[g]) return { ok: false, error: "group" };
+      const G = D.g[g]; G.pick = 1; ["rock", "iron", "ice"].forEach(k => { G.used[k] = 0; });
+      write_("dig", D);
+      return Object.assign(publicData_("all"), { ok: true });
+    }
     else return { ok: false, error: "op" };
     write_("dig", D);
     return Object.assign(publicData_("all"), { ok: true });
