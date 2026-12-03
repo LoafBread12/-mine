@@ -746,6 +746,8 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 @keyframes dgUp{to{transform:translate(50%,-160%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.dg-b.hit svg,.dg-vein path,.dg-float{animation:none}}
 .dg-sec{padding:12px 14px;display:grid;gap:8px}.dg-sec h3{margin:0;font-size:16px}
+.dg-ore{display:grid;gap:6px}.dg-orow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05)}
+.dg-orow span{flex:1;display:inline-flex;align-items:center;gap:6px;font-size:14px}.dg-orow svg{width:18px;height:18px}
 .dg-picks{display:grid;gap:8px}
 .dg-pk{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)}
 .dg-pk.on{outline:2px solid #ffc94d}.dg-pk svg{width:40px;height:40px;flex:none}.dg-pk span{flex:1;display:grid;font-size:13px}.dg-pk small{color:var(--ink-mut)}
@@ -2905,8 +2907,9 @@ let dgGroup = null, dgCode = "", DG = null, DGS = null, dgErr = "", dgNet = "", 
   dgNetAt = 0, dgLastTap = 0, dgLastI = -1, dgVeinAt = 0, dgReq = 0, dgHitReq = 0, dgFails = 0, dgSig = "", dgNdlP = .5, dgLoop = false;
 const PICK_INFO = {
   1: { name: "معول الصخر", breaks: "الصخر", power: 1 },
-  2: { name: "معول الصقيع", breaks: "الصخر والجليد", power: 1.5, cost: { rock: 4 } },
-  3: { name: "معول النيزك", breaks: "الصخر والجليد والحديد", power: 2, cost: { rock: 3, ice: 2 } } };
+  2: { name: "معول الصقيع", breaks: "الصخر والجليد", power: 1.5, cost: { rock: 12 } },
+  3: { name: "معول النيزك", breaks: "الصخر والجليد والحديد", power: 2, cost: { rock: 10, iron: 4, ice: 6 } } };
+const ORE_PER = 3;   // المصفاة: ٣ خام ← مادة واحدة
 const DIG_T = { rock: "صخر", ice: "جليد", iron: "حديد ونيكل", soil: "تراب", sample: "عيّنة نادرة", boulder: "صخرة كبيرة" };
 // «الصخرة الكبيرة»: مؤشّر يتحرّك بسرعة ثابتة ذهابًا وإيابًا (دورة كاملة في ثانيتين). الذهبي ×٣ وعرضه ١٥٪ (نحو ١٥٠ مللي ثانية)،
 // والأخضر ×٢ وعرضه ٤٠٪. يُحسب من موضع المؤشّر المرسوم أمام الطفل
@@ -2930,15 +2933,10 @@ function dgRebuild() {
 }
 const dgLive = S => S.blocks.some(b => b.can && b.dmg < b.hp);
 // عيّنات للجمع فقط، ومع كل واحدة معلومة
+// عيّنات نادرة للجمع فقط (بلا معلومات، بطلب صاحب المشروع)
 const SAMPLE_INFO = {
-  quartz: ["الكوارتز", "من أكثر المعادن انتشارًا في قشرة الأرض، وبلّوراته سداسية الأضلاع.", "#e9f3ff"],
-  basalt: ["البازلت", "صخر بركاني داكن يتكوّن حين تبرد الحمم بسرعة، ومنه أكثر قاع المحيطات.", "#4a4f5a"],
-  granite: ["الجرانيت", "صخر تبرد صهارته ببطء تحت الأرض، فتظهر حبيباته كبيرة ملوّنة.", "#d9b9a8"],
-  obsidian: ["الأوبسيديان", "زجاج بركاني أسود لامع، يتكوّن حين تبرد الحمم بسرعة كبيرة جدًا فلا تتبلّر.", "#1c1a26"],
-  hematite: ["الهيماتيت", "خام من أكاسيد الحديد، ولونه الأحمر من أسباب لون المريخ.", "#9b3b2e"],
-  mica: ["الميكا", "معدن ينفصل إلى صفائح رقيقة جدًا تكاد تكون شفّافة.", "#c8b88a"],
-  calcite: ["الكالسيت", "معدن من كربونات الكالسيوم، ومنه يتكوّن الحجر الجيري والرخام.", "#f3efe2"],
-  chondrite: ["الكوندريت", "نيزك حجري فيه حبيبات صغيرة مستديرة من أقدم مواد المجموعة الشمسية.", "#7c6a58"] };
+  quartz: ["الكوارتز", "#e9f3ff"], basalt: ["البازلت", "#4a4f5a"], granite: ["الجرانيت", "#d9b9a8"], obsidian: ["الأوبسيديان", "#1c1a26"],
+  hematite: ["الهيماتيت", "#9b3b2e"], mica: ["الميكا", "#c8b88a"], calcite: ["الكالسيت", "#f3efe2"], chondrite: ["الكوندريت", "#7c6a58"] };
 const SAMPLE_KEYS = Object.keys(SAMPLE_INFO);
 const dgCan = () => DIGPUB.open;
 function pickSVG(lv) {
@@ -2998,15 +2996,17 @@ function renderDG() {
     ${off ? "" : `<details class="dg-how"><summary>كيف نلعب؟</summary><p>اضربوا الكتل حتى تنكسر. العِرق اللامع ⚡ يضاعف الضربة. «الصخرة الكبيرة»: اضربوها حين يكون المؤشّر في الذهبي (×٣) أو الأخضر (×٢). اكسروا كل ما يكسره معولكم فتنزلوا مترًا، وكلما نزلتم صارت الصخور أصلب. الجليد والحديد يحتاجان معولًا أقوى.</p></details>`}
     <div class="dg-wall ${off ? "off" : ""}" id="dgWall">${DG.blocks.map((b, i) => `<button class="dg-b ${!b.can && b.dmg < b.hp ? "lock" : ""}" type="button" data-db="${i}" aria-label="${dgLabel(b)}" ${off || b.dmg >= b.hp ? "disabled" : ""} ${!b.can ? 'aria-disabled="true"' : ""}>${digBlockSVG(b, i)}
         ${b.dmg >= b.hp ? `<span class="gone">انكسرت ✓</span>` : !b.can ? `<span class="hard">${esc(DIG_T[b.t])}: أصلب من معولكم 🔒</span>` : `${b.t === "boulder" && !off ? `<span class="dg-gauge" aria-hidden="true"><i class="z2"></i><i class="z3"></i><b class="ndl"></b></span><span class="dg-tag">اضربوا في الذهبي!</span>` : ""}<span class="bar"><i style="width:${Math.round(100 * b.dmg / b.hp)}%"></i></span>`}</button>`).join("")}</div>
-    <div class="panel dg-sec"><h3>ما حفرتموه حتى الآن</h3><div class="matrow">${["rock", "ice", "iron"].map(k => matChip(k, +L[k] || 0)).join("")}</div>
-      <small class="sub">يذهب إلى مخزن القاعدة للبناء (لا يُباع). في مخزنكم الآن: ${matsHTML(inv, false) || "لا شيء"}</small></div>
+    <div class="panel dg-sec"><h3>الخام والمصفاة</h3><small class="sub">الحفر يعطي خامًا. كل ${ar(ORE_PER)} خام تُنقّى في المصفاة إلى مادة واحدة تذهب إلى مخزن القاعدة للبناء (لا تُباع).</small>
+      <div class="dg-ore">${["rock", "ice", "iron"].map(k => { const o = +((DG.ore || {})[k]) || 0;
+        return `<div class="dg-orow"><span>${MAT[k].svg}<b>خام ${MAT[k].name}: ${ar(o)}</b></span><button class="buy" type="button" data-dref="${k}" ${o >= ORE_PER ? "" : "disabled"}>نقّوا ${ar(ORE_PER)} ← ${ar(1)} ${MAT[k].name}</button></div>`; }).join("")}</div>
+      <small class="sub">في مخزنكم الآن: ${matsHTML(inv, false) || "لا شيء"}</small></div>
     <div class="panel dg-sec"><h3>المعاول</h3><div class="dg-picks">${[1, 2, 3].map(lv => { const I = PICK_INFO[lv], c = I.cost || {}, have = Object.keys(c).every(k => (inv[k] || 0) >= c[k]);
       return `<div class="dg-pk ${DG.pick === lv ? "on" : ""}">${pickSVG(lv)}<span><b>${esc(I.name)}</b><small>يكسر ${esc(I.breaks)}${lv > 1 ? ` · ${I.power === 2 ? "الضربة أقوى مرّتين" : "الضربة أقوى بالنصف"}` : ""}</small></span>
         ${DG.pick >= lv ? `<span class="done-tag">${DG.pick === lv ? "معكم" : "✓"}</span>` : lv === DG.pick + 1 ? `<button class="buy" type="button" data-dpick="${lv}" ${have ? "" : "disabled"} title="${esc(Object.keys(c).map(k => `${ar(c[k])} ${MAT[k].name}`).join(" و"))}" aria-label="طوّروا المعول بـ${esc(Object.keys(c).map(k => `${ar(c[k])} ${MAT[k].name}`).join(" و"))}">طوّروا: ${Object.keys(c).map(k => `${MAT[k].svg}${ar(c[k])}`).join(" ")}</button>` : `<small>بعد ${esc(PICK_INFO[lv - 1].name)}</small>`}</div>`; }).join("")}</div>
       ${nx ? `<small class="sub">الترقية بالمواد من مخزنكم، بلا كريستالات.</small>` : ""}</div>
-    <div class="panel dg-sec"><h3>خزانة العيّنات (${ar(DG.samples.length)} من ${ar(SAMPLE_KEYS.length)})</h3><small class="sub">عيّنة نادرة كل ١٠ أمتار، للجمع والمعرفة فقط.</small>
+    <div class="panel dg-sec"><h3>خزانة العيّنات (${ar(DG.samples.length)} من ${ar(SAMPLE_KEYS.length)})</h3><small class="sub">عيّنة نادرة كل ١٠ أمتار، للجمع.</small>
       <div class="dg-samples">${SAMPLE_KEYS.map(k => { const S = SAMPLE_INFO[k], has = DG.samples.includes(k);
-        return `<button class="dg-smp ${has ? "" : "no"}" type="button" ${has ? `data-smp="${k}"` : "disabled"}><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L34 14 L32 32 L16 37 L6 24 L9 10Z" fill="${has ? S[2] : "#2a2f3d"}" stroke="${has ? "#fff" : "#555"}" stroke-width="1.5"/>${has ? '<path d="M14 14 L22 12 L20 20Z" fill="#fff" opacity=".35"/>' : '<text x="20" y="25" text-anchor="middle" font-size="13" fill="#888">؟</text>'}</svg>${has ? esc(S[0]) : "؟"}</button>`; }).join("")}</div></div>
+        return `<button class="dg-smp ${has ? "" : "no"}" type="button" ${has ? "" : "disabled"}><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L34 14 L32 32 L16 37 L6 24 L9 10Z" fill="${has ? S[1] : "#2a2f3d"}" stroke="${has ? "#fff" : "#555"}" stroke-width="1.5"/>${has ? '<path d="M14 14 L22 12 L20 20Z" fill="#fff" opacity=".35"/>' : '<text x="20" y="25" text-anchor="middle" font-size="13" fill="#888">؟</text>'}</svg>${has ? esc(S[0]) : "؟"}</button>`; }).join("")}</div></div>
     <div class="panel dg-sec"><h3>أعمق مجموعة</h3><div class="dg-board">${board.map(([x, d]) => `<div><span class="emb" style="--g:${x.color}">${embSVG(embOf(x))}</span>${esc(x.name)}<b>${ar(d)} م</b></div>`).join("")}</div></div>
     <p style="text-align:center"><button class="btn" type="button" data-dgback>رجوع</button></p>`;
   dgVeinPlace(true);
@@ -3018,7 +3018,7 @@ const dgLabel = b => `${esc(DIG_T[b.t])}${b.dmg >= b.hp ? "، انكسرت" : b.
 // يُعاد رسم الشاشة كلها فقط إن تغيّر ما فيها (العمق، المعول، كتلة انكسرت، المخزن…)، وإلا تُحدَّث الأشرطة في مكانها
 function dgSigOf() {
   if (!DG) return "";
-  return JSON.stringify([dgGroup, DG.depth, DG.pick, dgOff(), dgErr, DG.blocks.map(b => [b.t, b.can, b.dmg >= b.hp]), DG.samples, DG.loot, DIGPUB.depth, invOf(dgGroup)]);
+  return JSON.stringify([dgGroup, DG.depth, DG.pick, dgOff(), dgErr, DG.blocks.map(b => [b.t, b.can, b.dmg >= b.hp]), DG.samples, DG.loot, DG.ore, DIGPUB.depth, invOf(dgGroup)]);
 }
 function dgPaint() {
   const wall = $("#dgWall"); if (!wall || !DG) return;
@@ -3158,16 +3158,16 @@ function dgGot(d, fromHit, seq) {
   if (DGS) dgDrop(dgGroup, DGS.depth);   // ضربات طبقة انتهت: لا معنى لها
   dgRebuild();
   if (fromHit && d.ok) {
-    const got = d.got || {}, parts = ["rock", "ice", "iron"].filter(k => got[k]).map(k => `+${ar(got[k])} ${MAT[k].name}`);
+    const got = d.got || {}, parts = ["rock", "ice", "iron"].filter(k => got[k]).map(k => `+${ar(got[k])} خام ${MAT[k].name}`);
     const wall = $("#dgWall"), any = wall && wall.querySelector(".dg-b");
     if (parts.length && any) dgFx(any.parentNode, parts.join(" · "), true);
     const found = (d.found || []).map(k => SAMPLE_INFO[k]).filter(Boolean);
     // العيّنة النادرة: معلومتها تبقى وقتًا يكفي للقراءة، وخبر الطبقة الجديدة يأتي بعدها
-    found.forEach(S => toast(`عيّنة نادرة: ${S[0]}! ${S[1]}`, null, 7000));
+    found.forEach(S => toast(`عيّنة نادرة: ${S[0]}!`, null, 4000));
     if (d.layers) {
       const msg = `نزلتم إلى عمق ${ar(DG.depth)} م! الصخور هنا أصلب`;
       clearTimeout(dgLayerT);
-      if (found.length) dgLayerT = setTimeout(() => { if (view === "dig") toast(msg); }, 7000); else toast(msg);
+      if (found.length) dgLayerT = setTimeout(() => { if (view === "dig") toast(msg); }, 4000); else toast(msg);
       if (typeof SFX.build === "function") SFX.build();
     }
   }
@@ -3182,7 +3182,17 @@ $("#view-dig").addEventListener("click", async e => {
   if (t.dataset.dgg) { dgSwitch(t.dataset.dgg); renderDG(); return; }
   if (t.hasAttribute("data-dgback")) { if (studentSide()) show("ws"); else { dgSwitch(null); renderDG(); } return; }
   if (t.hasAttribute("data-dgretry")) { DG = null; DGS = null; dgErr = ""; renderDG(); return; }
-  if (t.dataset.smp) { const S = SAMPLE_INFO[t.dataset.smp]; toast(`${S[0]}: ${S[1]}`, null, 7000); return; }
+  if (t.dataset.dref) {   // المصفاة: كل مادة بزرّها
+    t.disabled = true; await dgSend();
+    while (dgSending) await dgSending.catch(() => null);
+    const seq = ++dgReq, k = t.dataset.dref; dgHitReq = seq;
+    let d = null;
+    try { d = await sheetPost(dgAuth({ type: "drefine", group: dgGroup, mat: k })); setConn(true); } catch (er) { setConn(false); }
+    if (d && d.ok) toast(`نُقّيت: +${ar(1)} ${MAT[k].name} في المخزن`);
+    else toast(!d ? "تعذّر الاتصال" : d.error === "ore" ? `تحتاجون ${ar(ORE_PER)} خام` : "لم تتمّ التنقية");
+    dgGot(d, true, seq); renderDG();
+    return;
+  }
   if (t.dataset.dpick) {
     t.disabled = true; await dgSend();
     while (dgSending) await dgSending.catch(() => null);

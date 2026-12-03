@@ -184,7 +184,7 @@ function handle_(d) {
   }
 
   /* ---- الطلاب: «الحفريات» (برمز المجموعة، أو بتذكرة المعلّم) ---- */
-  if (type === "djoin" || type === "dhit" || type === "dpick") {
+  if (type === "djoin" || type === "dhit" || type === "dpick" || type === "drefine") {
     const g = String(d.group || "");
     if (!GROUP_CODES[g]) return { ok: false, error: "group" };
     const teacher = !!d.token && checkToken_(d.token);
@@ -631,7 +631,7 @@ function cleanMat_(o) {
 // اقتصاد المجموعة: المخزن، وما دُفع في الورشة، وصافي كريستالات النيزك
 function eco_(g, ms) {
   const m = matStore_(g), b = base_(g), G = ms.g[g], inv = {}, D = digStore_().g[g];
-  MATS.forEach(k => { inv[k] = (G.loot[k] || 0) + (m.adj[k] || 0) + (m.buy[k] || 0) - (m.sell[k] || 0) - (G.wpUsed[k] || 0) + (D.loot[k] || 0) - (D.used[k] || 0); });
+  MATS.forEach(k => { inv[k] = (G.loot[k] || 0) + (m.adj[k] || 0) + (m.buy[k] || 0) - (m.sell[k] || 0) - (G.wpUsed[k] || 0) + (D.ref[k] || 0) - (D.used[k] || 0); });
   // ما دُفع: مشتريات المتجر ناقص المبيعات (بالسعر نفسه)، وما دُفع في الورشة قبل المتجر (الشراء التلقائي، أو الثمن كاملًا لوحدة قديمة)
   let spent = MATS.reduce((s, k) => s + ((m.buy[k] || 0) - (m.sell[k] || 0)) * MAT_VAL[k], 0);
   b.built.forEach(u => {
@@ -1166,9 +1166,12 @@ function meteorOp_(d) {
 // ورصيد ٤٥ لدفعة الإرسال (الصفحة ترسل كل ثانيتين تقريبًا، فيتّسع الرصيد لتأخّر السكربت ٣–٤ ثوانٍ).
 // ما يزيد على الرصيد لا يُحسب، ويُخبَر الجهاز بعدده (more) فيعيد إرساله بعد قليل، فلا تضيع ضربة.
 const DIG_BLOCKS = 4, DIG_RATE = 14, DIG_BURST = 45, DIG_MAXHP = 1e6;
-const PICKS = { 1: { power: 1, breaks: ["soil", "rock", "boulder", "sample"] }, 2: { power: 1.5, breaks: ["soil", "rock", "boulder", "sample", "ice"], cost: { rock: 4 } },
-  3: { power: 2, breaks: ["soil", "rock", "boulder", "sample", "ice", "iron"], cost: { rock: 3, ice: 2 } } };
-// «الصخرة الكبيرة» (جلمود): لعبة توقيت. مؤشّر يتأرجح، والضربة في المنطقة الذهبية ×٣، والخضراء ×٢. تُسقط ٣ صخرات
+// الترقية بالمواد، وأغلى (٣ ديسمبر): الثاني ١٢ صخرًا، والثالث ١٠ صخر + ٤ حديد + ٦ جليد
+const PICKS = { 1: { power: 1, breaks: ["soil", "rock", "boulder", "sample"] }, 2: { power: 1.5, breaks: ["soil", "rock", "boulder", "sample", "ice"], cost: { rock: 12 } },
+  3: { power: 2, breaks: ["soil", "rock", "boulder", "sample", "ice", "iron"], cost: { rock: 10, iron: 4, ice: 6 } } };
+// «الخام» (٣ ديسمبر): الحفر يعطي خامًا، و«المصفاة» تنقّي كل ٣ خام إلى مادة واحدة في المخزن
+const ORE_PER = 3;
+// «الصخرة الكبيرة» (جلمود): لعبة توقيت. مؤشّر يتأرجح، والضربة في المنطقة الذهبية ×٣، والخضراء ×٢. تُسقط خامتين
 const DIG_HP = { soil: 6, rock: 21, sample: 24, ice: 30, iron: 36, boulder: 80 };   // أصلب ١٫٥ مرة (٢ ديسمبر)
 // عيّنات للجمع فقط (لا تدخل في البناء): واحدة كل ١٠ أمتار
 const SAMPLES = ["quartz", "basalt", "granite", "obsidian", "hematite", "mica", "calcite", "chondrite"];
@@ -1182,17 +1185,18 @@ function digHash_(s) {
 // نوع الكتلة وصلابتها: ثابتان لكل (مجموعة، عمق، مكان)، يحسبهما السكربت وحده
 function digBlock_(g, depth, i) {
   if (depth % 10 === 9 && i === Math.floor(depth / 10) % DIG_BLOCKS) return { t: "sample", hp: Math.round(DIG_HP.sample * (1 + 0.08 * depth)) };
-  const r = digHash_(g + ":" + depth + ":" + i), soil = Math.min(0.55, 0.25 + 0.01 * depth);
-  let t = r < soil ? "soil" : r < soil + (1 - soil) * 0.56 ? "rock" : r < soil + (1 - soil) * 0.78 ? "ice" : "iron";
+  // تراب أكثر (٣٥٪ ويزيد ١٪ كل متر حتى ٦٠٪)، والحديد أندر (١٤٪ من غير التراب)
+  const r = digHash_(g + ":" + depth + ":" + i), soil = Math.min(0.6, 0.35 + 0.01 * depth);
+  let t = r < soil ? "soil" : r < soil + (1 - soil) * 0.62 ? "rock" : r < soil + (1 - soil) * 0.86 ? "ice" : "iron";
   if (t === "rock" && digHash_(g + ":" + depth + ":" + i + ":b") < 0.12) t = "boulder";
   return { t: t, hp: Math.round(DIG_HP[t] * (1 + 0.08 * depth)) };
 }
 function cleanDigG_(o) {
   o = o || {};
-  const L = {}, U = {};
-  ["rock", "iron", "ice"].forEach(k => { L[k] = n_((o.loot || {})[k], 9999); U[k] = n_((o.used || {})[k], 9999); });
+  const L = {}, U = {}, R = {};   // loot: الخام المحفور، ref: ما نُقّي منه (مواد في المخزن)، used: ما صُرف على المعاول
+  ["rock", "iron", "ice"].forEach(k => { L[k] = n_((o.loot || {})[k], 99999); U[k] = n_((o.used || {})[k], 9999); R[k] = Math.min(n_((o.ref || {})[k], 9999), Math.floor(L[k] / ORE_PER)); });
   const dmg = []; for (let i = 0; i < DIG_BLOCKS; i++) dmg.push(Math.max(0, Math.min(DIG_MAXHP, Number((o.dmg || [])[i]) || 0)));
-  return { depth: n_(o.depth, 9999), dmg: dmg, pick: Math.max(1, Math.min(3, n_(o.pick, 3) || 1)), loot: L, used: U,
+  return { depth: n_(o.depth, 9999), dmg: dmg, pick: Math.max(1, Math.min(3, n_(o.pick, 3) || 1)), loot: L, ref: R, used: U,
     samples: (Array.isArray(o.samples) ? o.samples : []).filter((x, i, a) => SAMPLES.indexOf(x) >= 0 && a.indexOf(x) === i),
     hits: n_(o.hits, 1e9), at: Number(o.at) || 0, credit: Math.max(0, Math.min(DIG_BURST, Number(o.credit) || 0)),
     vu: n_(o.vu, 1e6), vb: n_(o.vb, 1e6) };   // ضربات الطبقة الحالية، وكم منها بمكافأة (العِرق أو التوقيت)
@@ -1213,7 +1217,8 @@ function digSkip_(g, G) { let n = 0; while (!digLeft_(g, G) && n < 50) { G.depth
 function digState_(g, D) {
   const G = D.g[g], blocks = [];
   for (let i = 0; i < DIG_BLOCKS; i++) { const b = digBlock_(g, G.depth, i); blocks.push({ t: b.t, hp: b.hp, dmg: Math.min(b.hp, G.dmg[i]), can: PICKS[G.pick].breaks.indexOf(b.t) >= 0 }); }
-  return { depth: G.depth, pick: G.pick, blocks: blocks, loot: G.loot, samples: G.samples, vu: G.vu, vb: G.vb };
+  const ore = {}; ["rock", "iron", "ice"].forEach(k => { ore[k] = G.loot[k] - ORE_PER * G.ref[k]; });
+  return { depth: G.depth, pick: G.pick, blocks: blocks, loot: G.loot, ore: ore, ref: G.ref, samples: G.samples, vu: G.vu, vb: G.vb };
 }
 // المكافأة: ١ العِرق اللامع (×٢) على كتلة غير الثرى والصخرة الكبيرة، و١ أو ٢ على الصخرة الكبيرة (الأخضر ×٢، الذهبي ×٣).
 // ولا تزيد ضربات المكافأة على نصف ضربات الطبقة (مجموعها، لا كل دفعة وحدها)، فالنتيجة لا تتغيّر بتقسيم الدفعات، والصفحة تحسبها مثله.
@@ -1227,6 +1232,14 @@ function digPlay_(type, g, d) {
   if (base_(g).built.indexOf("solar") < 0) return Object.assign(reply(), { ok: false, error: "locked" });
   if (digSkip_(g, G)) write_("dig", D);
   if (type === "djoin") return reply();
+  if (type === "drefine") {   // المصفاة: ٣ خام ← مادة واحدة (كل مادة بزرّها)
+    const k = String(d.mat || "");
+    if (["rock", "iron", "ice"].indexOf(k) < 0) return Object.assign(reply(), { ok: false, error: "bad" });
+    if (G.loot[k] - ORE_PER * G.ref[k] < ORE_PER) return Object.assign(reply(), { ok: false, error: "ore" });
+    G.ref[k]++;
+    write_("dig", D);
+    return reply({ refined: k });
+  }
   if (type === "dpick") {
     const lv = Math.round(Number(d.lv) || 0);
     if (lv !== G.pick + 1 || !PICKS[lv]) return Object.assign(reply(), { ok: false, error: "bad" });
@@ -1258,8 +1271,8 @@ function digPlay_(type, g, d) {
     if (mult > 1) { if (G.vb < Math.ceil(G.vu / 2)) G.vb++; else mult = 1; }
     G.dmg[i] = Math.min(b.hp, G.dmg[i] + P.power * mult);
     if (G.dmg[i] >= b.hp) {   // انكسرت: ما تُسقطه
-      if (b.t === "boulder") { G.loot.rock += 3; got.rock += 3; }
-      else if (b.t === "rock") { const n = digHash_(g + ":" + G.depth + ":" + i + ":drop") < 0.15 ? 2 : 1; G.loot.rock += n; got.rock += n; }
+      if (b.t === "boulder") { G.loot.rock += 2; got.rock += 2; }
+      else if (b.t === "rock") { G.loot.rock += 1; got.rock += 1; }
       else if (b.t === "ice" || b.t === "iron") { G.loot[b.t] += 1; got[b.t] += 1; }
       else if (b.t === "sample") {
         const s = SAMPLES.filter(x => G.samples.indexOf(x) < 0)[0];
@@ -1279,9 +1292,9 @@ function digPlay_(type, g, d) {
 function digReset_(g) {
   const D = digStore_(), G = D.g[g], raw = eco_(g, meteorStore_()).raw, N = cleanDigG_({});
   ["rock", "iron", "ice"].forEach(k => {
-    const net = G.loot[k] - G.used[k];                          // ما أضافه الحفر إلى المخزن
+    const net = G.ref[k] - G.used[k];                           // ما أضافته المصفاة إلى المخزن
     const keep = net > 0 ? net - Math.min(net, Math.max(0, raw[k])) : net;   // ما لا يُزال لأنه صُرف
-    N.used[k] = G.used[k]; N.loot[k] = Math.max(0, G.used[k] + keep);
+    N.used[k] = G.used[k]; N.ref[k] = Math.max(0, G.used[k] + keep); N.loot[k] = ORE_PER * N.ref[k];   // والخام الباقي يُزال
   });
   D.g[g] = N;
   write_("dig", D);
