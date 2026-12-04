@@ -745,6 +745,61 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 .dg-float.big{font-size:22px;color:#c9ffb8}
 @keyframes dgUp{to{transform:translate(50%,-160%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.dg-b.hit svg,.dg-vein path,.dg-float{animation:none}}
+/* ٤ ديسمبر: العوالم، والحرارة، والنفق، والكبسولة، والعربة، والبئر */
+.dg-world{color:#ffd9a0;font-size:12.5px}
+.dg-wall{filter:brightness(calc(1 - var(--deep,0) * .1))}
+.dg-wall.w0{background:linear-gradient(180deg,#3b2c22,#21170f)}
+.dg-wall.w1{background:linear-gradient(180deg,#1d3a4f,#0d1d2b);box-shadow:inset 0 0 0 2px rgba(143,224,255,.25),inset 0 -30px 60px rgba(0,0,0,.45)}
+.dg-wall.w2{background:radial-gradient(circle at 20% 20%,rgba(214,160,255,.35),transparent 40%),radial-gradient(circle at 80% 70%,rgba(143,224,255,.3),transparent 40%),linear-gradient(180deg,#2c1f45,#140d24)}
+.dg-wall.w3{background:linear-gradient(180deg,#4a1f12,#1d0c07);box-shadow:inset 0 0 0 2px rgba(255,150,70,.3),inset 0 -40px 60px rgba(255,90,20,.25)}
+.dg-wall.w4{background:radial-gradient(circle at 70% 25%,rgba(255,201,77,.18),transparent 35%),linear-gradient(180deg,#1f2230,#0b0c12)}
+.dg-wall.quake{box-shadow:inset 0 0 0 3px #ff7a2a,0 0 18px rgba(255,122,42,.6)}
+.dg-wall.goldp{box-shadow:inset 0 0 0 3px #ffc94d,0 0 18px rgba(255,201,77,.55)}
+.dg-wall.shook{animation:dgShook .5s}
+@keyframes dgShook{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(2px,3px)}}
+.dg-heat{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:0 4px;flex-wrap:wrap}
+.dg-heat .hb{flex:1 1 120px;height:9px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+.dg-heat .hb i{display:block;height:100%;background:linear-gradient(90deg,#ffb05a,#ff5a2a);transition:width .2s}
+.dg-heat.full .hb i{animation:tw .5s steps(2) infinite}.dg-heat.full span:first-child{color:#ff9a5a;font-weight:700}
+.dg-heat b{padding:2px 8px;border-radius:9px;background:#ffc94d;color:#2a1a0e;font-size:12px}
+.dg-tuns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dg-tun{display:grid;justify-items:center;gap:3px;padding:8px 4px;border-radius:12px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer}
+.dg-tun svg{width:72px;height:54px}.dg-tun b{font-size:14px}.dg-tun small{font-size:11.5px;color:var(--ink-mut);text-align:center;line-height:1.4}
+.dg-tun:hover,.dg-tun:focus-visible{border-color:#ffc94d}
+.dg-tunsec{outline:2px solid #ffc94d}
+.dg-gift{outline:2px solid #ffc94d;text-align:center}
+.dg-shard{position:absolute;width:7px;height:7px;margin:-3px;border-radius:1px;pointer-events:none;z-index:2;animation:dgShard .55s ease-out forwards;clip-path:polygon(50% 0,100% 60%,30% 100%,0 40%)}
+@keyframes dgShard{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rt));opacity:0}}
+.dg-crk{position:absolute;pointer-events:none;aspect-ratio:1/1;z-index:1}.dg-crk svg{width:100%;height:100%}
+.dg-grain{position:fixed;width:10px;height:10px;margin:-5px;border-radius:50%;box-shadow:0 0 6px rgba(255,255,255,.6);pointer-events:none;z-index:60;transition:transform .7s cubic-bezier(.4,-.2,.6,1),opacity .7s}
+.dg-cartrow{display:flex;align-items:center;gap:12px;padding:0 4px}
+.dg-cartrow small{flex:1;font-size:12.5px;color:var(--ink-mut);line-height:1.5}
+.dg-cart{position:relative;width:110px;height:64px;flex:none;border:0;padding:0;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.dg-cart svg{width:100%;height:100%;display:block}
+.dg-cart .ore{transform-origin:0 54px;transform:translateY(calc((1 - var(--fill,0)) * 30px));transition:transform .4s}
+.dg-cart.full svg{filter:drop-shadow(0 0 6px #ffc94d)}
+.dg-cart.bump svg{animation:dgHit .2s}
+.dg-cart .ring{position:absolute;inset:auto 10% -6px;height:5px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden}
+.dg-cart .ring::after{content:"";position:absolute;inset:0;width:0;background:#ffc94d}
+.dg-cart.hold .ring::after{width:100%;transition:width .7s linear}
+.dg-cart.go svg{transition:transform .6s ease-in,opacity .6s;transform:translateY(-60px) scale(.8);opacity:0}
+.dg-wbar{display:block;height:12px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.dg-wbar i{display:block;height:100%;background:linear-gradient(90deg,#8fe0ff,#d6a0ff,#ffc94d)}
+.dg-ban{position:sticky;top:60px;z-index:5;margin:0 auto 6px;padding:12px 16px;border-radius:14px;text-align:center;font-family:var(--f-display);font-size:24px;color:#fff3c4;background:rgba(20,12,6,.85);box-shadow:0 0 0 2px #ffc94d,0 10px 30px rgba(0,0,0,.5);animation:dgBan 3.2s forwards}
+.dg-ban.well{box-shadow:0 0 0 2px #d6a0ff,0 10px 30px rgba(0,0,0,.5)}
+@keyframes dgBan{0%{opacity:0;transform:scale(.8)}10%{opacity:1;transform:scale(1.04)}18%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
+.dg-capov{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(5,6,12,.72);cursor:pointer}
+.dg-capbox{width:min(340px,88vw);display:grid;justify-items:center;gap:8px;padding:18px 16px;border-radius:20px;background:#1a1410;box-shadow:0 0 0 2px #e0a53a,0 20px 50px rgba(0,0,0,.6);text-align:center}
+.dg-capbox small{color:#ffd9a0}.dg-capbox .tap{color:var(--ink-mut);font-size:11.5px;visibility:hidden}
+.dg-capbox .cap{position:relative;width:130px;height:130px}.dg-capbox .cap svg{width:100%;height:100%;position:relative;z-index:1}
+.dg-capbox .glow{position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,140,.9),rgba(255,201,77,0) 65%);opacity:0}
+.dg-capbox b{font-family:var(--f-display);font-weight:400;font-size:26px;color:#fff3c4;min-height:1em}.dg-capbox p{margin:0;line-height:1.7;font-size:15px}
+.dg-capov.shake .cap svg{animation:dgCapSh .15s infinite}
+@keyframes dgCapSh{25%{transform:rotate(-7deg) translateX(-3px)}75%{transform:rotate(7deg) translateX(3px)}}
+.dg-capov.open .glow{animation:dgGlow 1.2s ease-out forwards}.dg-capov.open .cap svg{animation:dgCapOp .5s ease-out forwards}.dg-capov.open .tap{visibility:visible}
+@keyframes dgGlow{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:.55;transform:scale(1.1)}}
+@keyframes dgCapOp{50%{transform:scale(1.25)}100%{transform:scale(.9);opacity:.85}}
+@media (prefers-reduced-motion:reduce){.dg-wall.shook,.dg-ban,.dg-capov.shake .cap svg,.dg-capov.open .cap svg,.dg-heat.full .hb i{animation:none}.dg-capov.open .glow{animation:none;opacity:.6}}
 .dg-sec{padding:12px 14px;display:grid;gap:8px}.dg-sec h3{margin:0;font-size:16px}
 .dg-ore{display:grid;gap:6px}.dg-orow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05)}
 .dg-orow span{flex:1;display:inline-flex;align-items:center;gap:6px;font-size:14px}.dg-orow svg{width:18px;height:18px}
@@ -2888,7 +2943,7 @@ function gotPublic(d) {
   if (d.bases) CONFIG.groups.forEach(g => { if (d.bases[g.id] && !pendingBase[g.id]) bases[g.id] = normBase(g, d.bases[g.id]); });
   if (d.recipes && typeof d.recipes === "object") RECIPES = d.recipes;
   if (d.fees && typeof d.fees === "object") FEES = d.fees;
-  if (d.dig && typeof d.dig === "object") DIGPUB = d.dig;
+  if (d.dig && typeof d.dig === "object") { DIGPUB = d.dig; dgWellCheck(); }
   if (d.matVal && typeof d.matVal === "object") MATVAL = d.matVal;
   if (d.eco && typeof d.eco === "object") ECO = d.eco;
   if (d.quiz && typeof d.quiz === "object") QZ = d.quiz;
@@ -2936,7 +2991,30 @@ const PICK_INFO = {
   2: { name: "معول الصقيع", breaks: "الصخر والجليد", power: 1.5, cost: { rock: 12 } },
   3: { name: "معول النيزك", breaks: "الصخر والجليد والحديد", power: 2, cost: { rock: 10, iron: 4, ice: 6 } } };
 const ORE_PER = 3;   // المصفاة: ٣ خام ← مادة واحدة
-const DIG_T = { rock: "صخر", ice: "جليد", iron: "حديد ونيكل", soil: "تراب", sample: "عيّنة نادرة", boulder: "صخرة كبيرة" };
+const DIG_T = { rock: "صخر", ice: "جليد", iron: "حديد ونيكل", soil: "تراب", sample: "عيّنة نادرة", boulder: "صخرة كبيرة", capsule: "كبسولة كنز" };
+/* ٤ ديسمبر («كل الأفكار»): عوالم تحت الأرض، والضربة الحيّة، وعربة المنجم، وحرارة المعول، واختيار النفق، وكبسولات الكنز، وبئر الفصل */
+// عوالم تحت الأرض: كل ١٠ أمتار لون جديد وشاشة «دخلتم …!» (في الصفحة فقط)، ثم تتكرّر بألوان أعمق
+const DG_WORLDS = ["سطح الفوّهة", "كهف الجليد", "كهف البلّورات", "طبقة الحديد المتوهّج", "طبقة النيازك القديمة"];
+const dgWorld = d => { const k = Math.floor((+d || 0) / 10); return { k, i: k % 5, deep: Math.floor(k / 5), name: DG_WORLDS[k % 5] + (k >= 5 ? ` (${ar(Math.floor(k / 5) + 1)})` : "") }; };
+// الأنفاق: تُختار مرة كل ٥ أمتار (قبل أول ضربة فيها)
+const DG_TUN = { 1: ["نفق الصخر", "صخر أكثر"], 2: ["نفق الجليد", "جليد أكثر (يكسره معول الصقيع)"], 3: ["نفق الكبسولات", "كبسولتان بدل واحدة، وتراب أكثر"] };
+// كبسولة «فارغة… لكن فيها معلومة»: معلومات علمية بسيطة صحيحة (عددها CAP_FACTS_N في السكربت = ١٢)
+const CAP_FACTS = [
+  "لا هواء على القمر ولا ريح، فآثار الأقدام عليه تبقى زمنًا طويلًا جدًّا.",
+  "الحديد في النيازك يكون غالبًا مخلوطًا بالنيكل، ولهذا نسمّيه «حديد ونيكل».",
+  "في فوّهات القمر المظلمة قرب قطبيه جليد لا تصله الشمس أبدًا.",
+  "المريخ أحمر لأن في تربته صدأ الحديد (أكسيد الحديد).",
+  "الماس من أقسى المواد في الطبيعة، وهو مصنوع من الكربون.",
+  "كلما نزلنا في المناجم العميقة تحت الأرض زادت الحرارة.",
+  "البازلت صخر يتكوّن حين تبرد الحمم البركانية.",
+  "الأوبسيديان زجاج طبيعي يتكوّن حين تبرد الحمم بسرعة كبيرة.",
+  "أكبر نيزك وُجد على الأرض اسمه «هوبا» في ناميبيا، ووزنه نحو ٦٠ طنًّا.",
+  "الكوارتز من أكثر المعادن انتشارًا في قشرة الأرض.",
+  "الصخور الرسوبية تتكوّن من طبقات تتراكم فوق بعضها زمنًا طويلًا.",
+  "الجاذبية على القمر نحو سدس جاذبية الأرض، فالقفزة هناك أعلى بكثير." ];
+// بئر الفصل: حدث مع كل مرحلة (كل ٤٠ مترًا من مجموع الأعماق)
+const WELL_EVENTS = ["انفتح كهف البلّورات العظيم!", "وجدتم نهرًا جليديًّا تحت الأرض!", "ظهر عِرق حديد عملاق!", "وصلتم إلى قاعة النيازك القديمة!", "انفتح كهف الكوارتز المضيء!", "انكشفت طبقة الصخور الحارّة!"];
+let dgWellSt = null, dgCapSeen = {}, dgGoldEnd = 0, dgCapOv = null, dgCartT = 0;
 // «الصخرة الكبيرة»: مؤشّر يتحرّك بسرعة ثابتة ذهابًا وإيابًا (دورة كاملة في ثانيتين). الذهبي ×٣ وعرضه ١٥٪ (نحو ١٥٠ مللي ثانية)،
 // والأخضر ×٢ وعرضه ٤٠٪. يُحسب من موضع المؤشّر المرسوم أمام الطفل
 const dgNeedle = now => { const x = (now / 2000) % 1; return x < .5 ? 2 * x : 2 - 2 * x; };
@@ -2944,18 +3022,22 @@ const dgZone = p => { const d = Math.abs(p - .5); return d < .075 ? 2 : d < .2 ?
 // المضاعف كما يحسبه السكربت: العِرق ×٢ (لا على التراب والصخرة الكبيرة)، وعلى الصخرة الكبيرة الأخضر ×٢ والذهبي ×٣.
 // ولا تزيد ضربات المكافأة على نصف ضربات الطبقة كلها (الصفحة والسكربت يحسبانها معًا)
 const dgMult = (t, v) => t === "boulder" ? (v === 2 ? 3 : v === 1 ? 2 : 1) : v === 1 && t !== "soil" ? 2 : 1;
-function dgApply(S, i, v) {   // ضربة واحدة على حالة: تُرجع المضاعف الذي حُسب (٠ إن لم تُحسب)
+// v = ٣: ضربة الزلزال (حين تمتلئ حرارة المعول، لا على الصخرة الكبيرة) تكسر الكتلة كلها وتُرجع ٤. gf: المعول الذهبي ×٢
+const dgQuakeReady = S => S && (+S.heat || 0) >= (+S.quake || 40);
+function dgApply(S, i, v, gf) {   // ضربة واحدة على حالة: تُرجع المضاعف الذي حُسب (٠ إن لم تُحسب)
   const b = S.blocks[i]; if (!b || !b.can || b.dmg >= b.hp) return 0;
-  S.vu = (+S.vu || 0) + 1; S.vb = +S.vb || 0;
-  let m = dgMult(b.t, v);
+  S.vu = (+S.vu || 0) + 1; S.vb = +S.vb || 0; S.tunAsk = false;
+  if (v === 3 && dgQuakeReady(S) && b.t !== "boulder") { b.dmg = b.hp; S.heat = 0; return 4; }
+  let m = dgMult(b.t, v === 3 ? 0 : v);
   if (m > 1) { if (S.vb < Math.ceil(S.vu / 2)) S.vb++; else m = 1; }
-  b.dmg = Math.min(b.hp, b.dmg + PICK_INFO[S.pick].power * m);
+  b.dmg = Math.min(b.hp, b.dmg + PICK_INFO[S.pick].power * m * (gf ? 2 : 1));
+  S.heat = Math.min(+S.quake || 40, (+S.heat || 0) + 1);
   return m;
 }
 function dgRebuild() {
   if (!DGS) { DG = null; return; }
   DG = JSON.parse(JSON.stringify(DGS));
-  (dgFly || []).concat(dgQ).forEach(h => { if (h.g === dgGroup && h.d === DG.depth) dgApply(DG, h.i, h.v); });
+  (dgFly || []).concat(dgQ).forEach(h => { if (h.g === dgGroup && h.d === DG.depth) dgApply(DG, h.i, h.v, h.gf); });
 }
 const dgLive = S => S.blocks.some(b => b.can && b.dmg < b.hp);
 // عيّنات للجمع فقط، ومع كل واحدة معلومة
@@ -2970,17 +3052,19 @@ function pickSVG(lv) {
   return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M23 14l3 0 4 30-3 1z" fill="#8a5a33" stroke="#3b2414" stroke-width="1"/>
     <path d="M6 16c8-9 28-9 36 0-9-4-27-4-36 0z" fill="${head}" stroke="#1d2030" stroke-width="1.6"/>${lv > 1 ? `<circle cx="24" cy="12" r="2.4" fill="#fff" opacity=".8"/>` : ""}${lv > 2 ? `<path d="M10 14l-3-3M38 14l3-3" stroke="#fff3b0" stroke-width="2" stroke-linecap="round"/>` : ""}</svg>`;
 }
+const DG_COL = { rock: ["#c9cfdc", "#8e96a8", "#5b6274"], ice: ["#e9fbff", "#8fe0ff", "#3d8fb8"], iron: ["#e3e8f2", "#9ba6ba", "#4c5566"],
+  soil: ["#a8805c", "#7a5638", "#4d3420"], sample: ["#fff1c9", "#d9b36a", "#7c5a2a"], boulder: ["#e2d2bd", "#a48b72", "#5e4a38"], capsule: ["#fff4d0", "#e0a53a", "#7a4b12"] };
 // رسم الكتلة: شكل هندسي بلون مادتها، والشقوق تزيد مع الضرر
 function digBlockSVG(b, i) {
   const id = "db" + (uid++), f = b.hp ? Math.min(1, b.dmg / b.hp) : 0, n = Math.ceil(f * 6);
-  const C = { rock: ["#c9cfdc", "#8e96a8", "#5b6274"], ice: ["#e9fbff", "#8fe0ff", "#3d8fb8"], iron: ["#e3e8f2", "#9ba6ba", "#4c5566"],
-    soil: ["#a8805c", "#7a5638", "#4d3420"], sample: ["#fff1c9", "#d9b36a", "#7c5a2a"], boulder: ["#e2d2bd", "#a48b72", "#5e4a38"] }[b.t] || ["#999", "#777", "#555"];
-  const shape = b.t === "boulder" ? "M50 4 C78 4 96 22 96 50 C96 80 76 96 50 96 C22 96 4 78 4 50 C4 22 24 4 50 4Z" : ["M8 20 L30 6 L72 8 L94 28 L92 74 L70 94 L26 92 L6 70Z", "M10 14 L60 6 L94 24 L90 82 L48 96 L8 78Z", "M6 30 L28 8 L80 10 L96 46 L84 90 L22 94 L4 64Z", "M12 10 L88 12 L96 58 L74 94 L18 90 L4 50Z"][i % 4];
+  const C = DG_COL[b.t] || ["#999", "#777", "#555"];
+  const shape = b.t === "capsule" ? "M30 12 H70 C88 12 94 30 94 50 C94 70 88 88 70 88 H30 C12 88 6 70 6 50 C6 30 12 12 30 12Z" : b.t === "boulder" ? "M50 4 C78 4 96 22 96 50 C96 80 76 96 50 96 C22 96 4 78 4 50 C4 22 24 4 50 4Z" : ["M8 20 L30 6 L72 8 L94 28 L92 74 L70 94 L26 92 L6 70Z", "M10 14 L60 6 L94 24 L90 82 L48 96 L8 78Z", "M6 30 L28 8 L80 10 L96 46 L84 90 L22 94 L4 64Z", "M12 10 L88 12 L96 58 L74 94 L18 90 L4 50Z"][i % 4];
   const cr = ["M50 50 L30 24", "M50 50 L78 34", "M50 50 L70 80", "M50 50 L24 70", "M50 50 L52 14", "M50 50 L88 60"].slice(0, n);
   const deco = b.t === "ice" ? '<path d="M50 22v56M26 36l48 28M26 64l48-28" stroke="#fff" stroke-width="3" opacity=".55"/>'
     : b.t === "iron" ? '<path d="M18 40 L82 28M22 62 L78 54M30 80 L70 74" stroke="#ffb05a" stroke-width="3" opacity=".7"/><path d="M24 30 L46 26" stroke="#fff" stroke-width="2" opacity=".6"/>'
     : b.t === "soil" ? '<circle cx="30" cy="40" r="4" fill="#5b3d26"/><circle cx="64" cy="34" r="3" fill="#5b3d26"/><circle cx="56" cy="66" r="5" fill="#5b3d26"/><circle cx="34" cy="72" r="3" fill="#5b3d26"/>'
     : b.t === "boulder" ? '<circle cx="50" cy="50" r="40" fill="none" stroke="#ffc94d" stroke-width="2.5" stroke-dasharray="6 6" opacity=".8"/><path d="M26 40 L44 32 L48 46Z M60 64 L78 58 L70 76Z" fill="#fff" opacity=".25"/>'
+    : b.t === "capsule" ? '<path d="M50 12v76" stroke="#7a4b12" stroke-width="5"/><path d="M50 12v76" stroke="#ffe7a0" stroke-width="1.6"/><circle cx="30" cy="34" r="3.2" fill="#7a4b12"/><circle cx="30" cy="66" r="3.2" fill="#7a4b12"/><circle cx="70" cy="34" r="3.2" fill="#7a4b12"/><circle cx="70" cy="66" r="3.2" fill="#7a4b12"/><path d="M72 22 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3z" fill="#fffbe0"/><path d="M18 26 C24 18 34 16 42 16" stroke="#fff" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/>'
     : b.t === "sample" ? '<path d="M50 30 L64 50 L50 72 L36 50Z" fill="#ffe08a" stroke="#fff7d6" stroke-width="2"/><path d="M50 22v-8M72 40l7-4M28 40l-7-4" stroke="#fff3b0" stroke-width="2.4" stroke-linecap="round"/>'
     : '<path d="M20 34 L44 28 L50 44Z M60 60 L80 56 L74 76Z" fill="#fff" opacity=".22"/>';
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".55" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient></defs>
@@ -3016,12 +3100,21 @@ function renderDG() {
   const off = dgOff();
   dgSig = dgSigOf();
   const L = DG.loot || {}, board = CONFIG.groups.map(x => [x, +(DIGPUB.depth || {})[x.id] || 0]).sort((a, b) => b[1] - a[1]);
-  game.innerHTML = `<div class="panel dg-top"><span class="emb">${embSVG(embOf(g))}</span><span class="t"><b>حفريات ${esc(g.name)}</b><small class="sub">${esc(P.name)}: يكسر ${esc(P.breaks)}</small></span>
+  const W = dgWorld(DG.depth), heat = Math.min(1, (+DG.heat || 0) / (+DG.quake || 40));
+  game.innerHTML = `<div class="panel dg-top"><span class="emb">${embSVG(embOf(g))}</span><span class="t"><b>حفريات ${esc(g.name)}</b><small class="sub">${esc(P.name)}: يكسر ${esc(P.breaks)}</small>
+      <small class="dg-world">${esc(W.name)}${DG.tun ? ` · ${esc(DG_TUN[DG.tun][0])}` : ""}</small></span>
       <span class="dg-depth" aria-live="polite">${ar(DG.depth)}<small>متر في العمق</small></span></div>
     <div class="dg-state ${off || dgNet ? "off" : ""}" id="dgState" aria-live="polite">${dgStateText()}</div>
-    ${off ? "" : `<details class="dg-how"><summary>كيف نلعب؟</summary><p>اضربوا الكتل حتى تنكسر. العِرق اللامع ⚡ يضاعف الضربة. «الصخرة الكبيرة»: اضربوها حين يكون المؤشّر في الذهبي (×٣) أو الأخضر (×٢). اكسروا كل ما يكسره معولكم فتنزلوا مترًا، وكلما نزلتم صارت الصخور أصلب. الجليد والحديد يحتاجان معولًا أقوى.</p></details>`}
-    <div class="dg-wall ${off ? "off" : ""}" id="dgWall">${DG.blocks.map((b, i) => `<button class="dg-b ${!b.can && b.dmg < b.hp ? "lock" : ""}" type="button" data-db="${i}" aria-label="${dgLabel(b)}" ${off || b.dmg >= b.hp ? "disabled" : ""} ${!b.can ? 'aria-disabled="true"' : ""}>${digBlockSVG(b, i)}
+    ${off ? "" : `<details class="dg-how"><summary>كيف نلعب؟</summary><p>اضربوا الكتل حتى تنكسر. العِرق اللامع ⚡ يضاعف الضربة. «الصخرة الكبيرة»: اضربوها حين يكون المؤشّر في الذهبي (×٣) أو الأخضر (×٢). اكسروا كل ما يكسره معولكم فتنزلوا مترًا، وكلما نزلتم صارت الصخور أصلب. الجليد والحديد يحتاجان معولًا أقوى.</p>
+      <p>كل ضربة تسخّن المعول، وحين يمتلئ عدّاد الحرارة تصير ضربتكم التالية «زلزالًا» يكسر الكتلة كلها. وفي كل ٥ أمتار كبسولة كنز ذهبية: اكسروها وانظروا ما فيها! وكل ٥ أمتار تختارون نفقًا. والخام يتجمّع في عربة المنجم: اضغطوا عليها مطوّلًا لتدفعوها إلى المصفاة. وكل المجموعات تحفر معًا «بئر الفصل».</p></details>`}
+    ${DG.gift > 0 && !off ? `<div class="panel dg-sec dg-gift"><h3>كبسولة هدية من «بئر الفصل»${DG.gift > 1 ? ` (${ar(DG.gift)})` : ""}</h3><button class="btn gold" type="button" data-dcap>افتحوا الكبسولة</button></div>` : ""}
+    ${DG.tunAsk && !off ? `<div class="panel dg-sec dg-tunsec"><h3>اختاروا نفقكم للأمتار الخمسة القادمة</h3><div class="dg-tuns">${[1, 3, 2].map(t => `<button class="dg-tun" type="button" data-dtun="${t}">${dgTunSVG(t)}<b>${esc(DG_TUN[t][0])}</b><small>${esc(DG_TUN[t][1])}</small></button>`).join("")}</div>
+      <small class="sub">أو اضربوا الجدار مباشرة فتمضوا في الطريق العادي.</small></div>` : ""}
+    <div class="dg-heat ${heat >= 1 ? "full" : ""}" id="dgHeat"><span>حرارة المعول</span><span class="hb"><i style="width:${Math.round(100 * heat)}%"></i></span><b id="dgGold" ${dgGoldEnd > Date.now() ? "" : "hidden"}>معول ذهبي ×٢</b></div>
+    <div class="dg-wall w${W.i} ${off ? "off" : ""} ${heat >= 1 && !off ? "quake" : ""}" id="dgWall" style="--deep:${Math.min(3, W.deep)}">${DG.blocks.map((b, i) => `<button class="dg-b ${!b.can && b.dmg < b.hp ? "lock" : ""}" type="button" data-db="${i}" aria-label="${dgLabel(b)}" ${off || b.dmg >= b.hp ? "disabled" : ""} ${!b.can ? 'aria-disabled="true"' : ""}>${digBlockSVG(b, i)}
         ${b.dmg >= b.hp ? `<span class="gone">انكسرت ✓</span>` : !b.can ? `<span class="hard">${esc(DIG_T[b.t])}: أصلب من معولكم 🔒</span>` : `${b.t === "boulder" && !off ? `<span class="dg-gauge" aria-hidden="true"><i class="z2"></i><i class="z3"></i><b class="ndl"></b></span><span class="dg-tag">اضربوا في الذهبي!</span>` : ""}<span class="bar"><i style="width:${Math.round(100 * b.dmg / b.hp)}%"></i></span>`}</button>`).join("")}</div>
+    <div class="dg-cartrow"><button class="dg-cart" id="dgCart" type="button" style="--fill:${dgCartFill()}" aria-label="عربة المنجم: اضغطوا عليها مطوّلًا لتدفعوها إلى المصفاة">${DG_CART_SVG}<span class="ring"></span></button>
+      <small id="dgCartTxt">${dgCartText()}</small></div>
     <div class="panel dg-sec"><h3>الخام والمصفاة</h3><small class="sub">الحفر يعطي خامًا. كل ${ar(ORE_PER)} خام تُنقّى في المصفاة إلى مادة واحدة تذهب إلى مخزن القاعدة للبناء (لا تُباع).</small>
       <div class="dg-ore">${["rock", "ice", "iron"].map(k => { const o = +((DG.ore || {})[k]) || 0;
         return `<div class="dg-orow"><span>${MAT[k].svg}<b>خام ${MAT[k].name}: ${ar(o)}</b></span><button class="buy" type="button" data-dref="${k}" ${o >= ORE_PER ? "" : "disabled"}>نقّوا ${ar(ORE_PER)} ← ${ar(1)} ${MAT[k].name}</button></div>`; }).join("")}</div>
@@ -3033,18 +3126,21 @@ function renderDG() {
     <div class="panel dg-sec"><h3>خزانة العيّنات (${ar(DG.samples.length)} من ${ar(SAMPLE_KEYS.length)})</h3><small class="sub">عيّنة نادرة كل ١٠ أمتار، للجمع.</small>
       <div class="dg-samples">${SAMPLE_KEYS.map(k => { const S = SAMPLE_INFO[k], has = DG.samples.includes(k);
         return `<button class="dg-smp ${has ? "" : "no"}" type="button" ${has ? "" : "disabled"}><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L34 14 L32 32 L16 37 L6 24 L9 10Z" fill="${has ? S[1] : "#2a2f3d"}" stroke="${has ? "#fff" : "#555"}" stroke-width="1.5"/>${has ? '<path d="M14 14 L22 12 L20 20Z" fill="#fff" opacity=".35"/>' : '<text x="20" y="25" text-anchor="middle" font-size="13" fill="#888">؟</text>'}</svg>${has ? esc(S[0]) : "؟"}</button>`; }).join("")}</div></div>
+    ${dgWellHTML()}
     <div class="panel dg-sec"><h3>أعمق مجموعة</h3><div class="dg-board">${board.map(([x, d]) => `<div><span class="emb" style="--g:${x.color}">${embSVG(embOf(x))}</span>${esc(x.name)}<b>${ar(d)} م</b></div>`).join("")}</div></div>
     <p style="text-align:center"><button class="btn" type="button" data-dgback>رجوع</button></p>`;
   dgVeinPlace(true);
   dgStartLoop();
 }
 const dgOff = () => !DIGPUB.open ? "الحفريات مغلقة الآن. سيفتحها المعلّم." : DIGPUB.paused || dgErr === "paused" ? "توقّف مؤقت (صلاة أو درس). نكمل بعده إن شاء الله." : "";
-const dgStateText = () => dgOff() || (dgNet === "slow" ? "الاتصال بطيء قليلًا… ضرباتكم محفوظة، وسنرسلها وحدها." : dgNet === "fast" ? "مهلًا! الضربات أسرع مما يتّسع له الحفّار، نرسلها بعد لحظة." : "اضربوا الكتل! العِرق اللامع ⚡ يضاعف الضربة.");
+const dgStateText = () => dgOff() || (dgNet === "slow" ? "الاتصال بطيء قليلًا… ضرباتكم محفوظة، وسنرسلها وحدها." : dgNet === "fast" ? "مهلًا! الضربات أسرع مما يتّسع له الحفّار، نرسلها بعد لحظة."
+  : DG && dgQuakeReady(DG) ? "المعول ساخن! ضربتكم التالية زلزال يكسر الكتلة كلها (إلا الصخرة الكبيرة)."
+  : dgGoldEnd > Date.now() ? `معول ذهبي! ضرباتكم أقوى مرّتين، بقي ${ar(Math.ceil((dgGoldEnd - Date.now()) / 1000))} ثانية.` : "اضربوا الكتل! العِرق اللامع ⚡ يضاعف الضربة.");
 const dgLabel = b => `${esc(DIG_T[b.t])}${b.dmg >= b.hp ? "، انكسرت" : b.can ? `، ${ar(Math.round(100 * b.dmg / b.hp))}٪` : "، أصلب من معولكم"}`;
 // يُعاد رسم الشاشة كلها فقط إن تغيّر ما فيها (العمق، المعول، كتلة انكسرت، المخزن…)، وإلا تُحدَّث الأشرطة في مكانها
 function dgSigOf() {
   if (!DG) return "";
-  return JSON.stringify([dgGroup, DG.depth, DG.pick, dgOff(), dgErr, DG.blocks.map(b => [b.t, b.can, b.dmg >= b.hp]), DG.samples, DG.loot, DG.ore, DIGPUB.depth, invOf(dgGroup)]);
+  return JSON.stringify([dgGroup, DG.depth, DG.pick, dgOff(), dgErr, DG.blocks.map(b => [b.t, b.can, b.dmg >= b.hp]), DG.samples, DG.loot, DG.ore, DIGPUB.depth, invOf(dgGroup), DG.tun, !!DG.tunAsk, DG.gift, (DIGPUB.well || {}).st]);
 }
 function dgPaint() {
   const wall = $("#dgWall"); if (!wall || !DG) return;
@@ -3057,6 +3153,137 @@ function dgPaint() {
     btn.setAttribute("aria-label", dgLabel(b));
   });
   const st = $("#dgState"); if (st) { st.textContent = dgStateText(); st.classList.toggle("off", !!(dgOff() || dgNet)); }
+  dgPaintHeat();
+}
+// حرارة المعول والمعول الذهبي: يُحدَّثان في مكانهما
+function dgPaintHeat() {
+  const h = $("#dgHeat"), wall = $("#dgWall"); if (!h || !DG) return;
+  const f = Math.min(1, (+DG.heat || 0) / (+DG.quake || 40)), full = f >= 1 && !dgOff();
+  h.querySelector(".hb i").style.width = Math.round(100 * f) + "%"; h.classList.toggle("full", full);
+  if (wall) wall.classList.toggle("quake", full);
+  const gd = $("#dgGold"), left = dgGoldEnd - Date.now();
+  if (gd) { gd.hidden = left <= 0; if (left > 0) gd.textContent = `معول ذهبي ×٢ · ${ar(Math.ceil(left / 1000))}`; }
+  if (wall) wall.classList.toggle("goldp", left > 0);
+}
+setInterval(() => { if (view === "dig" && DG) { dgPaintHeat(); const st = $("#dgState"); if (st && dgGoldEnd > Date.now() - 1500) st.textContent = dgStateText(); } }, 500);
+// رسم النفق: فتحة قوس بلون مادتها (لا ذوات أرواح)
+function dgTunSVG(t) {
+  const c = { 1: ["#c9cfdc", "#5b6274"], 2: ["#e9fbff", "#3d8fb8"], 3: ["#fff4d0", "#e0a53a"] }[t];
+  return `<svg viewBox="0 0 80 60" aria-hidden="true"><rect x="2" y="2" width="76" height="56" rx="10" fill="#3b2c22"/><path d="M14 58 V30 C14 12 66 12 66 30 V58Z" fill="#0d0907" stroke="${c[0]}" stroke-width="4"/>
+    <path d="M24 58 L34 40 L46 40 L56 58Z" fill="${c[1]}" opacity=".55"/>${t === 3 ? '<rect x="31" y="30" width="18" height="11" rx="5.5" fill="#e0a53a" stroke="#fff4d0" stroke-width="1.5"/>' : t === 2 ? '<path d="M40 26 v14 M33 30 l14 6 M33 36 l14 -6" stroke="#e9fbff" stroke-width="2"/>' : '<path d="M32 34 l8 -5 l9 4 l-3 7 l-11 1z" fill="#c9cfdc"/>'}</svg>`;
+}
+// عربة المنجم: تمتلئ بما في المصفاة من خام (١٢ خامًا = ممتلئة)، وتُدفع بلمسة طويلة فتنقّي كل ما فيها
+const dgOreSum = () => DG ? ["rock", "ice", "iron"].reduce((a, k) => a + (+((DG.ore || {})[k]) || 0), 0) : 0;
+const dgCartFill = () => Math.min(1, dgOreSum() / 12).toFixed(2);
+const dgCartText = () => { const n = dgOreSum(); return n >= ORE_PER ? `في العربة ${ar(n)} خام. اضغطوا عليها مطوّلًا لتدفعوها إلى المصفاة.` : n ? `في العربة ${ar(n)} خام. اجمعوا ${ar(ORE_PER)} على الأقل من مادة واحدة.` : "عربة المنجم فارغة: اكسروا الكتل فيطير خامها إليها."; };
+const DG_CART_SVG = `<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M8 22 H112 L100 54 H20Z" fill="#6b4a2e" stroke="#2a1a0e" stroke-width="3"/>
+  <clipPath id="dgcc"><path d="M10 24 H110 L99 52 H21Z"/></clipPath><g clip-path="url(#dgcc)"><rect class="ore" x="0" y="24" width="120" height="30" fill="#c9cfdc"/>
+  <circle cx="30" cy="30" r="6" fill="#8fe0ff"/><circle cx="52" cy="27" r="7" fill="#8e96a8"/><circle cx="74" cy="31" r="6" fill="#ffb05a"/><circle cx="92" cy="28" r="6" fill="#c9cfdc"/></g>
+  <path d="M8 22 H112" stroke="#d9a86a" stroke-width="3"/><circle cx="34" cy="60" r="8" fill="#2a2f3d" stroke="#9aa3b5" stroke-width="3"/><circle cx="86" cy="60" r="8" fill="#2a2f3d" stroke="#9aa3b5" stroke-width="3"/></svg>`;
+function dgPaintCart() {
+  const c = $("#dgCart"), t = $("#dgCartTxt"); if (!c) return;
+  c.style.setProperty("--fill", dgCartFill()); c.classList.toggle("full", dgOreSum() >= ORE_PER); if (t) t.textContent = dgCartText();
+}
+// بئر الفصل: كل المجموعات تحفر بئرًا واحدًا
+function dgWellHTML() {
+  const w = DIGPUB.well; if (!w) return "";
+  const step = +w.step || 40, base = (+w.st || 0) * step, f = Math.min(1, Math.max(0, ((+w.sum || 0) - base) / step));
+  return `<div class="panel dg-sec dg-well"><h3>بئر الفصل</h3><small class="sub">كل المجموعات تحفر معًا: مجموع أعماقكم ${ar(+w.sum || 0)} م. عند ${ar(base + step)} م ينكشف شيء جديد، ومعه كبسولة هدية لكل مجموعة.</small>
+    <span class="dg-wbar"><i style="width:${Math.round(100 * f)}%"></i></span></div>`;
+}
+function dgWellCheck() {
+  const w = DIGPUB && DIGPUB.well; if (!w) return;
+  if (dgWellSt === null) { dgWellSt = +w.st || 0; return; }
+  if ((+w.st || 0) > dgWellSt) {
+    dgWellSt = +w.st || 0;
+    const msg = `${WELL_EVENTS[(dgWellSt - 1) % WELL_EVENTS.length]} «بئر الفصل» بلغ ${ar(dgWellSt * (+w.step || 40))} م: كبسولة هدية لكل مجموعة!`;
+    SFX.well(); toast(msg, null, 6000);
+    if (view === "dig") dgBanner(WELL_EVENTS[(dgWellSt - 1) % WELL_EVENTS.length], "well");
+  } else if ((+w.st || 0) < dgWellSt) dgWellSt = +w.st || 0;
+}
+// شاشة «دخلتم …!» فوق الجدار
+function dgBanner(text, kind) {
+  const game = $("#dgGame"); if (!game) return;
+  game.querySelectorAll(".dg-ban").forEach(x => x.remove());
+  const b = document.createElement("div"); b.className = "dg-ban " + (kind || ""); b.setAttribute("role", "status"); b.textContent = text;
+  game.prepend(b); setTimeout(() => b.remove(), 3200);
+}
+// الضربة الحيّة: شظايا تتطاير وشقوق حيث يضرب الطفل، واهتزاز خفيف
+function dgStrike(btn, e, b, m) {
+  if (reduceMotion()) return;
+  const r = btn.getBoundingClientRect(), x = e && e.clientX ? e.clientX - r.left : r.width / 2, y = e && e.clientY ? e.clientY - r.top : r.height / 2;
+  const col = (DG_COL[b.t] || DG_COL.rock)[1], n = m === 4 ? 14 : m > 1 ? 8 : 5;
+  for (let k = 0; k < n; k++) {
+    const s = document.createElement("i"); s.className = "dg-shard"; const a = Math.random() * 6.283, d = (m === 4 ? 70 : 30) + Math.random() * 40;
+    s.style.cssText = `left:${x}px;top:${y}px;background:${col};--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d - 20).toFixed(0)}px;--rt:${(Math.random() * 540 - 270).toFixed(0)}deg`;
+    btn.appendChild(s); setTimeout(() => s.remove(), 600);
+  }
+  const f = Math.min(1, b.dmg / b.hp);
+  if (f < 1) {
+    const ks = btn.querySelectorAll(".dg-crk"); if (ks.length >= 9) ks[0].remove();
+    const c = document.createElement("span"); c.className = "dg-crk"; const sz = 22 + 30 * f;
+    c.style.cssText = `left:${x}px;top:${y}px;width:${sz}%;transform:translate(-50%,-50%) rotate(${Math.floor(Math.random() * 360)}deg)`;
+    c.innerHTML = '<svg viewBox="0 0 40 40"><path d="M20 20 L8 10 M20 20 L33 14 L37 8 M20 20 L26 34 M20 20 L6 27 L2 33" stroke="#1b120c" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M20 20 L8 10 M20 20 L33 14 M20 20 L26 34" stroke="#ffb347" stroke-width="1" fill="none" opacity=".7"/></svg>';
+    btn.appendChild(c);
+  }
+  try { if (navigator.vibrate) navigator.vibrate(m === 4 ? [40, 30, 60] : 12); } catch (er) {}
+}
+// حبّات الخام تطير من الكتلة المكسورة إلى عربة المنجم
+function dgGrains(btn, t) {
+  const cart = $("#dgCart"); if (!cart || reduceMotion()) return;
+  const n = t === "boulder" ? 4 : t === "soil" ? 0 : t === "capsule" ? 6 : 2; if (!n) return;
+  const a = btn.getBoundingClientRect(), c = cart.getBoundingClientRect(), col = (DG_COL[t] || DG_COL.rock)[1];
+  for (let k = 0; k < n; k++) {
+    const g = document.createElement("i"); g.className = "dg-grain";
+    const x0 = a.left + a.width * (.3 + Math.random() * .4), y0 = a.top + a.height * (.3 + Math.random() * .4);
+    g.style.cssText = `left:${x0}px;top:${y0}px;background:${col}`;
+    document.body.appendChild(g);
+    setTimeout(() => { g.style.transform = `translate(${(c.left + c.width / 2 - x0 + (Math.random() * 30 - 15)).toFixed(0)}px,${(c.top + c.height * .45 - y0).toFixed(0)}px) scale(.7)`; g.style.opacity = ".9"; }, 30 + k * 70);
+    setTimeout(() => { g.remove(); cart.classList.remove("bump"); void cart.offsetWidth; cart.classList.add("bump"); }, 760 + k * 70);
+  }
+}
+// كبسولة الكنز: تهتزّ ثم تنفتح، ويراها كل من في المجموعة
+function dgCapText(c) {
+  if (!c) return ["", ""];
+  if (c.k === "ore") return [`خام ${MAT[c.mat].name} ×${ar(c.amt)}!`, "ذهب إلى عربة المنجم."];
+  if (c.k === "gold") return ["معول ذهبي!", "ضرباتكم أقوى مرّتين ٢٠ ثانية. أسرعوا!"];
+  if (c.k === "sample") return [`عيّنة نادرة: ${(SAMPLE_INFO[c.s] || ["؟"])[0]}!`, "دخلت خزانة العيّنات."];
+  return ["فارغة… لكن فيها معلومة:", CAP_FACTS[c.f] || CAP_FACTS[0]];
+}
+function dgCapShow(c, gift) {
+  if (!dgCapOv) {
+    dgCapOv = document.createElement("div"); dgCapOv.className = "dg-capov"; dgCapOv.setAttribute("role", "dialog"); dgCapOv.setAttribute("aria-live", "polite");
+    dgCapOv.addEventListener("click", () => { if (dgCapOv.classList.contains("open")) dgCapClose(); });
+    document.body.appendChild(dgCapOv);
+  }
+  const ov = dgCapOv; clearTimeout(ov._t); clearTimeout(ov._t2);
+  ov.className = "dg-capov shake";
+  ov.innerHTML = `<div class="dg-capbox"><small>${gift || (c && c.gift) ? "كبسولة هدية من «بئر الفصل»" : "كبسولة كنز!"}</small><span class="cap">${digBlockSVG({ t: "capsule", hp: 1, dmg: 0 }, 0)}<i class="glow"></i></span><b></b><p></p><small class="tap">المسوا للإغلاق</small></div>`;
+  SFX.capShake();
+  ov._t = setTimeout(() => { if (c) dgCapReveal(c); else ov._t2 = setTimeout(dgCapClose, 8000); }, 1100);
+}
+function dgCapReveal(c) {
+  const ov = dgCapOv; if (!ov) return dgCapShow(c);
+  clearTimeout(ov._t2); ov._t2 = 0;
+  const [h, p] = dgCapText(c);
+  ov.className = "dg-capov open k-" + c.k; ov.querySelector("b").textContent = h; ov.querySelector("p").textContent = p;
+  if (c.gift) ov.querySelector("small").textContent = "كبسولة هدية من «بئر الفصل»";
+  SFX.capOpen(); if (c.k === "gold") SFX.gold();
+  ov._t = setTimeout(dgCapClose, c.k === "fact" ? 9000 : 5000);
+}
+function dgCapClose() { if (dgCapOv) { clearTimeout(dgCapOv._t); clearTimeout(dgCapOv._t2); dgCapOv.remove(); dgCapOv = null; } }
+// آخر كبسولة فُتحت في المجموعة (من هذا الجهاز أو غيره): تُعرض مرة واحدة لكل جهاز
+function dgCapCheck() {
+  if (!DGS || !dgGroup) return;
+  const L = DGS.last, seen = dgCapSeen[dgGroup];
+  if (!L) { dgCapSeen[dgGroup] = 0; return; }
+  if (seen == null || L.n < seen) { dgCapSeen[dgGroup] = L.n; return; }   // أول تحميل، أو أُعيدت الحفريات
+  if (L.n > seen) {
+    dgCapSeen[dgGroup] = L.n;
+    if (view !== "dig") return;
+    if (dgCapOv && dgCapOv.classList.contains("shake")) { clearTimeout(dgCapOv._t); clearTimeout(dgCapOv._t2); dgCapOv._t2 = 0; dgCapOv._t = setTimeout(() => dgCapReveal(L), 500); }
+    else { dgCapShow(null, L.gift); clearTimeout(dgCapOv._t); dgCapOv._t = setTimeout(() => dgCapReveal(L), 1100); }
+  }
 }
 // العِرق اللامع: يظهر في كتلة يكسرها المعول، ويتنقّل كل ثانيتين ونصف (ولا يتنقّل والطفل يضرب كتلته للتوّ)
 function dgVeinPlace(force) {
@@ -3101,16 +3328,20 @@ function dgTap(e) {
   const now = Date.now(); if (now - dgLastTap < 125) return;   // لا أسرع من ٨ ضربات في الثانية (والسكربت يقبل ١٤ للمجموعة)
   if (dgQ.length >= 150) { dgNet = "slow"; dgPaint(); return; }   // الاتصال مقطوع طويلًا: لا نجمع أكثر
   dgLastTap = now; dgLastI = i;
-  const v = b.t === "boulder" ? dgZone(dgNdlP) : e.target.closest(".dg-vein") ? 1 : 0;
-  const want = dgMult(b.t, v), m = dgApply(DG, i, v);
-  dgQ.push({ g: dgGroup, c: dgCode, d: DG.depth, i, v });
+  const quake = b.t !== "boulder" && dgQuakeReady(DG), gf = dgGoldEnd > now ? 1 : 0;
+  const v = quake ? 3 : b.t === "boulder" ? dgZone(dgNdlP) : e.target.closest(".dg-vein") ? 1 : 0;
+  const want = dgMult(b.t, v === 3 ? 0 : v), m = dgApply(DG, i, v, gf);
+  dgQ.push({ g: dgGroup, c: dgCode, d: DG.depth, i, v, gf });
   btn.classList.remove("hit"); void btn.offsetWidth; btn.classList.add("hit");
+  if (m === 4) { SFX.quake(); dgFx(btn, "زلزال!", true); const w = $("#dgWall"); if (w) { w.classList.remove("shook"); void w.offsetWidth; w.classList.add("shook"); } dgPaintHeat(); }
+  else if (dgQuakeReady(DG)) { dgPaintHeat(); const st = $("#dgState"); if (st) st.textContent = dgStateText(); }
   if (b.t === "boulder") { if (m === 3) SFX.gold(); else if (m === 2) SFX.good(); }
   if (b.t === "boulder") dgFx(btn, m === 3 ? "ممتاز! ×٣" : m === 2 ? "جيد ×٢" : want > 1 ? "ذهبي، لكن ×١ هذه المرة" : "ضربة", m > 1, true);
   else if (v) { dgFx(btn, m > 1 ? "⚡ ×٢" : "⚡ ×١ هذه المرة", m > 1); dgVeinPlace(true); }
   if (b.dmg >= b.hp) {
-    SFX.crack(); btn.innerHTML = digBlockSVG(b, i) + `<span class="gone">انكسرت ✓</span>`; btn.disabled = true; btn.setAttribute("aria-label", dgLabel(b));
-    if (!dgLive(DG)) dgSend(); else dgQueue(400);   // اكتملت الطبقة: تُرسل فورًا ليأتي المتر التالي
+    SFX.crack(); dgGrains(btn, b.t); btn.innerHTML = digBlockSVG(b, i) + `<span class="gone">انكسرت ✓</span>`; btn.disabled = true; btn.setAttribute("aria-label", dgLabel(b));
+    if (b.t === "capsule") { dgCapShow(null); dgSend(); }   // الكبسولة تهتزّ حتى يقول السكربت ما فيها
+    else if (!dgLive(DG)) dgSend(); else dgQueue(400);   // اكتملت الطبقة: تُرسل فورًا ليأتي المتر التالي
   } else {
     if (!(b.t === "boulder" && m > 1)) SFX.dig(b.t);
     const bar = btn.querySelector(".bar i"); if (bar) bar.style.width = Math.round(100 * b.dmg / b.hp) + "%";
@@ -3119,6 +3350,7 @@ function dgTap(e) {
     btn.setAttribute("aria-label", dgLabel(b));
     dgQueue(1800);
   }
+  dgStrike(btn, e, b, m);   // بعد رسم الكتلة، فلا تمحو الشظايا
 }
 // الإرسال على دفعات (كل ثانيتين تقريبًا) حتى لا يزدحم السكربت
 function dgQueue(ms) {
@@ -3134,7 +3366,7 @@ async function dgSend() {
   let n = dgQ.findIndex(h => h.g !== h0.g || h.d !== h0.d || h.c !== h0.c); if (n < 0) n = dgQ.length;
   const fly = dgQ.splice(0, Math.min(60, n)), seq = ++dgReq;
   dgFly = fly; dgHitReq = seq;
-  const body = { type: "dhit", group: h0.g, depth: h0.d, hits: fly.map(h => [h.i, h.v]), seq };
+  const body = { type: "dhit", group: h0.g, depth: h0.d, hits: fly.map(h => h.gf ? [h.i, h.v, 1] : [h.i, h.v]), seq };
   if (canWrite && token && !preview) body.token = token; else body.code = h0.c;
   let d = null;
   dgSending = sheetPost(body);
@@ -3175,10 +3407,11 @@ function dgGot(d, fromHit, seq) {
   if (!fromHit && seq && (dgSending || dgHitReq > seq)) return;
   if (d.error === "busy") { dgNet = "slow"; dgPaint(); return; }
   if (d.eco && dgGroup) ECO[dgGroup] = d.eco;
-  if (d.digPub) DIGPUB = d.digPub;
+  if (d.digPub) { DIGPUB = d.digPub; dgWellCheck(); }
   if (d.error === "paused") DIGPUB.paused = true;
   if (d.error === "closed") DIGPUB.open = false;
-  if (d.dig) DGS = d.dig;
+  const oldDepth = DGS ? DGS.depth : null;
+  if (d.dig) { DGS = d.dig; dgGoldEnd = (+d.dig.goldMs || 0) > 0 ? Date.now() + (+d.dig.goldMs) : 0; }
   dgErr = d.ok ? "" : d.error || "";
   if (dgErr !== "net") dgNet = fromHit && d.ok && d.more > 0 ? "fast" : "";
   if (["stale", "closed", "paused"].includes(dgErr)) dgDrop(dgGroup);
@@ -3197,9 +3430,13 @@ function dgGot(d, fromHit, seq) {
       clearTimeout(dgLayerT);
       if (found.length) dgLayerT = setTimeout(() => { if (view === "dig") toast(msg); }, 4000); else toast(msg);
       SFX.descend();
+      // عالم جديد كل ١٠ أمتار
+      if (oldDepth != null && dgWorld(oldDepth).k !== dgWorld(DG.depth).k) setTimeout(() => { if (view === "dig") { dgBanner(`دخلتم ${dgWorld(DG.depth).name}!`, "world"); SFX.world(); } }, 300);
     }
+    if (d.quakes) SFX.crack();
   }
-  if (view === "dig") { if (dgSigOf() !== dgSig || !$("#dgWall")) renderDG(); else dgPaint(); }
+  if (view === "dig") { if (dgSigOf() !== dgSig || !$("#dgWall")) renderDG(); else dgPaint(); dgPaintCart(); }
+  dgCapCheck();
 }
 // يُرسل ما في الطابور لمجموعته قبل الانتقال إلى مجموعة أخرى (شاشة المعلّم)
 function dgSwitch(g) { dgSend(); dgGroup = g; dgCode = ""; DG = null; DGS = null; dgErr = ""; dgNet = ""; dgSig = ""; }
@@ -3210,6 +3447,18 @@ $("#view-dig").addEventListener("click", async e => {
   if (t.dataset.dgg) { dgSwitch(t.dataset.dgg); renderDG(); return; }
   if (t.hasAttribute("data-dgback")) { if (studentSide()) show("ws"); else { dgSwitch(null); renderDG(); } return; }
   if (t.hasAttribute("data-dgretry")) { DG = null; DGS = null; dgErr = ""; renderDG(); return; }
+  if (t.id === "dgCart") { if (e.detail === 0) dgCartPush(); return; }   // لوحة المفاتيح: Enter يدفع العربة (واللمس بالضغط المطوّل)
+  if (t.dataset.dtun || t.hasAttribute("data-dcap")) {   // اختيار النفق، أو فتح كبسولة الهدية
+    const tun = +t.dataset.dtun || 0; t.disabled = true; await dgSend();
+    while (dgSending) await dgSending.catch(() => null);
+    const seq = ++dgReq; dgHitReq = seq;
+    if (!tun) dgCapShow(null, true);
+    let d = null;
+    try { d = await sheetPost(dgAuth(tun ? { type: "dtun", group: dgGroup, tun } : { type: "dcap", group: dgGroup })); setConn(true); } catch (er) { setConn(false); }
+    if (tun) { if (d && d.ok) { toast(`دخلتم ${DG_TUN[tun][0]}!`); SFX.descend(); } else toast(!d ? "تعذّر الاتصال" : "بدأتم الحفر في الطريق العادي، والنفق يُختار بعد ٥ أمتار"); }
+    else if (!d || !d.ok) { dgCapClose(); toast(!d ? "تعذّر الاتصال" : "لا كبسولة هدية الآن"); }
+    dgGot(d, true, seq); renderDG(); return;
+  }
   if (t.dataset.dref) {   // المصفاة: كل مادة بزرّها
     t.disabled = true; await dgSend();
     while (dgSending) await dgSending.catch(() => null);
@@ -3234,6 +3483,26 @@ $("#view-dig").addEventListener("click", async e => {
     dgGot(d, true, seq); renderDG();
   }
 });
+// عربة المنجم: لمسة طويلة (٠٫٧ ثانية) تدفعها إلى المصفاة فتنقّي كل ما فيها
+async function dgCartPush() {
+  const c = $("#dgCart"); if (!c || !DG || c.classList.contains("go")) return;
+  if (["rock", "ice", "iron"].every(k => (+((DG.ore || {})[k]) || 0) < ORE_PER)) { toast(`العربة تحتاج ${ar(ORE_PER)} خام على الأقل من مادة واحدة`); return; }
+  c.classList.add("go"); SFX.cart();
+  await dgSend(); while (dgSending) await dgSending.catch(() => null);
+  const seq = ++dgReq; dgHitReq = seq;
+  let d = null;
+  try { d = await sheetPost(dgAuth({ type: "drefine", group: dgGroup, mat: "all" })); setConn(true); } catch (er) { setConn(false); }
+  if (d && d.ok && d.done) { SFX.refine(); toast("وصلت العربة إلى المصفاة: " + ["rock", "ice", "iron"].filter(k => d.done[k]).map(k => `+${ar(d.done[k])} ${MAT[k].name}`).join(" · ") + " في مخزنكم"); }
+  else toast(!d ? "تعذّر الاتصال" : "لم تُنقَّ العربة");
+  setTimeout(() => { const x = $("#dgCart"); if (x) x.classList.remove("go"); }, 700);
+  dgGot(d, true, seq);
+}
+$("#view-dig").addEventListener("pointerdown", e => {
+  const c = e.target.closest("#dgCart"); if (!c) return;
+  e.preventDefault(); c.classList.add("hold"); clearTimeout(dgCartT);
+  dgCartT = setTimeout(() => { c.classList.remove("hold"); dgCartPush(); }, 700);
+});
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("#view-dig").addEventListener(ev, e => { if (e.target.closest && e.target.closest("#dgCart")) { clearTimeout(dgCartT); e.target.closest("#dgCart").classList.remove("hold"); } }));
 $("#dgLockBack").addEventListener("click", () => { dgGroup = null; renderDG(); });
 $("#dgPin").addEventListener("input", async e => {
   const ins = [...document.querySelectorAll("#dgPin input")], k = ins.indexOf(e.target);
@@ -4125,6 +4394,13 @@ const SFX = {
   descend: () => { sfxBurst({ type: "lowpass", f: 300, f2: 70, dur: .9, vol: .55, a: .02 }); [.15, .3, .5].forEach(at => sfxBurst({ at, type: "bandpass", f: 900, q: .7, dur: .07, vol: .16 })); },
   sample: () => sfxBurst({ type: "bandpass", f: 1800, f2: 5000, q: .6, a: .08, dur: .6, vol: .2 }),
   refine: () => { sfxBurst({ type: "bandpass", f: 700, q: .6, a: .05, hold: .3, dur: .25, vol: .18 }); sfxBurst({ at: .4, type: "lowpass", f: 220, dur: .25, vol: .4 }); },
+  // ٤ ديسمبر: الكبسولة (اهتزاز ثم انفتاح)، والزلزال، والعالم الجديد، والعربة، وبئر الفصل
+  capShake: () => [0, .15, .3, .45, .6, .75, .9].forEach(at => sfxBurst({ at, type: "bandpass", f: 1600, q: 1, dur: .05, vol: .16 })),
+  capOpen: () => { sfxBurst({ type: "lowpass", f: 250, dur: .2, vol: .45, a: .01 }); sfxBurst({ at: .05, type: "bandpass", f: 900, f2: 5000, q: .6, a: .06, dur: .7, vol: .22 }); },
+  quake: () => { sfxBurst({ type: "lowpass", f: 260, f2: 50, dur: 1.2, vol: .9, a: .01 }); [.08, .2, .35].forEach(at => sfxBurst({ at, type: "bandpass", f: 1200, q: .8, dur: .09, vol: .25 })); },
+  world: () => { sfxBurst({ type: "lowpass", f: 200, f2: 90, a: .3, hold: .4, dur: 1, vol: .4 }); sfxBurst({ at: .3, type: "bandpass", f: 2400, q: .5, a: .2, dur: .8, vol: .08 }); },
+  cart: () => { sfxBurst({ type: "lowpass", f: 420, f2: 200, a: .1, hold: .5, dur: .3, vol: .3 }); [.1, .3, .5].forEach(at => sfxBurst({ at, type: "bandpass", f: 1800, q: 1, dur: .04, vol: .1 })); },
+  well: () => { sfxBurst({ type: "lowpass", f: 300, f2: 60, dur: 1.6, vol: .8, a: .02 }); sfxBurst({ at: .4, type: "bandpass", f: 700, f2: 4500, q: .6, a: .2, dur: .9, vol: .2 }); },
   upgrade: () => { sfxBurst({ type: "highpass", f: 1800, dur: .08, vol: .28 }); sfxBurst({ at: .14, type: "highpass", f: 2200, dur: .08, vol: .24 }); sfxBurst({ at: .25, type: "bandpass", f: 400, f2: 3000, q: .7, a: .1, dur: .45, vol: .22 }); },
   // المسابقة
   tick: () => sfxBurst({ type: "highpass", f: 4500, dur: .03, vol: .13 }),
