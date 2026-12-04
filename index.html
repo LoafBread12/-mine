@@ -998,6 +998,31 @@ button.qz-opt:not(:disabled):active{transform:translateY(2px)}
 .qz-ed-set{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:14px}
 .qz-ed-set input{width:84px}
 .qz-ed-add{display:flex;flex-wrap:wrap;gap:8px}
+/* سباق المدار حول كوكب الياقوت */
+.qz-orb{padding:12px 14px;display:grid;gap:10px;justify-items:center}
+.qz-orb h4{margin:0;font-size:15px;color:var(--gold);justify-self:start}
+.qz-orb svg{width:min(100%,460px);height:auto;overflow:visible}
+.qz-orb.big svg{width:min(100%,64vh,620px)}
+.qz-orb .ship{transform-origin:0 0;transition:transform 1.8s cubic-bezier(.3,.8,.3,1)}
+.qz-orb .ruby{animation:qzRuby 6s ease-in-out infinite;transform-origin:0 0}
+@keyframes qzRuby{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.qz-orb .ship{transition:none}.qz-orb .ruby{animation:none}}
+.qz-orb-leg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.qz-orb-leg .qz-chip{color:var(--ink);border-color:var(--g)}
+.qz-orb-leg .qz-chip small{color:var(--gold);font-weight:700}
+.qz-scr{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:start}
+.qz-scr-main{display:grid;gap:12px;align-content:start}
+.qz-scr .qz-orb{position:sticky;top:10px}
+.qz-scr .qz-orb.big svg{width:min(100%,70vh)}
+@media (max-width:900px){.qz-scr{grid-template-columns:1fr}}
+.qz-orb-note{font-size:13px;color:var(--ink-mut);text-align:center}
+.qz-mus{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;margin-top:12px}
+.qz-mus b{color:var(--gold)}
+.qz-mus .nm{flex:1 1 160px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qz-mus .btn{height:36px;padding:0 12px;font-size:14px}
+.qz-mus .btn.on{border-color:var(--mint);color:var(--mint)}
+.qz-mus input[type=range]{width:110px}
+.qz-mus small{flex-basis:100%;color:var(--ink-mut);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -1101,7 +1126,7 @@ button.qz-opt:not(:disabled):active{transform:translateY(2px)}
 
   <!-- ===== مسابقة الكوكب الأول: جهاز المجموعة وشاشة العرض ===== -->
   <section class="view" id="view-quiz" hidden>
-    <div class="sec" style="margin-top:8px"><div><h2 class="h2">مسابقة كوكب الياقوت</h2><p class="sub">سباق أسئلة بين المجموعات: الإجابة الصحيحة الأسرع تكسب نقاطًا أكثر.</p></div><button class="btn" type="button" id="qzBack">الكواكب</button></div>
+    <div class="sec" style="margin-top:8px"><div><h2 class="h2">مسابقة كوكب الياقوت</h2><p class="sub">سباق المدار: كل إجابة صحيحة تدفع مركبتكم حول كوكب الياقوت، والأسرع تتقدّم أكثر. وكل محطة تعبرونها كريستالة.</p></div><button class="btn" type="button" id="qzBack">الكواكب</button></div>
     <div id="qzPick">
       <div class="ws-pick" id="qzPickGrid"></div>
       <p class="sub" style="margin-top:12px;text-align:center"><button class="btn" type="button" id="qzScreen">شاشة العرض للفصل (بلا مجموعة)</button></p>
@@ -1118,6 +1143,7 @@ button.qz-opt:not(:disabled):active{transform:translateY(2px)}
       <button class="btn" type="button" id="qzLockBack">رجوع</button>
     </form>
     <div class="qz" id="qzGame" hidden></div>
+    <section class="panel qz-mus" id="qzMus" hidden aria-label="نشيد الأسئلة"></section>
   </section>
 
   <!-- ===== ورشة البناء ===== -->
@@ -4698,6 +4724,8 @@ function mtNewsCheck() {
    المعلّم يعرض السؤال، والمجموعة تجيب من جهازها خلال وقته. الإجابة الصحيحة الأسرع تكسب أكثر (١٠٠٠ إلى ٥٠٠).
    الطلب العام (?quiz=1) لا يحمل الجواب الصحيح ولا إجابات المجموعات حتى يُغلق السؤال. */
 let qzDraftTxt = {};   // ما كُتب في المقالي، حتى لا يضيع إن أُعيد الرسم
+// نشيد الأسئلة (انظر qzmSync)
+const QZM = { a: null, url: "", name: "", on: true, vol: 0.7, loaded: false, key: "", blocked: false };
 let QZ = null, qzGroup = null, qzCode = "", qzFrom = "map", qzJoining = false, qzBusy = false, qzShown = "", qzPollAt = 0;
 const QZ_COL = [["#e5485f", "tri"], ["#2e7fe0", "dia"], ["#d9952a", "cir"], ["#2a9f55", "sq"]];
 const QZ_SHAPE = { tri: '<path d="M12 3l9.5 17h-19z"/>', dia: '<path d="M12 2l9 10-9 10-9-10z"/>', cir: '<circle cx="12" cy="12" r="9"/>', sq: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/>' };
@@ -4721,6 +4749,46 @@ function qzBoardHTML(title) {
   if (!R.length) return "";
   return `<section class="panel qz-board"><h4>${esc(title || "الترتيب")}</h4>${R.map(x => `<div class="qz-row" style="--g:${x.g.color}"><span class="r">${ar(x.r)}</span>
     <span class="nm"><span class="emb">${embSVG(embOf(x.g))}</span>${esc(x.g.name)}</span><span class="d">${QZ.applied && QZ.applied.res && QZ.applied.res[x.g.id] ? `${QZ_RES[QZ.applied.res[x.g.id]]} · +${cnt(QZ.applied.crys[x.g.id] || 0, "crys")}` : ""}</span><span class="s">${ar(x.s)}</span></div>`).join("")}</section>`;
+}
+// ===== سباق المدار: المسافة = النقاط. الدورة الكاملة = عدد الأسئلة × ٨٠٠ نقطة، وكل «محطة» = نقاط الكريستالة =====
+let qzOrbPrev = {}, qzOrbId = "";
+const QZ_LAP = 800;
+function qzOrbitHTML(big) {
+  const J = CONFIG.groups.filter(g => (QZ.joined || []).includes(g.id));
+  if (!J.length) return "";
+  if (qzOrbId !== QZ.id) { qzOrbId = QZ.id; qzOrbPrev = {}; }
+  const T = QZ.totals || {}, L = Math.max(1, (QZ.n || 1) * QZ_LAP), rate = Math.max(1, QZ.rate || 500);
+  const ns = Math.floor(L / rate), step = ns > 24 ? Math.ceil(ns / 24) : 1;
+  let st = "";
+  for (let k = step; k <= ns; k += step) {
+    const a = (k * rate / L) * 2 * Math.PI - Math.PI / 2, x = (184 * Math.cos(a)).toFixed(1), y = (184 * Math.sin(a)).toFixed(1);
+    st += `<path d="M${x} ${(y - 6).toFixed(1)}l5 6-5 6-5-6z" fill="#ff6b8b" stroke="#ffd0da" stroke-width="1" opacity=".9"/>`;
+  }
+  const lanes = J.map((g, k) => {
+    const r = 92 + k * 23, s = T[g.id] || 0, deg = Math.min(360, 360 * s / L);
+    const from = qzOrbPrev[g.id] != null ? qzOrbPrev[g.id] : 0;
+    return { g, r, deg, from, done: s >= L };
+  });
+  const svg = `<svg viewBox="-205 -205 410 410" role="img" aria-label="سباق المدار حول كوكب الياقوت">
+    <defs><radialGradient id="qzRubyG" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#ff9db0"/><stop offset=".45" stop-color="#e0234d"/><stop offset="1" stop-color="#6b0a24"/></radialGradient></defs>
+    ${[...Array(28)].map((_, k) => { const a = k * 2.399, r = 120 + (k * 37) % 80; return `<circle cx="${(r * Math.cos(a)).toFixed(1)}" cy="${(r * Math.sin(a)).toFixed(1)}" r="${k % 3 ? 0.9 : 1.6}" fill="#fff" opacity=".35"/>`; }).join("")}
+    <g class="ruby"><circle r="64" fill="url(#qzRubyG)"/><path d="M-40-26L0-50 40-26 32 26 0 50-32 26z" fill="none" stroke="#ffd0da" stroke-opacity=".45" stroke-width="2"/><path d="M-40-26L0-8 40-26M0-8V50M-32 26L0-8 32 26" fill="none" stroke="#ffd0da" stroke-opacity=".3" stroke-width="1.5"/></g>
+    ${lanes.map(l => `<circle r="${l.r}" fill="none" stroke="${l.g.color}" stroke-opacity=".35" stroke-width="2" stroke-dasharray="3 6"/>`).join("")}
+    <circle r="184" fill="none" stroke="#ff6b8b" stroke-opacity=".25" stroke-width="1.5"/>${st}
+    <path d="M0-80V-196" stroke="#fff" stroke-width="4" stroke-dasharray="6 6"/><path d="M0-196l18 6-18 6z" fill="var(--gold,#f4c542)"/>
+    ${lanes.map(l => `<g class="ship" data-to="${l.deg.toFixed(2)}" data-g="${l.g.id}" style="transform:rotate(${l.from.toFixed(2)}deg)"><g transform="translate(0 ${-l.r})">
+      <path d="M-14 0h-10" stroke="${l.g.color}" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+      <path d="M13 0L-8-9-3 0-8 9z" fill="${l.g.color}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>${l.done ? `<circle cx="2" r="15" fill="none" stroke="var(--gold,#f4c542)" stroke-width="2.5"/>` : ""}</g></g>`).join("")}
+  </svg>`;
+  const R = qzRanking();
+  const leg = R.map(x => { const s = x.s, c = Math.floor(s / rate); return `<span class="qz-chip" style="--g:${x.g.color}"><span class="emb">${embSVG(embOf(x.g))}</span>${esc(x.g.name)} <small>${s >= L ? "وصلت خط النهاية!" : ar(Math.round(100 * s / L)) + "٪ من الدورة"} · ${cnt(c, "crys")}</small></span>`; }).join("");
+  return `<section class="panel qz-orb ${big ? "big" : ""}"><h4>سباق المدار</h4>${svg}<div class="qz-orb-leg">${leg}</div><p class="qz-orb-note">◆ كل محطة تعبرها المركبة كريستالة. الإجابة الصحيحة الأسرع تدفع المركبة أبعد.</p></section>`;
+}
+// بعد الرسم: تنطلق المركبات من مكانها السابق إلى مكانها الجديد
+function qzOrbitAnimate() {
+  const ships = [...document.querySelectorAll("#qzGame .qz-orb .ship")];
+  if (!ships.length) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => ships.forEach(el => { el.style.transform = `rotate(${el.dataset.to}deg)`; qzOrbPrev[el.dataset.g] = +el.dataset.to; })));
 }
 function qzTimeHTML() {
   if (!qzOpen()) return "";
@@ -4773,25 +4841,28 @@ function qzGameHTML() {
   const joined = QZ.joined || [];
   if (QZ.phase === "off") return head("") + `<section class="panel qz-msg"><b>المسابقة لم تُفتح بعد</b><span class="sub">انتظروا المعلّم، وستبدأ هنا تلقائيًّا.</span></section>`;
   if (QZ.phase === "lobby") return head(`${cnt(QZ.n, "q")} في المسابقة`) + `<section class="panel qz-msg">${g ? `<b>${joined.includes(g.id) ? "دخلتم المسابقة ✓" : "ندخلكم المسابقة…"}</b>` : `<b>المجموعات التي دخلت</b>`}
-    <span class="sub">انتظروا المعلّم يعرض السؤال الأول. لكل سؤال ${ar(QZ.secs)} ثانية.</span><div class="qz-chips">${CONFIG.groups.map(x => grpChip(x.id, joined.includes(x.id))).join("")}</div></section>`;
+    <span class="sub">انتظروا المعلّم يعرض السؤال الأول. لكل سؤال ${ar(QZ.secs)} ثانية.</span><div class="qz-chips">${CONFIG.groups.map(x => grpChip(x.id, joined.includes(x.id))).join("")}</div></section>` + qzOrbitHTML(!g);
   if (QZ.phase === "end" && (!QZ.q || QZ.q.closed)) {
     const R = qzRanking(), mine = g && R.find(x => x.g.id === g.id);
     return head("انتهت المسابقة") + `<section class="panel qz-end"><b class="h">انتهت المسابقة!</b>
-      ${mine ? `<span class="sub">مجموعتكم في المركز <b>${ar(mine.r)}</b> بـ${ar(mine.s)} نقطة.${QZ.applied && QZ.applied.crys ? ` وأضيفت إلى خزنتكم ${cnt(QZ.applied.crys[g.id] || 0, "crys")}.` : ""}</span>` : R[0] ? `<span class="sub">المركز الأول: مجموعة <b>${esc(R[0].g.name)}</b>. بارك الله في الجميع.</span>` : ""}</section>` + qzBoardHTML("الترتيب النهائي");
+      ${mine ? `<span class="sub">مجموعتكم في المركز <b>${ar(mine.r)}</b> بـ${ar(mine.s)} نقطة.${QZ.applied && QZ.applied.crys ? ` وأضيفت إلى خزنتكم ${cnt(QZ.applied.crys[g.id] || 0, "crys")}.` : ""}</span>` : R[0] ? `<span class="sub">المركز الأول: مجموعة <b>${esc(R[0].g.name)}</b>. بارك الله في الجميع.</span>` : ""}</section>` + qzOrbitHTML(!g) + qzBoardHTML("الترتيب النهائي");
   }
   const q = QZ.q;
   if (!q) return head("") + `<section class="panel qz-msg"><b>لحظة…</b></section>`;
   const mine = !qzScreen() ? qzMine() : null;
   const can = !qzScreen() && qzOpen() && !mine && !q.answered.includes(qzGroup) && joined.includes(qzGroup) && qzLeft() > 0;
+  if (qzScreen()) return head(`السؤال ${ar(q.i + 1)} من ${ar(QZ.n)}`) + `<div class="qz-scr"><div class="qz-scr-main">` +
+    `<section class="panel qz-q"><span class="n">${q.k === "tf" ? "صح أم خطأ؟" : q.k === "essay" ? "سؤال مقالي: اكتبوا الإجابة" : "اختاروا الإجابة الصحيحة"}</span><h3>${esc(q.q)}</h3></section>` +
+    qzOptsHTML(q, null, false) + qzResultHTML(q, null) + qzBoardHTML("الترتيب حتى الآن") + `</div>` + qzOrbitHTML(true) + `</div>`;
   return head(`السؤال ${ar(q.i + 1)} من ${ar(QZ.n)}`) +
     `<section class="panel qz-q"><span class="n">${q.k === "tf" ? "صح أم خطأ؟" : q.k === "essay" ? "سؤال مقالي: اكتبوا الإجابة" : "اختاروا الإجابة الصحيحة"}</span><h3>${esc(q.q)}</h3></section>` +
-    qzOptsHTML(q, mine, can) + qzResultHTML(q, mine) + (q.closed || qzScreen() ? qzBoardHTML("الترتيب حتى الآن") : "");
+    qzOptsHTML(q, mine, can) + qzResultHTML(q, mine) + (q.closed ? qzOrbitHTML(false) + qzBoardHTML("الترتيب حتى الآن") : "");
 }
 function renderQZ(force) {
   if (ME && studentSide() && !qzScreen()) { qzGroup = ME.g; qzCode = ME.code; }
   const pick = $("#qzPick"), lock = $("#qzLock"), game = $("#qzGame");
   const g = grpById(qzGroup);
-  pick.hidden = !!qzGroup; lock.hidden = true; game.hidden = true;
+  pick.hidden = !!qzGroup; lock.hidden = true; game.hidden = true; $("#qzMus").hidden = true; qzmSync();
   $("#qzBack").lastChild.textContent = qzFrom === "map" ? "الكواكب" : qzFrom === "hq" ? "القيادة" : "لوحة التقييم";
   if (!qzGroup) {
     $("#qzPickGrid").innerHTML = CONFIG.groups.map(x => `<button class="pick" type="button" data-qzg="${x.id}" style="--g:${x.color}"><span class="emb">${embSVG(embOf(x))}</span><b>${esc(x.name)}</b><small>جهاز المجموعة</small></button>`).join("");
@@ -4808,13 +4879,16 @@ function renderQZ(force) {
     return;
   }
   game.hidden = false;
+  if (qzScreen()) { $("#qzMus").hidden = false; if (!$("#qzMus").innerHTML) qzmRender(); qzmLoad(); }
   if (g) game.style.setProperty("--g", g.color);
   // لا نعيد الرسم والطالب يكتب إجابة مقالية
   const typing = document.activeElement && document.activeElement.id === "qzEssay";
   const sig = JSON.stringify([QZ, qzGroup, qzMine(), qzOpen() && qzLeft() > 0]);
+  qzmSync();
   if (!force && (typing || sig === qzShown)) return;
   qzShown = sig;
   game.innerHTML = qzGameHTML();
+  qzOrbitAnimate();
   if (g && QZ && QZ.phase !== "off" && !(QZ.joined || []).includes(g.id)) qzJoin();
 }
 function qzAuth(body) { if (canWrite && token && !preview) body.token = token; else body.code = qzCode; body.group = qzGroup; return body; }
@@ -4848,6 +4922,7 @@ setInterval(qzPoll, 500);
 // العدّاد يتحدّث في مكانه، وحين ينتهي الوقت تُقفل الأزرار
 let qzTickS = 0;
 setInterval(() => {
+  qzmSync();
   if (!QZ || !qzOpen()) return;
   const left = qzLeft(), T = (QZ.secs || 30) * 1000;
   const sec = Math.ceil(left / 1000);   // تكّة خفيفة في آخر خمس ثوانٍ
@@ -4860,6 +4935,71 @@ setInterval(() => {
   });
   if (left <= 0 && view === "quiz") { document.querySelectorAll("#qzGame [data-qza],#qzGame [data-qzsend]").forEach(b => b.disabled = true); qzPollAt = 0; }
 }, 250);
+// ===== نشيد الأسئلة: على شاشة العرض وحدها. يبدأ من أوّله حين يظهر السؤال، ويقف حين يُغلق =====
+// الملف يختاره المعلّم من جهازه، ويُحفظ في هذا المتصفّح فقط (لا يُرفع إلى أي مكان)
+function qzmDB() {
+  return new Promise((res, rej) => { try { const r = indexedDB.open("mohimmat-quiz", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
+}
+async function qzmGet() {
+  try { const db = await qzmDB(); return await new Promise(res => { const t = db.transaction("f").objectStore("f").get("nasheed"); t.onsuccess = () => res(t.result || null); t.onerror = () => res(null); }); } catch (e) { return null; }
+}
+async function qzmPut(v) {
+  try { const db = await qzmDB(); return await new Promise(res => { const tx = db.transaction("f", "readwrite"), os = tx.objectStore("f"); if (v) os.put(v, "nasheed"); else os.delete("nasheed"); tx.oncomplete = () => res(true); tx.onerror = () => res(false); tx.onabort = () => res(false); }); } catch (e) { return false; }
+}
+function qzmSet(blob, name) {
+  if (QZM.a) { QZM.a.pause(); QZM.a.removeAttribute("src"); }
+  if (QZM.url) URL.revokeObjectURL(QZM.url);
+  QZM.url = blob ? URL.createObjectURL(blob) : ""; QZM.name = blob ? (name || "نشيد") : ""; QZM.key = "";
+  if (QZM.url) { if (!QZM.a) { QZM.a = document.createElement("audio"); QZM.a.loop = true; QZM.a.preload = "auto"; } QZM.a.src = QZM.url; }
+}
+async function qzmLoad() {
+  if (QZM.loaded) return; QZM.loaded = true;
+  try { const p = JSON.parse(localStorage.getItem("qzmPref") || "{}"); if (typeof p.on === "boolean") QZM.on = p.on; if (p.vol != null && isFinite(+p.vol)) QZM.vol = Math.max(0, Math.min(1, +p.vol)); } catch (e) {}
+  const v = await qzmGet();
+  if (v && v.blob && !QZM.url) qzmSet(v.blob, v.name);
+  qzmRender(); qzmSync();
+}
+function qzmPref() { try { localStorage.setItem("qzmPref", JSON.stringify({ on: QZM.on, vol: QZM.vol })); } catch (e) {} }
+function qzmPlaying() { return view === "quiz" && qzScreen() && QZM.on && qzOpen() && qzLeft() > 0; }
+function qzmSync() {
+  const a = QZM.a; if (!a || !QZM.url) return;
+  a.volume = QZM.vol;
+  if (qzmPlaying()) {
+    const k = qzKey();
+    if (QZM.key !== k) { QZM.key = k; try { a.currentTime = 0; } catch (e) {} }
+    if (a.paused && !QZM.blocked) { const p = a.play(); if (p && p.catch) p.catch(() => { QZM.blocked = true; qzmRender(); }); }
+  } else if (!a.paused) a.pause();
+}
+function qzmRender() {
+  const el = $("#qzMus"); if (!el) return;
+  const has = !!QZM.url;
+  el.innerHTML = `<span aria-hidden="true">🔊</span><b>نشيد الأسئلة:</b><span class="nm" title="${esc(QZM.name)}">${has ? esc(QZM.name) : "لم يُختر بعد"}</span>
+    <label class="btn" style="cursor:pointer">${has ? "تغيير" : "اختيار نشيد"}<input type="file" accept="audio/*" hidden data-qzmfile></label>
+    ${has ? `<button class="btn ${QZM.on ? "on" : ""}" type="button" data-qzmon aria-pressed="${QZM.on}">${QZM.on ? "مفعّل ✓" : "متوقّف"}</button>
+    <button class="btn" type="button" data-qzmtry>${QZM.a && !QZM.a.paused && !qzmPlaying() ? "أوقف التجربة" : "جرّب"}</button>
+    <label style="display:inline-flex;gap:6px;align-items:center;font-size:13px">الصوت<input type="range" min="0" max="1" step="0.05" value="${QZM.vol}" data-qzmvol aria-label="ارتفاع النشيد"></label>
+    <button class="btn" type="button" data-qzmdel>حذف</button>` : ""}
+    ${QZM.blocked ? `<small style="color:var(--rose)">المتصفّح منع التشغيل التلقائي: اضغط في أي مكان من الشاشة ليبدأ النشيد.</small>` : ""}
+    <small>أناشيد بلا معازف ولا إيقاع فقط. يعمل على شاشة العرض حين يظهر السؤال، ويقف حين يُغلق. نشيد واحد لكل الأسئلة، ويُحفظ في هذا المتصفّح فقط.</small>`;
+}
+$("#qzMus").addEventListener("change", async e => {
+  const inp = e.target.closest("[data-qzmfile]"); if (!inp || !inp.files || !inp.files[0]) return;
+  const f = inp.files[0];
+  if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|wav|ogg|oga|opus|webm)$/i.test(f.name)) { toast("اختاروا ملفًا صوتيًّا"); return; }
+  if (f.size > 40 * 1024 * 1024) { toast("الملف كبير جدًّا (الحدّ ٤٠ ميغابايت)"); return; }
+  qzmSet(f, f.name.replace(/\.[^.]+$/, "")); QZM.loaded = true;
+  const saved = await qzmPut({ blob: f, name: QZM.name });
+  toast(saved ? "حُفظ النشيد في هذا المتصفّح" : "يعمل النشيد الآن، لكن لم يُحفظ لما بعد إغلاق الصفحة");
+  qzmRender(); qzmSync();
+});
+$("#qzMus").addEventListener("input", e => { const r = e.target.closest("[data-qzmvol]"); if (!r) return; QZM.vol = Math.max(0, Math.min(1, +r.value || 0)); if (QZM.a) QZM.a.volume = QZM.vol; qzmPref(); });
+$("#qzMus").addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.hasAttribute("data-qzmon")) { QZM.on = !QZM.on; qzmPref(); qzmSync(); qzmRender(); return; }
+  if (t.hasAttribute("data-qzmtry") && QZM.a) { if (!QZM.a.paused && !qzmPlaying()) QZM.a.pause(); else if (QZM.a.paused) { QZM.blocked = false; QZM.a.volume = QZM.vol; QZM.a.play().catch(() => toast("تعذّر تشغيل الملف")); } setTimeout(qzmRender, 60); return; }
+  if (t.hasAttribute("data-qzmdel")) { if (!confirm("حذف النشيد من هذا المتصفّح؟")) return; qzmSet(null); await qzmPut(null); qzmRender(); }
+});
+document.addEventListener("pointerdown", () => { if (QZM.blocked) { QZM.blocked = false; qzmSync(); qzmRender(); } }, true);
 async function qzAnswer(a) {
   if (qzBusy || !qzOpen() || qzMine()) return;
   qzBusy = true;
