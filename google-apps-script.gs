@@ -196,7 +196,8 @@ function handle_(d) {
   }
 
   /* ---- الطلاب: مسابقة الكوكب (برمز المجموعة، أو بتذكرة المعلّم) ---- */
-  if (type === "qjoin" || type === "qans") {
+  if (type === "qtick") return quizTick_();   // أي جهاز: يُكمل دورًا انتهى وقته في «أربعة في صفّ» (لا يغيّر غير ذلك)
+  if (type === "qjoin" || type === "qans" || type === "qdrop") {
     const g = String(d.group || "");
     if (!GROUP_CODES[g]) return { ok: false, error: "group" };
     const teacher = !!d.token && checkToken_(d.token);
@@ -372,6 +373,72 @@ function raw_() {
    النقاط مثل «كاهوت»: الإجابة الصحيحة = ١٠٠٠ × (١ − الوقت ÷ (٢ × وقت السؤال))، أي من ١٠٠٠ إلى ٥٠٠. الخطأ صفر.
    المقالي يصحّحه المعلّم بنفسه. وفي آخرها «اعتمد النتيجة»: نتيجة المجموعة في الكوكب (فاز/تعادل/خسر) + كريستالات. */
 const QZ_MAX_Q = 40, QZ_TEXT = 240, QZ_OPT = 100, QZ_GRACE = 2000;
+// أنواع المسابقة: العادي (نقاط فقط)، وسباق المدار، وأربعة في صفّ
+const QZ_MODES = ["classic", "orbit", "four"];
+/* ---- «أربعة في صفّ»: ٧ أعمدة × ٦. بعد كل سؤال، كل مجموعة أجابت صحيحًا تُسقط قرصًا في عمود تختاره، بترتيب السرعة.
+   لكل دور ١٠ ثوانٍ، ثم يُسقط عنها تلقائيًّا. كل أربعة متتالية (أفقيًّا أو رأسيًّا أو مائلًا) صفّ.
+   الترتيب: الصفوف، ثم الأقراص، ثم النقاط. والكريستالات من النقاط كما في العادي. ---- */
+const C4_COLS = 7, C4_ROWS = 6, C4_TURN = 10000, C4_GAP = 3000;
+function c4Clean_(c) {
+  c = c && typeof c === "object" ? c : {};
+  const b = []; for (let k = 0; k < C4_COLS; k++) b.push((Array.isArray(c.b) && Array.isArray(c.b[k]) ? c.b[k] : []).filter(g => GROUP_CODES[g]).slice(0, C4_ROWS));
+  const t = {}; Object.keys(c.t && typeof c.t === "object" ? c.t : {}).forEach(i => { const x = c.t[i]; if (x && Array.isArray(x.order)) t[i] = { order: x.order.filter(g => GROUP_CODES[g]), k: Math.max(0, Math.round(Number(x.k) || 0)), at: Number(x.at) || 0 }; });
+  return { b: b, t: t };
+}
+function c4Lines_(b, g) {
+  let n = 0; const at = (c, r) => b[c] && b[c][r];
+  for (let c = 0; c < C4_COLS; c++) for (let r = 0; r < C4_ROWS; r++) [[1, 0], [0, 1], [1, 1], [1, -1]].forEach(d => {
+    for (let k = 0; k < 4; k++) if (at(c + d[0] * k, r + d[1] * k) !== g) return;
+    n++;
+  });
+  return n;
+}
+const c4Free_ = b => b.map((c, k) => c.length < C4_ROWS ? k : -1).filter(k => k >= 0);
+// الاختيار التلقائي: عمود يصنع صفًّا، وإلا الأقرب إلى الوسط
+function c4Auto_(b, g) {
+  const F = c4Free_(b), base = c4Lines_(b, g);
+  for (let k = 0; k < F.length; k++) { b[F[k]].push(g); const w = c4Lines_(b, g) > base; b[F[k]].pop(); if (w) return F[k]; }
+  return [3, 2, 4, 1, 5, 0, 6].filter(k => F.indexOf(k) >= 0)[0];
+}
+// ترتيب الأدوار في سؤال: الصحيحة بالأسرع (null حتى يُصحَّح المقالي)
+function c4Order_(Q, i) {
+  if (!Q.qs[i]) return null;
+  const P = qzQuestionPts_(Q, i), gs = Object.keys(P);
+  if (gs.some(g => P[g].ok === null)) return null;
+  return gs.filter(g => P[g].ok).sort((a, b) => P[a].ms - P[b].ms || GIDS.indexOf(a) - GIDS.indexOf(b));
+}
+// الدور الحالي للسؤال الحالي (يُحسب إن لم يُحفظ بعد)
+function c4Turn_(Q, now) {
+  const R = Q.run;
+  if (R.mode !== "four" || R.phase === "off" || R.i < 0 || !qzClosed_(Q, R.i, now)) return null;
+  let t = Q.c4.t[R.i];
+  if (!t) { const o = c4Order_(Q, R.i); if (!o) return null; t = { order: o, k: 0, at: (R.closedAt || R.until) + C4_GAP }; }
+  return { i: R.i, order: t.order.slice(), k: t.k, at: t.at };
+}
+// تُسقط الأدوار التي انتهى وقتها (أو كل الباقي إن all)، وتحفظ الدور. يرجع true إن تغيّر شيء
+function c4Advance_(Q, now, all) {
+  const t = c4Turn_(Q, now);
+  if (!t) return false;
+  let ch = !Q.c4.t[t.i];
+  while (t.k < t.order.length && (all || now > t.at + C4_TURN)) {
+    if (!c4Free_(Q.c4.b).length) { t.k = t.order.length; ch = true; break; }
+    Q.c4.b[c4Auto_(Q.c4.b, t.order[t.k])].push(t.order[t.k]);
+    t.k++; t.at = all ? now : t.at + C4_TURN; ch = true;
+  }
+  if (ch) Q.c4.t[t.i] = { order: t.order, k: t.k, at: t.at };
+  return ch;
+}
+// مفتاح الترتيب: في «أربعة في صفّ» الصفوف ثم الأقراص ثم النقاط
+function qzRankKey_(Q, tot) {
+  if (Q.run.mode !== "four") return tot;
+  const k = {}; GIDS.forEach(g => k[g] = c4Lines_(Q.c4.b, g) * 1e9 + Q.c4.b.reduce((a, c) => a + c.filter(x => x === g).length, 0) * 1e6 + tot[g]);
+  return k;
+}
+function quizTick_() {
+  const Q = quizStore_(), now = Date.now();
+  if (c4Advance_(Q, now, false)) write_("quiz", Q);
+  return qzReply_(null);
+}
 const QZ_KINDS = ["mc", "tf", "essay"];
 
 function cleanQText_(s, max) { return String(s == null ? "" : s).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, max); }
@@ -394,8 +461,11 @@ function quizStore_() {
   return {
     qs: cleanQs_(o.qs), secs: Math.max(10, Math.min(120, Math.round(Number(o.secs) || 30))),
     rate: Math.max(50, Math.min(10000, Math.round(Number(o.rate) || 500))), act: Math.max(0, Math.min(N_ACT - 1, Math.round(Number(o.act) || 0))),
+    mode: QZ_MODES.indexOf(o.mode) >= 0 ? o.mode : "orbit",
     run: { id: String(r.id || ""), phase: ["off", "lobby", "q", "end"].indexOf(r.phase) >= 0 ? r.phase : "off",
-      i: isFinite(Number(r.i)) && r.i !== null ? Math.round(Number(r.i)) : -1, at: Number(r.at) || 0, until: Number(r.until) || 0, shown: Array.isArray(r.shown) ? r.shown.map(Number) : [] },
+      i: isFinite(Number(r.i)) && r.i !== null ? Math.round(Number(r.i)) : -1, at: Number(r.at) || 0, until: Number(r.until) || 0, shown: Array.isArray(r.shown) ? r.shown.map(Number) : [],
+      mode: QZ_MODES.indexOf(r.mode) >= 0 ? r.mode : (QZ_MODES.indexOf(o.mode) >= 0 ? o.mode : "orbit"), closedAt: Number(r.closedAt) || 0 },
+    c4: c4Clean_(o.c4),
     joined: o.joined && typeof o.joined === "object" ? o.joined : {},
     ans: o.ans && typeof o.ans === "object" ? o.ans : {},
     marks: o.marks && typeof o.marks === "object" ? o.marks : {},
@@ -443,7 +513,12 @@ function qzResults_(Q, tot) {
 function publicQuiz_(who) {
   const Q = quizStore_(), R = Q.run, now = Date.now(), all = who === "all";
   const o = { phase: R.phase, n: Q.qs.length, secs: Q.secs, rate: Q.rate, act: Q.act, id: R.id, i: R.i, at: R.at, until: R.until,
-    shown: R.shown, joined: qzJoined_(Q), totals: qzTotals_(Q, now), applied: Q.applied };
+    shown: R.shown, joined: qzJoined_(Q), totals: qzTotals_(Q, now), applied: Q.applied, mode: R.phase === "off" ? Q.mode : R.mode, setMode: Q.mode };
+  if (o.mode === "four") {
+    const L = {}, D = {}; GIDS.forEach(g => { L[g] = c4Lines_(Q.c4.b, g); D[g] = Q.c4.b.reduce((a, c) => a + c.filter(x => x === g).length, 0); });
+    const t = c4Turn_(Q, now);
+    o.c4 = { b: Q.c4.b, lines: L, discs: D, turn: t ? { i: t.i, order: t.order, k: t.k, ends: t.at + C4_TURN, starts: t.at } : null, turnMs: C4_TURN };
+  }
   if (R.phase === "q" || R.phase === "end") {
     const i = R.i, q = Q.qs[i];
     if (q) {
@@ -452,7 +527,7 @@ function publicQuiz_(who) {
       if (closed) { o.q.a = q.k === "essay" ? null : q.a; o.q.pts = qzQuestionPts_(Q, i); }
     }
   }
-  if (all) { o.qs = Q.qs; o.ans = Q.ans; o.marks = Q.marks; o.results = qzResults_(Q, o.totals); }
+  if (all) { o.qs = Q.qs; o.ans = Q.ans; o.marks = Q.marks; o.results = qzResults_(Q, qzRankKey_(Q, o.totals)); }
   return o;
 }
 function qzReply_(who) { return { ok: true, quiz: publicQuiz_(who), now: Date.now() }; }
@@ -463,6 +538,19 @@ function quizPlay_(type, g, d) {
   if (type === "qjoin") {
     if (R.phase === "off") return { ok: false, error: "closed", quiz: publicQuiz_(null), now: now };
     if (!Q.joined[g]) { Q.joined[g] = now; write_("quiz", Q); }
+    return qzReply_(null);
+  }
+  if (type === "qdrop") {   // «أربعة في صفّ»: المجموعة صاحبة الدور تُسقط قرصها
+    const i = Math.round(Number(d.i)), col = Math.round(Number(d.col));
+    c4Advance_(Q, now, false);
+    const t = c4Turn_(Q, now);
+    const fail = e => { write_("quiz", Q); return Object.assign(qzReply_(null), { ok: false, error: e }); };
+    if (!t || t.i !== i || t.k >= t.order.length || t.order[t.k] !== g) return fail("turn");
+    if (now < t.at - 500) return fail("wait");
+    if (!(col >= 0 && col < C4_COLS) || Q.c4.b[col].length >= C4_ROWS) return fail("full");
+    Q.c4.b[col].push(g);
+    Q.c4.t[i] = { order: t.order, k: t.k + 1, at: now };
+    write_("quiz", Q);
     return qzReply_(null);
   }
   // qans
@@ -480,6 +568,7 @@ function quizPlay_(type, g, d) {
   const t = isFinite(cl) && cl >= 0 && cl <= srv && cl >= srv - 4000 ? cl : srv;
   Q.ans[i][g] = { a: a, t: Math.round(Math.min(t, Q.secs * 1000)) };
   if (!Q.joined[g]) Q.joined[g] = now;
+  if (qzClosed_(Q, i, now) && !Q.run.closedAt) Q.run.closedAt = now;   // أجاب الكل: يبدأ وقت الأدوار من الآن
   write_("quiz", Q);
   return qzReply_(null);
 }
@@ -495,25 +584,29 @@ function quizOp_(d) {
     Q.qs = qs;
     if (d.secs != null) Q.secs = Math.max(10, Math.min(120, Math.round(Number(d.secs) || 30)));
     if (d.rate != null) Q.rate = Math.max(50, Math.min(10000, Math.round(Number(d.rate) || 500)));
+    if (d.mode != null && QZ_MODES.indexOf(d.mode) >= 0) Q.mode = d.mode;
     return save();
   }
   if (op === "open") {   // مسابقة جديدة: تُمسح الإجابات السابقة، وتبقى الأسئلة
     if (!Q.qs.length) return { ok: false, error: "empty" };
-    Q.run = { id: newId_().slice(0, 8), phase: "lobby", i: -1, at: 0, until: 0, shown: [] };
-    Q.joined = {}; Q.ans = {}; Q.marks = {}; Q.applied = null;
+    if (d.mode != null && QZ_MODES.indexOf(d.mode) >= 0) Q.mode = d.mode;
+    Q.run = { id: newId_().slice(0, 8), phase: "lobby", i: -1, at: 0, until: 0, shown: [], mode: Q.mode, closedAt: 0 };
+    Q.joined = {}; Q.ans = {}; Q.marks = {}; Q.applied = null; Q.c4 = c4Clean_(null);
     return save();
   }
   if (op === "show") {
     const i = Math.round(Number(d.i));
     if (R.phase === "off" || !Q.qs[i]) return { ok: false, error: "bad" };
     if (R.phase === "q" && !qzClosed_(Q, R.i, now)) return { ok: false, error: "running" };
-    Q.run.phase = "q"; Q.run.i = i; Q.run.at = now; Q.run.until = now + Q.secs * 1000;
+    c4Advance_(Q, now, true);   // أدوار السؤال السابق الباقية تُسقط تلقائيًّا
+    Q.run.phase = "q"; Q.run.i = i; Q.run.at = now; Q.run.until = now + Q.secs * 1000; Q.run.closedAt = 0;
     Q.ans[i] = {}; delete Q.marks[i];   // إعادة سؤال عُرض قبلُ تمسح إجاباته
     if (Q.run.shown.indexOf(i) < 0) Q.run.shown.push(i);
     return save();
   }
   if (op === "stop") {   // إنهاء وقت السؤال الآن
     if (R.phase !== "q") return { ok: false, error: "bad" };
+    if (!qzClosed_(Q, R.i, now)) Q.run.closedAt = now;
     Q.run.until = Math.min(Q.run.until, now - 1);
     return save();
   }
@@ -522,11 +615,14 @@ function quizOp_(d) {
     if (!Q.qs[i] || Q.qs[i].k !== "essay" || !GROUP_CODES[g] || !(Q.ans[i] || {})[g]) return { ok: false, error: "bad" };
     Q.marks[i] = Q.marks[i] || {};
     if (d.ok === null) delete Q.marks[i][g]; else Q.marks[i][g] = !!d.ok;
+    // «أربعة في صفّ»: حين يكتمل تصحيح المقالي تبدأ الأدوار من الآن
+    if (Q.run.mode === "four" && i === Q.run.i && !Q.c4.t[i] && qzClosed_(Q, i, now)) { const o = c4Order_(Q, i); if (o) Q.c4.t[i] = { order: o, k: 0, at: now + C4_GAP }; }
     return save();
   }
   if (op === "end") {
     if (R.phase === "off") return { ok: false, error: "bad" };
-    if (R.phase === "q") Q.run.until = Math.min(Q.run.until, now - 1);
+    if (R.phase === "q") { if (!qzClosed_(Q, R.i, now)) Q.run.closedAt = now; Q.run.until = Math.min(Q.run.until, now - 1); }
+    c4Advance_(Q, now + C4_GAP + 1, true);   // ما بقي من الأدوار يُسقط تلقائيًّا
     Q.run.phase = "end";
     return save();
   }
@@ -539,7 +635,7 @@ function quizOp_(d) {
       if (R.phase !== "end") return { ok: false, error: "bad" };
       const pending = R.shown.some(i => Q.qs[i] && Q.qs[i].k === "essay" && Object.keys(Q.ans[i] || {}).some(g => (Q.marks[i] || {})[g] == null));
       if (pending) return { ok: false, error: "marks" };
-      const tot = qzTotals_(Q, now), res = qzResults_(Q, tot), crys = {};
+      const tot = qzTotals_(Q, now), res = qzResults_(Q, qzRankKey_(Q, tot)), crys = {};
       GIDS.forEach(g => { crys[g] = Math.floor(tot[g] / Q.rate); if (res[g]) merge_(st, ["g:" + act + ":" + g, res[g], now]); });
       Q.applied = { crys: crys, res: res, act: act, at: now };
     } else {
