@@ -578,6 +578,7 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 .node.open{cursor:pointer}
 .node.open:hover .go{transform:scale(1.06)}
 .map-ws{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:14px 16px}
+body.stu [data-stuhide]{display:none!important}
 .play-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;margin-bottom:10px}
 .play-bar .orb{width:40px;height:40px}
 .play-bar .t{min-width:0;flex:1}
@@ -1139,20 +1140,12 @@ button.qz-opt:not(:disabled):active{transform:translateY(2px)}
       <div class="map-head"><p class="kicker">رحلة الفصل</p><h2 class="h2">اختر كوكبك</h2><p class="sub">في كل كوكب لعبة ونشاط للفصل. يُفتح الكوكب حين يجهّزه المعلّم، فادخلوه والعبوا معًا.</p></div>
       <div class="route" id="route"></div>
     </div>
-    <div class="map-ws panel">
-      <div><b style="font-family:var(--f-display);font-weight:400;font-size:22px">ورشة بناء مجموعتكم: الطريق إلى الأرض</b><p class="sub" style="margin:0">غايتكم صاروخ يعيدكم إلى الأرض. ابنوا قاعدتكم خطوة خطوة حتى «صاروخ العودة»، ثم املؤوه بالوقود وانطلقوا. وكلما كبرت قاعدتكم حصدت لكم كريستالات أكثر أثناء الدرس.</p></div>
-      <button class="btn gold" type="button" id="toWs">ادخلوا الورشة</button>
-    </div>
-    <div class="map-ws panel">
-      <div><b style="font-family:var(--f-display);font-weight:400;font-size:22px">كاسر النيزك</b><p class="sub" style="margin:0">لكل مجموعة نيزكها الخاص لا يراه غيرها. اكسروه بالشحنات، فيُسقط لكم صخرًا أو حديدًا أو جليدًا (بحسب نوعه) وبلّورة أوليفين، ثم يأتيكم نيزك جديد.</p></div>
-      <button class="btn gold" type="button" id="toMt">ادخلوا إلى نيزككم</button>
-    </div>
   </section>
 
   <!-- ===== جهة الطالب: داخل الكوكب ===== -->
   <section class="view" id="view-play" hidden>
     <div class="play-bar panel">
-      <button class="btn" type="button" id="playBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>الكواكب</button>
+      <button class="btn" type="button" id="playBack" data-stuhide><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>الكواكب</button>
       <span id="playOrb"></span>
       <div class="t"><b id="playName"></b><small id="playSub"></small></div>
       <button class="btn" type="button" id="playFull"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>ملء الشاشة</button>
@@ -1163,7 +1156,7 @@ button.qz-opt:not(:disabled):active{transform:translateY(2px)}
   <!-- ===== كاسر النيزك: جهاز المجموعة ===== -->
   <section class="view" id="view-meteor" hidden>
     <div id="mtPick">
-      <div class="sec" style="margin-top:8px"><div><h2 class="h2">كاسر النيزك</h2><p class="sub">اختاروا مجموعتكم وأدخلوا رمزها. اشتروا الشحنات بالكريستالات، واضربوا الشقوق المتوهّجة، ثم اكسروا اللبّ بأيديكم معًا. أول مجموعة تكسر نيزكها تفوز.</p></div><button class="btn" type="button" id="mtBack">الكواكب</button></div>
+      <div class="sec" style="margin-top:8px"><div><h2 class="h2">كاسر النيزك</h2><p class="sub">اختاروا مجموعتكم وأدخلوا رمزها. اشتروا الشحنات بالكريستالات، واضربوا الشقوق المتوهّجة، ثم اكسروا اللبّ بأيديكم معًا. أول مجموعة تكسر نيزكها تفوز.</p></div><button class="btn" type="button" id="mtBack" data-stuhide>الكواكب</button></div>
       <div class="ws-pick" id="mtPickGrid"></div>
       <p class="roster-note warn" id="mtNoSync" hidden>السباق يحتاج اتصالًا بجدول Google، فلا يمكن اللعب في هذه النسخة.</p>
     </div>
@@ -1201,7 +1194,7 @@ button.qz-opt:not(:disabled):active{transform:translateY(2px)}
 
   <!-- ===== مسابقة الكوكب الأول: جهاز المجموعة وشاشة العرض ===== -->
   <section class="view" id="view-quiz" hidden>
-    <div class="sec" style="margin-top:8px"><div><h2 class="h2">مسابقة كوكب الياقوت</h2><p class="sub" id="qzSub">سباق المدار: كل إجابة صحيحة تدفع مركبتكم حول كوكب الياقوت، والأسرع تتقدّم أكثر. وكل محطة تعبرونها كريستالة.</p></div><button class="btn" type="button" id="qzBack">الكواكب</button></div>
+    <div class="sec" style="margin-top:8px"><div><h2 class="h2">مسابقة كوكب الياقوت</h2><p class="sub" id="qzSub">سباق المدار: كل إجابة صحيحة تدفع مركبتكم حول كوكب الياقوت، والأسرع تتقدّم أكثر. وكل محطة تعبرونها كريستالة.</p></div><button class="btn" type="button" id="qzBack" data-stuhide>الكواكب</button></div>
     <div id="qzPick">
       <div class="ws-pick" id="qzPickGrid"></div>
       <p class="sub" style="margin-top:12px;text-align:center"><button class="btn" type="button" id="qzScreen">شاشة العرض للفصل (بلا مجموعة)</button></p>
@@ -3113,7 +3106,7 @@ function renderDG() {
   if (dgErr === "net" && !DG) return;
   // القفل من ردّ السكربت وحده (الحالة تُسأل كل ٣–٤ ثوانٍ، فتنفتح الشاشة وحدها حين تُبنى الألواح)
   if (dgErr === "locked" || !DG) {
-    game.innerHTML = `<div class="panel dg-sec"><h3>الحفريات مقفلة</h3><p class="sub" style="margin:0">ابنوا «الألواح الشمسية» في الورشة أولًا: الحفّارة تحتاج طاقتها.</p><button class="btn" type="button" data-dgback>رجوع</button></div>`;
+    game.innerHTML = `<div class="panel dg-sec"><h3>الحفريات مقفلة</h3><p class="sub" style="margin:0">ابنوا «الألواح الشمسية» في الورشة أولًا: الحفّارة تحتاج طاقتها.</p><button class="btn" type="button" data-dgback data-stuhide>رجوع</button></div>`;
     return;
   }
   const inv = invOf(g.id), P = PICK_INFO[DG.pick], nx = PICK_INFO[DG.pick + 1];
@@ -3148,7 +3141,7 @@ function renderDG() {
         return `<button class="dg-smp ${has ? "" : "no"}" type="button" ${has ? "" : "disabled"}><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L34 14 L32 32 L16 37 L6 24 L9 10Z" fill="${has ? S[1] : "#2a2f3d"}" stroke="${has ? "#fff" : "#555"}" stroke-width="1.5"/>${has ? '<path d="M14 14 L22 12 L20 20Z" fill="#fff" opacity=".35"/>' : '<text x="20" y="25" text-anchor="middle" font-size="13" fill="#888">؟</text>'}</svg>${has ? esc(S[0]) : "؟"}</button>`; }).join("")}</div></div>
     ${dgWellHTML()}
     <div class="panel dg-sec"><h3>أعمق مجموعة</h3><div class="dg-board">${board.map(([x, d]) => `<div><span class="emb" style="--g:${x.color}">${embSVG(embOf(x))}</span>${esc(x.name)}<b>${ar(d)} م</b></div>`).join("")}</div></div>
-    <p style="text-align:center"><button class="btn" type="button" data-dgback>رجوع</button></p>`;
+    <p style="text-align:center"><button class="btn" type="button" data-dgback data-stuhide>رجوع</button></p>`;
   dgVeinPlace(true);
   dgStartLoop();
 }
@@ -3605,6 +3598,7 @@ function applyRole() {
   const st = studentSide();
   if (typeof meChip === "function") meChip();
   setHidden("#tabsT", st); setHidden("#tabsS", !st);
+  document.body.classList.toggle("stu", st);   // ٧ ديسمبر: الطالب يتنقّل من الشريط العلوي وحده، فتُخفى أزرار الرجوع والانتقال
   $("#kicker").textContent = st ? `رحلة الفصل – ${cnt(N_ACT, "planet")}` : `لوحة المعلّم – ${cnt(CONFIG.groups.length, "grp")}، ${cnt(N_ACT, "planet")}`;
   if (!st && typeof closeHvDone === "function") closeHvDone();   // نافذة «اكتمل الحصاد» للطلاب وحدهم
   if (HOOK.applyRole) HOOK.applyRole(st);
@@ -4018,8 +4012,6 @@ $("#route").addEventListener("click", e => {
   if (!planetOpen(a)) { toast("هذا الكوكب مقفل حتى يجهّزه المعلّم"); return; }
   openPlanet(a);
 });
-$("#toWs").addEventListener("click", () => show("ws"));
-$("#toMt").addEventListener("click", () => { mtFrom = "map"; show("meteor"); });
 let playFrom = "map";
 function openPlanet(a, fromTeacher) {
   const pl = CONFIG.planets[a];
@@ -4643,7 +4635,7 @@ function renderMT() {
   if (!bases[g.id].built.includes("radar")) {   // «كاسر النيزك» يُفتح ببناء رادار النيازك
     mtShell = "locked";
     game.innerHTML = `<div class="panel mt-top"><span class="emb">${embSVG(embOf(g))}</span><div class="mt-title"><b>${esc(g.name)}</b><small>كاسر النيزك</small></div><button class="btn" type="button" data-mtleave>${ME && studentSide() ? "خروج المجموعة" : "خروج"}</button></div>
-      <div class="panel lock"><span class="emb">${modIcon("radar", g.color)}</span><b class="h2">ابنوا «رادار النيازك» أولًا</b><p class="sub">لا تستطيعون رؤية النيازك قبل أن يرصدها الرادار. ابنوه في الورشة (هو الوحدة الرابعة)، فيُفتح لكم «كاسر النيزك».</p><button class="btn gold" type="button" data-mtgows>إلى الورشة</button></div>`;
+      <div class="panel lock"><span class="emb">${modIcon("radar", g.color)}</span><b class="h2">ابنوا «رادار النيازك» أولًا</b><p class="sub">لا تستطيعون رؤية النيازك قبل أن يرصدها الرادار. ابنوه في الورشة (هو الوحدة الرابعة)، فيُفتح لكم «كاسر النيزك».</p><button class="btn gold" type="button" data-mtgows data-stuhide>إلى الورشة</button></div>`;
     return;
   }
   if (!A || !A.g[g.id]) {
