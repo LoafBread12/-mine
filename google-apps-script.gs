@@ -249,7 +249,7 @@ function handle_(d) {
   if (type === "quiz") return quizOp_(d);
   if (type === "dig") {   // المعلّم: افتح الحفريات أو أغلقها
     const D = digStore_();
-    if (d.op === "open") D.open = true; else if (d.op === "close") D.open = false;
+    if (d.op === "open") { if (!D.open) D.sess++; D.open = true; } else if (d.op === "close") D.open = false;   // م٦ (أ): كل «افتح» حصة جديدة
     else if (d.op === "reset") { const g = String(d.group || ""); if (!GROUP_CODES[g]) return { ok: false, error: "group" }; digReset_(g); return Object.assign(publicData_("all"), { ok: true }); }
     else if (d.op === "pickreset") {   // المعلّم: يعيد معول مجموعة إلى «معول الصخر»، وتعود مواد الترقيات إلى مخزنها
       const g = String(d.group || ""); if (!GROUP_CODES[g]) return { ok: false, error: "group" };
@@ -1288,21 +1288,27 @@ function meteorOp_(d) {
 // حدّ السرعة: ١٤ ضربة في الثانية للمجموعة (الصفحة نفسها لا تسمح بأكثر من ٨ في الثانية للجهاز، فجهازان معًا لا يضيعان شيئًا)،
 // ورصيد ٤٥ لدفعة الإرسال (الصفحة ترسل كل ثانيتين تقريبًا، فيتّسع الرصيد لتأخّر السكربت ٣–٤ ثوانٍ).
 // ما يزيد على الرصيد لا يُحسب، ويُخبَر الجهاز بعدده (more) فيعيد إرساله بعد قليل، فلا تضيع ضربة.
-const DIG_BLOCKS = 4, DIG_RATE = 14, DIG_BURST = 45, DIG_MAXHP = 1e6;
+const DIG_BLOCKS = 4, DIG_RATE = 8, DIG_BURST = 25, DIG_MAXHP = 1e6;   // م٦ (ج) (١٠ ديسمبر): ٨ ضربات في الثانية للمجموعة كلها (كانت ١٤)، فلا تفيد الأجهزة الزائدة
+// م٦ (أ): حدّ لما يُحفر في الحصة الواحدة (الحصة = من «افتح الحفريات» إلى التي بعدها)، بقيمة الكريستالات (الخامة ثلث مادتها)
+var DIG_SESSION_CAP = 25; const ORE_VAL = { rock: 1 / 3, ice: 1, iron: 2 / 3 };
+// ق١٦: الخزانة الثانية «نيازك مدفونة» بعد اكتمال العيّنات الثماني
+const METS = ["octahedrite", "pallasite", "mesosiderite", "carbonaceous", "achondrite", "eucrite", "lunar", "martian"];
 // الترقية بالمواد، وأغلى (٣ ديسمبر): الثاني ١٢ صخرًا، والثالث ١٠ صخر + ٤ حديد + ٦ جليد
 const PICKS = { 1: { power: 1, breaks: ["soil", "rock", "boulder", "sample", "capsule"] }, 2: { power: 1.5, breaks: ["soil", "rock", "boulder", "sample", "capsule", "ice"], cost: { rock: 12 } },
   3: { power: 2, breaks: ["soil", "rock", "boulder", "sample", "capsule", "ice", "iron"], cost: { rock: 10, iron: 4, ice: 6 } } };
+// ق١٤: «عِرق حديد مكشوف» أليَن من الحديد، يكسره معول الصقيع
+PICKS[2].breaks.push("ironv"); PICKS[3].breaks.push("ironv");
 // «الخام» (٣ ديسمبر): الحفر يعطي خامًا، و«المصفاة» تنقّي كل ٣ خام إلى مادة واحدة في المخزن
 const ORE_PER = 3;
 // «الصخرة الكبيرة» (جلمود): لعبة توقيت. مؤشّر يتأرجح، والضربة في المنطقة الذهبية ×٣، والخضراء ×٢. تُسقط خامتين
-const DIG_HP = { soil: 6, rock: 21, sample: 24, ice: 30, iron: 36, boulder: 80, capsule: 18 };   // أصلب ١٫٥ مرة (٢ ديسمبر)
+const DIG_HP = { soil: 6, rock: 21, sample: 24, ice: 30, iron: 36, boulder: 80, capsule: 18, ironv: 30 };   // أصلب ١٫٥ مرة (٢ ديسمبر)
 /* ٤ ديسمبر (بطلب صاحب المشروع: «كل الأفكار»):
    - كبسولات الكنز: كتلة خاصة في المتر ٣ من كل ٥ أمتار (ونفق الكبسولات يضيف أخرى في المتر ١). ما فيها يقرّره السكربت بدالة ثابتة:
      ٤٠٪ خام إضافي (٢–٣)، ٢٥٪ «معول ذهبي» ×٢ لـ٢٠ ثانية، ٢٠٪ عيّنة نادرة، ١٥٪ «فارغة، لكن فيها معلومة».
    - اختيار النفق مرة كل ٥ أمتار (قبل أول ضربة فيها): ١ نفق الصخر، ٢ نفق الجليد، ٣ نفق الكبسولات (كبسولتان وتراب أكثر). بلا اختيار: الطريق العادي.
    - حرارة المعول: كل ضربة محسوبة تسخّنه، وبعد DIG_QUAKE ضربة تصير الضربة التالية «زلزالًا» يكسر الكتلة كلها (لا الصخرة الكبيرة).
    - بئر الفصل: مجموع أعماق المجموعات، وكل WELL_STEP متر مرحلة جديدة: كبسولة هدية لكل مجموعة. */
-const DIG_QUAKE = 40, WELL_STEP = 40, GOLD_MS = 20000, CAP_FACTS_N = 12;
+const DIG_QUAKE_X = 10, DIG_QUAKE = 40, WELL_STEP = 40, GOLD_MS = 20000, CAP_FACTS_N = 12;
 // عيّنات للجمع فقط (لا تدخل في البناء): واحدة كل ١٠ أمتار
 const SAMPLES = ["quartz", "basalt", "granite", "obsidian", "hematite", "mica", "calcite", "chondrite"];
 // FNV-1a ثم خلط murmur3 (fmix32)، فيتغيّر الناتج كله إن تغيّر حرف واحد (كانت الكتل الأربع في الطبقة متشابهة)
@@ -1315,14 +1321,21 @@ function digHash_(s) {
 // نوع الكتلة وصلابتها: ثابتان لكل (مجموعة، عمق، مكان)، يحسبهما السكربت وحده
 // النفق المختار لهذا المتر (يُختار مرة كل ٥ أمتار): ٠ العادي
 function digTun_(G, depth) { return G && G.tseg === Math.floor(depth / 5) ? G.tun : 0; }
+// ق١٢ (ب) (١٠ ديسمبر): من ٥٠ مترًا عوالم جديدة لكل منها قاعدة: ٠ أعمدة البازلت (صخور كبيرة أكثر)، ١ كهف الصدى (كل ضربة خامسة مضاعفة)،
+// ٢ بحيرة الجليد الأزرق (جليد أكثر)، ٣ عروق الحديد (حديد أكثر)، ٤ قلب الكوكب الدافئ (المعول يسخن مرّتين أسرع). ثم تتكرّر
+function digRule_(depth) { const k = Math.floor(depth / 10); return k >= 5 ? (k - 5) % 5 : -1; }
 function digBlock_(g, depth, i, tun) {
   if (depth % 10 === 9 && i === Math.floor(depth / 10) % DIG_BLOCKS) return { t: "sample", hp: Math.round(DIG_HP.sample * (1 + 0.08 * depth)) };
-  if ((depth % 5 === 3 || (tun === 3 && depth % 5 === 1)) && i === (depth * 3 + 1) % DIG_BLOCKS) return { t: "capsule", hp: Math.round(DIG_HP.capsule * (1 + 0.08 * depth)) };
+  // م٦ (د): نفق الكبسولات يضيف كبسولة ثانية في نصف مقاطعه فقط
+  if ((depth % 5 === 3 || (tun === 3 && depth % 5 === 1 && digHash_(g + ":tc:" + Math.floor(depth / 5)) < 0.5)) && i === (depth * 3 + 1) % DIG_BLOCKS) return { t: "capsule", hp: Math.round(DIG_HP.capsule * (1 + 0.08 * depth)) };
   // تراب أكثر (٣٥٪ ويزيد ١٪ كل متر حتى ٦٠٪)، والحديد أندر (١٤٪ من غير التراب). نفق الصخر: صخر ٨٠٪، ونفق الجليد: جليد ٤٥٪، ونفق الكبسولات: تراب أكثر
-  const r = digHash_(g + ":" + depth + ":" + i), soil = Math.min(tun === 3 ? 0.7 : 0.6, 0.35 + 0.01 * depth + (tun === 3 ? 0.1 : 0));
-  const pr = tun === 1 ? 0.8 : tun === 2 ? 0.4 : 0.62, pi = tun === 1 ? 0.12 : tun === 2 ? 0.45 : 0.24;
+  const rule = digRule_(depth);
+  const r = digHash_(g + ":" + depth + ":" + i), soil = Math.min(tun === 3 ? 0.75 : 0.6, 0.35 + 0.01 * depth + (tun === 3 ? 0.15 : 0));   // م٦ (د): تراب أكثر بـ١٥٪
+  let pr = tun === 1 ? 0.8 : tun === 2 ? 0.4 : 0.62, pi = tun === 1 ? 0.12 : tun === 2 ? 0.45 : 0.24;
+  if (rule === 2) { pr -= 0.2; pi += 0.2; } else if (rule === 3) { pr -= 0.15; }
   let t = r < soil ? "soil" : r < soil + (1 - soil) * pr ? "rock" : r < soil + (1 - soil) * (pr + pi) ? "ice" : "iron";
-  if (t === "rock" && digHash_(g + ":" + depth + ":" + i + ":b") < 0.12) t = "boulder";
+  if (t === "rock" && digHash_(g + ":" + depth + ":" + i + ":b") < (rule === 0 ? 0.3 : 0.12)) t = "boulder";
+  if (t === "iron" && digHash_(g + ":" + depth + ":" + i + ":v") < 0.35) t = "ironv";   // ق١٤
   return { t: t, hp: Math.round(DIG_HP[t] * (1 + 0.08 * depth)) };
 }
 function cleanDigG_(o) {
@@ -1337,39 +1350,49 @@ function cleanDigG_(o) {
     tun: Math.max(0, Math.min(3, n_(o.tun, 3))), tseg: o.tseg == null || o.tseg === -1 ? -1 : n_(o.tseg, 9999),   // النفق المختار ولأيّ ٥ أمتار
     heat: n_(o.heat, DIG_QUAKE), gold: Number(o.gold) || 0,   // حرارة المعول، ونهاية «المعول الذهبي»
     capN: n_(o.capN, 1e6), gift: n_(o.gift, 999), giftN: n_(o.giftN, 1e6),   // الكبسولات المفتوحة، وكبسولات الهدية الباقية
-    last: o.last && typeof o.last === "object" ? cleanCap_(o.last) : null };   // آخر كبسولة فُتحت (تراها كل أجهزة المجموعة)
+    last: o.last && typeof o.last === "object" ? cleanCap_(o.last) : null,   // آخر كبسولة فُتحت (تراها كل أجهزة المجموعة)
+    sess: n_(o.sess, 1e6), sv: Math.max(0, Math.min(999, Number(o.sv) || 0)),   // م٦ (أ): الحصة، وقيمة ما حُفر فيها
+    lamp: Number(o.lamp) || 0,   // ق١٥: نهاية «مصباح المنجم»
+    mets: (Array.isArray(o.mets) ? o.mets : []).filter((x, i, a) => METS.indexOf(x) >= 0 && a.indexOf(x) === i) };   // ق١٦
 }
 function cleanCap_(c) {
-  return { n: n_(c.n, 1e6), k: ["ore", "gold", "sample", "fact"].indexOf(c.k) >= 0 ? c.k : "fact", mat: ["rock", "ice", "iron"].indexOf(c.mat) >= 0 ? c.mat : "", amt: n_(c.amt, 9),
-    s: SAMPLES.indexOf(c.s) >= 0 ? c.s : "", f: n_(c.f, CAP_FACTS_N - 1), gift: !!c.gift };
+  return { n: n_(c.n, 1e6), k: ["ore", "gold", "sample", "fact", "cool", "lamp", "well", "met"].indexOf(c.k) >= 0 ? c.k : "fact", mat: ["rock", "ice", "iron"].indexOf(c.mat) >= 0 ? c.mat : "", amt: n_(c.amt, 9),
+    s: SAMPLES.indexOf(c.s) >= 0 || METS.indexOf(c.s) >= 0 ? c.s : "", f: n_(c.f, CAP_FACTS_N - 1), gift: !!c.gift };
 }
-function cleanDig_(o) { o = o || {}; const g = {}; GIDS.forEach(k => { g[k] = cleanDigG_((o.g || {})[k]); }); return { open: !!o.open, g: g, wst: n_(o.wst, 1e5), wat: Number(o.wat) || 0 }; }
+function cleanDig_(o) { o = o || {}; const g = {}; GIDS.forEach(k => { g[k] = cleanDigG_((o.g || {})[k]); }); return { open: !!o.open, g: g, wst: n_(o.wst, 1e5), wat: Number(o.wat) || 0, sess: n_(o.sess, 1e6), wbonus: n_(o.wbonus, 1e5) }; }
 function digStore_() { return cleanDig_(read_("dig")); }
 // paused: «إيقاف السباق» في كاسر النيزك (صلاة أو درس) يوقف الحفريات أيضًا
 function publicDig_(D, ms) {
   D = D || digStore_(); ms = ms || read_("meteor") || {};
   const depth = {};
   let sum = 0;
-  GIDS.forEach(g => { depth[g] = D.g[g].depth; sum += D.g[g].depth; });
-  return { open: D.open, paused: ms.phase === "pause", depth: depth, well: { sum: sum, st: D.wst, step: WELL_STEP, at: D.wat } };
+  GIDS.forEach(g => { depth[g] = D.g[g].depth; sum += D.g[g].depth; }); sum += D.wbonus;
+  const lim = {}; GIDS.forEach(g => { const G = D.g[g]; lim[g] = G.sess === D.sess ? Math.round(G.sv * 10) / 10 : 0; });
+  return { open: D.open, paused: ms.phase === "pause", depth: depth, well: { sum: sum, st: D.wst, step: WELL_STEP, at: D.wat }, cap: DIG_SESSION_CAP, today: lim };
 }
 // بئر الفصل: كل WELL_STEP متر من مجموع الأعماق مرحلة، ومع كل مرحلة كبسولة هدية لكل مجموعة (لا تتكرّر إن نقص المجموع ثم عاد)
 function digWell_(D, now) {
-  let sum = 0; GIDS.forEach(g => { sum += D.g[g].depth; });
+  let sum = D.wbonus; GIDS.forEach(g => { sum += D.g[g].depth; });
   const st = Math.floor(sum / WELL_STEP);
   if (st > D.wst) { const k = st - D.wst; GIDS.forEach(g => { D.g[g].gift = Math.min(999, D.g[g].gift + k); }); D.wst = st; D.wat = now; return k; }
   return 0;
 }
 // ما في الكبسولة: ثابت لكل (مجموعة، مفتاح)، فلا يُغيَّر بإعادة المحاولة
-function digCapOpen_(g, G, key, now, gift) {
+// ق١٥ (١٠ ديسمبر): أدوات المنجم: خام ٢٥٪، معول ذهبي ٢٠٪، عيّنة ٢٠٪، «حجر التبريد» ١٠٪ (زلزال فوري)، «مصباح المنجم» ٨٪ (كل ضربة على العِرق ١٥ ثانية)،
+// «حجر للبئر» ٧٪ (+٣ أمتار لبئر الفصل)، ومعلومة ١٠٪
+function digCapOpen_(g, G, key, now, gift, D) {
   const r = digHash_(g + ":cap:" + key), r2 = digHash_(g + ":cap2:" + key);
   const c = { n: ++G.capN, k: "fact", mat: "", amt: 0, s: "", f: Math.floor(r2 * CAP_FACTS_N) % CAP_FACTS_N, gift: !!gift };
-  if (r < 0.40) { c.k = "ore"; c.mat = r2 < 0.6 ? "rock" : r2 < 0.85 ? "ice" : "iron"; c.amt = 2 + (digHash_(g + ":cap3:" + key) < 0.5 ? 1 : 0); }
-  else if (r < 0.65) { c.k = "gold"; G.gold = Math.max(G.gold, now) + GOLD_MS; }
-  else if (r < 0.85) {
+  if (r < 0.25) { c.k = "ore"; c.mat = r2 < 0.6 ? "rock" : r2 < 0.85 ? "ice" : "iron"; c.amt = 2 + (digHash_(g + ":cap3:" + key) < 0.5 ? 1 : 0); }
+  else if (r < 0.45) { c.k = "gold"; G.gold = Math.max(G.gold, now) + GOLD_MS; }
+  else if (r < 0.65) {
     const s = SAMPLES.filter(x => G.samples.indexOf(x) < 0)[0];
-    if (s) { c.k = "sample"; c.s = s; G.samples.push(s); } else { c.k = "ore"; c.mat = "rock"; c.amt = 3; }
+    if (s) { c.k = "sample"; c.s = s; G.samples.push(s); }
+    else { const m = METS.filter(x => G.mets.indexOf(x) < 0)[0]; if (m) { c.k = "met"; c.s = m; G.mets.push(m); } else { c.k = "ore"; c.mat = "rock"; c.amt = 3; } }
   }
+  else if (r < 0.75) { c.k = "cool"; G.heat = DIG_QUAKE; }
+  else if (r < 0.83) { c.k = "lamp"; G.lamp = Math.max(G.lamp, now) + 15000; }
+  else if (r < 0.90) { c.k = "well"; if (D) { D.wbonus += 3; digWell_(D, now); } }
   if (c.k === "ore") G.loot[c.mat] += c.amt;
   G.last = c;
   return c;
@@ -1384,7 +1407,9 @@ function digState_(g, D, now) {
   const G = D.g[g], blocks = [];
   for (let i = 0; i < DIG_BLOCKS; i++) { const b = digBlock_(g, G.depth, i, digTun_(G, G.depth)); blocks.push({ t: b.t, hp: b.hp, dmg: Math.min(b.hp, G.dmg[i]), can: PICKS[G.pick].breaks.indexOf(b.t) >= 0 }); }
   const ore = {}; ["rock", "iron", "ice"].forEach(k => { ore[k] = G.loot[k] - ORE_PER * G.ref[k]; });
-  return { depth: G.depth, pick: G.pick, blocks: blocks, loot: G.loot, ore: ore, ref: G.ref, samples: G.samples, vu: G.vu, vb: G.vb,
+  const today = G.sess === D.sess ? G.sv : 0;
+  return { depth: G.depth, pick: G.pick, blocks: blocks, loot: G.loot, ore: ore, ref: G.ref, samples: G.samples, mets: G.mets, vu: G.vu, vb: G.vb,
+    today: Math.round(today * 10) / 10, cap: DIG_SESSION_CAP, full: today >= DIG_SESSION_CAP, lampMs: Math.max(0, G.lamp - (now || Date.now())), rule: digRule_(G.depth),
     tun: digTun_(G, G.depth), tunAsk: digTunAsk_(G), heat: G.heat, quake: DIG_QUAKE, goldMs: Math.max(0, G.gold - (now || Date.now())), gift: G.gift, last: G.last };
 }
 // المكافأة: ١ العِرق اللامع (×٢) على كتلة غير الثرى والصخرة الكبيرة، و١ أو ٢ على الصخرة الكبيرة (الأخضر ×٢، الذهبي ×٣).
@@ -1417,6 +1442,7 @@ function digPlay_(type, g, d) {
   if (type === "dtun") {   // اختيار النفق (مرة كل ٥ أمتار، قبل أول ضربة فيها)
     const t = Math.round(Number(d.tun) || 0);
     if (!(t >= 1 && t <= 3) || !digTunAsk_(G)) return Object.assign(reply(), { ok: false, error: "bad" });
+    if (t === 2 && G.pick < 2) return Object.assign(reply(), { ok: false, error: "pick" });   // م١٨: نفق الجليد لمن يكسر الجليد
     G.tun = t; G.tseg = Math.floor(G.depth / 5);
     digSkip_(g, G);
     write_("dig", D);
@@ -1425,7 +1451,7 @@ function digPlay_(type, g, d) {
   if (type === "dcap") {   // كبسولة الهدية من «بئر الفصل»
     if (G.gift < 1) return Object.assign(reply(), { ok: false, error: "nogift" });
     G.gift--; G.giftN++;
-    const c = digCapOpen_(g, G, "gift:" + G.giftN, now, true);
+    const c = digCapOpen_(g, G, "gift:" + G.giftN, now, true, D);
     write_("dig", D);
     return reply({ cap: c }, c.k !== "ore");
   }
@@ -1444,6 +1470,8 @@ function digPlay_(type, g, d) {
   if (!D.open) return Object.assign(reply(null, true), { ok: false, error: "closed" });
   if (ms.phase === "pause") return Object.assign(reply(null, true), { ok: false, error: "paused" });
   if (typeof d.depth !== "number" || d.depth !== G.depth) return Object.assign(reply(null, true), { ok: false, error: "stale" });
+  if (G.sess !== D.sess) { G.sess = D.sess; G.sv = 0; }   // م٦ (أ): حصة جديدة
+  if (G.sv >= DIG_SESSION_CAP) return Object.assign(reply(null, true), { ok: false, error: "cap" });
   const hits = (Array.isArray(d.hits) ? d.hits : []).slice(0, 60);
   G.credit = Math.min(DIG_BURST, (G.at ? G.credit + (now - G.at) / 1000 * DIG_RATE : DIG_BURST));
   G.at = now;
@@ -1457,26 +1485,34 @@ function digPlay_(type, g, d) {
     G.credit -= 1; used++;
     const b = digBlock_(g, G.depth, i, digTun_(G, G.depth));
     if (P.breaks.indexOf(b.t) < 0 || G.dmg[i] >= b.hp) continue;   // كتلة أصلب من المعول، أو مكسورة
+    if (digTunAsk_(G)) { G.tseg = Math.floor(G.depth / 5); G.tun = 0; }   // م١٨: أول ضربة في المقطع تختار «الطريق العادي»
     G.vu++;
-    if (v === 3 && G.heat >= DIG_QUAKE && b.t !== "boulder") { G.dmg[i] = b.hp; G.heat = 0; quakes++; }   // ضربة الزلزال
+    const rule = digRule_(G.depth), lamp = G.lamp > 0 && now < G.lamp + 5000 && b.t !== "soil" && b.t !== "boulder";
+    if (v === 3 && G.heat >= DIG_QUAKE && b.t !== "boulder") { G.dmg[i] = Math.min(b.hp, G.dmg[i] + P.power * DIG_QUAKE_X * gp); G.heat = 0; quakes++; }   // م٦ (ب): الزلزال يُحسب كأنه ١٠ ضربات، لا كسر الكتلة كلها
     else {
       let mult = digMult_(b.t, v === 3 ? 0 : v);
-      if (mult > 1) { if (G.vb < Math.ceil(G.vu / 2)) G.vb++; else mult = 1; }
+      if (mult > 1 && !(lamp && v === 1)) { if (G.vb < Math.ceil(G.vu / 2)) G.vb++; else mult = 1; }   // ق١٥: المصباح يجعل كل ضربة على العِرق بلا حدّ
+      if (rule === 1 && G.vu % 5 === 0) mult *= 2;   // كهف الصدى
       G.dmg[i] = Math.min(b.hp, G.dmg[i] + P.power * mult * gp);
-      G.heat = Math.min(DIG_QUAKE, G.heat + 1);
+      G.heat = Math.min(DIG_QUAKE, G.heat + (rule === 4 ? 2 : 1));
     }
     if (G.dmg[i] >= b.hp) {   // انكسرت: ما تُسقطه
+      const sv0 = G.loot.rock * ORE_VAL.rock + G.loot.ice * ORE_VAL.ice + G.loot.iron * ORE_VAL.iron;
       if (b.t === "boulder") { G.loot.rock += 2; got.rock += 2; }
       else if (b.t === "rock") { G.loot.rock += 1; got.rock += 1; }
       else if (b.t === "ice" || b.t === "iron") { G.loot[b.t] += 1; got[b.t] += 1; }
+      else if (b.t === "ironv") { G.loot.iron += 1; got.iron += 1; }
       else if (b.t === "sample") {
         const s = SAMPLES.filter(x => G.samples.indexOf(x) < 0)[0];
-        if (s) { G.samples.push(s); found.push(s); } else { G.loot.rock += 2; got.rock += 2; }
+        if (s) { G.samples.push(s); found.push(s); }
+        else { const m = METS.filter(x => G.mets.indexOf(x) < 0)[0]; if (m) { G.mets.push(m); found.push(m); } else { G.loot.rock += 2; got.rock += 2; } }   // ق١٦
       }
-      else if (b.t === "capsule") { cap = digCapOpen_(g, G, G.depth + ":" + i, now, false); if (cap.k === "ore") got[cap.mat] += cap.amt; }
+      else if (b.t === "capsule") { cap = digCapOpen_(g, G, G.depth + ":" + i, now, false, D); if (cap.k === "ore") got[cap.mat] += cap.amt; }
+      G.sv += G.loot.rock * ORE_VAL.rock + G.loot.ice * ORE_VAL.ice + G.loot.iron * ORE_VAL.iron - sv0;
     }
     // اكتملت الطبقة: كل ما يكسره المعول انكسر ← المتر التالي (وما بقي في الدفعة كان للطبقة القديمة)
     if (!digLeft_(g, G)) { G.depth++; layers++; digNewLayer_(G); digSkip_(g, G); j = hits.length; break; }
+    if (G.sv >= DIG_SESSION_CAP) { j++; break; }   // م٦ (أ): امتلأت حصة اليوم
   }
   G.hits += used;
   const well = layers ? digWell_(D, now) : 0;

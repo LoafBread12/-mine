@@ -753,6 +753,25 @@ body.stu [data-stuhide]{display:none!important}
 @media (prefers-reduced-motion:reduce){.dg-b.hit svg,.dg-vein path,.dg-float{animation:none}}
 /* ٤ ديسمبر: العوالم، والحرارة، والنفق، والكبسولة، والعربة، والبئر */
 .dg-world{color:#ffd9a0;font-size:12.5px}
+.dg-wallbox{position:relative;padding-inline-end:16px}
+.dg-map{position:absolute;inset-inline-end:0;top:0;bottom:0;width:10px;border-radius:6px;overflow:visible;background:#111}
+.dg-map i{position:absolute;inset-inline:0;display:block}.dg-map i.w0{background:#5a4434}.dg-map i.w1{background:#2c6a8f}.dg-map i.w2{background:#6a4a9a}.dg-map i.w3{background:#a3502a}.dg-map i.w4{background:#3b3f55}
+.dg-map i.w5{background:#555b66}.dg-map i.w6{background:#3d6b6b}.dg-map i.w7{background:#4f8fd6}.dg-map i.w8{background:#8a6a4a}.dg-map i.w9{background:#c0602a}
+.dg-map b{position:absolute;inset-inline-start:2px;width:6px;height:3px;border-radius:2px}.dg-map b.cap{background:#ffc94d}.dg-map b.smp{background:#fff}
+.dg-map u{position:absolute;inset-inline-start:-3px;width:16px;height:4px;border-radius:3px;background:var(--g);transform:translateY(-50%);text-decoration:none;opacity:.85}.dg-map u.me{height:6px;box-shadow:0 0 0 1.5px #fff;opacity:1}
+.dg-wall.w5{background:repeating-linear-gradient(90deg,#3a3d45 0 18px,#2c2f36 18px 36px)}
+.dg-wall.w6{background:radial-gradient(circle at 50% 40%,rgba(120,220,210,.18),transparent 55%),linear-gradient(180deg,#1d3333,#0c1717)}
+.dg-wall.w7{background:linear-gradient(180deg,#1a4a7a,#0a2240);box-shadow:inset 0 0 0 2px rgba(143,224,255,.35)}
+.dg-wall.w8{background:repeating-linear-gradient(35deg,#3a2c20 0 22px,#5a3c22 22px 26px,#3a2c20 26px 48px)}
+.dg-wall.w9{background:radial-gradient(circle at 50% 110%,rgba(255,120,40,.45),transparent 60%),linear-gradient(180deg,#3a1a10,#1a0905)}
+.dg-tunsec{position:absolute;inset:0 16px 0 0;z-index:4;display:grid;align-content:center;gap:8px;padding:12px;border-radius:14px;background:rgba(12,10,8,.92);box-shadow:0 0 0 2px #ffc94d;text-align:center}
+.dg-tunsec h3{margin:0;font-size:16px}
+.dg-tun:disabled{opacity:.5;cursor:not-allowed}
+.dg-today{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:0 4px}
+.dg-today .hb{flex:1 1 120px;height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden}.dg-today .hb i{display:block;height:100%;background:linear-gradient(90deg,#8fe0ff,#ffc94d)}
+.dg-heat b.lamp{background:#fff3c4}
+.dg-depthmsg{height:18px;font-size:12.5px;color:#ffd9a0;text-align:center;opacity:0;transition:opacity .3s}.dg-depthmsg.on{opacity:1}
+.dg-fold>summary{cursor:pointer;list-style:none}.dg-fold>summary::-webkit-details-marker{display:none}.dg-fold>summary h3{display:inline;margin:0}.dg-fold>summary::after{content:" ▾";color:var(--ink-mut)}.dg-fold[open]>summary::after{content:" ▴"}
 .dg-wall{filter:brightness(calc(1 - var(--deep,0) * .1))}
 .dg-wall.w0{background:linear-gradient(180deg,#3b2c22,#21170f)}
 .dg-wall.w1{background:linear-gradient(180deg,#1d3a4f,#0d1d2b);box-shadow:inset 0 0 0 2px rgba(143,224,255,.25),inset 0 -30px 60px rgba(0,0,0,.45)}
@@ -3006,14 +3025,21 @@ let dgGroup = null, dgCode = "", DG = null, DGS = null, dgErr = "", dgNet = "", 
   dgNetAt = 0, dgLastTap = 0, dgLastI = -1, dgVeinAt = 0, dgReq = 0, dgHitReq = 0, dgFails = 0, dgSig = "", dgNdlP = .5, dgLoop = false;
 const PICK_INFO = {
   1: { name: "معول الصخر", breaks: "الصخر", power: 1 },
-  2: { name: "معول الصقيع", breaks: "الصخر والجليد", power: 1.5, cost: { rock: 12 } },
+  2: { name: "معول الصقيع", breaks: "الصخر والجليد وعِرق الحديد المكشوف", power: 1.5, cost: { rock: 12 } },
   3: { name: "معول النيزك", breaks: "الصخر والجليد والحديد", power: 2, cost: { rock: 10, iron: 4, ice: 6 } } };
 const ORE_PER = 3;   // المصفاة: ٣ خام ← مادة واحدة
-const DIG_T = { rock: "صخر", ice: "جليد", iron: "حديد ونيكل", soil: "تراب", sample: "عيّنة نادرة", boulder: "صخرة كبيرة", capsule: "كبسولة كنز" };
+const DIG_T = { rock: "صخر", ice: "جليد", iron: "حديد ونيكل", soil: "تراب", sample: "عيّنة نادرة", boulder: "صخرة كبيرة", capsule: "كبسولة كنز", ironv: "عِرق حديد مكشوف" };
+// ق١٦ (١٠ ديسمبر): الخزانة الثانية «نيازك مدفونة» بعد اكتمال العيّنات الثماني (أنواع نيازك حقيقية)
+const MET_INFO = { octahedrite: ["حديدي (أوكتاهيدريت)", "#a7adb8"], pallasite: ["البالاسيت", "#b5c46a"], mesosiderite: ["الميزوسيدريت", "#8d8a83"], carbonaceous: ["الكوندريت الكربوني", "#2e2a26"],
+  achondrite: ["الأكوندريت", "#c9b49a"], eucrite: ["اليوكريت (من الكويكب فيستا)", "#d7d2c4"], lunar: ["نيزك قمري", "#bfbfbf"], martian: ["نيزك مرّيخي", "#b0643c"] };
+const MET_KEYS = Object.keys(MET_INFO);
+const DG_RULES = ["صخور كبيرة أكثر", "كل ضربة خامسة مضاعفة", "جليد أكثر", "حديد أكثر", "المعول يسخن أسرع"];
 /* ٤ ديسمبر («كل الأفكار»): عوالم تحت الأرض، والضربة الحيّة، وعربة المنجم، وحرارة المعول، واختيار النفق، وكبسولات الكنز، وبئر الفصل */
 // عوالم تحت الأرض: كل ١٠ أمتار لون جديد وشاشة «دخلتم …!» (في الصفحة فقط)، ثم تتكرّر بألوان أعمق
-const DG_WORLDS = ["سطح الفوّهة", "كهف الجليد", "كهف البلّورات", "طبقة الحديد المتوهّج", "طبقة النيازك القديمة"];
-const dgWorld = d => { const k = Math.floor((+d || 0) / 10); return { k, i: k % 5, deep: Math.floor(k / 5), name: DG_WORLDS[k % 5] + (k >= 5 ? ` (${ar(Math.floor(k / 5) + 1)})` : "") }; };
+const DG_WORLDS = ["سطح الفوّهة", "كهف الجليد", "كهف البلّورات", "طبقة الحديد المتوهّج", "طبقة النيازك القديمة",
+  "أعمدة البازلت", "كهف الصدى", "بحيرة الجليد الأزرق", "عروق الحديد", "قلب الكوكب الدافئ"];   // ق١٢ (ب): من ٥٠ مترًا عوالم جديدة لكل منها قاعدة
+const dgWorld = d => { const k = Math.floor((+d || 0) / 10), i = k < 5 ? k : 5 + (k - 5) % 5, deep = k < 10 ? 0 : Math.floor((k - 5) / 5);
+  return { k, i, deep, rule: k >= 5 ? (k - 5) % 5 : -1, name: DG_WORLDS[i] + (deep ? ` (${ar(deep + 1)})` : "") }; };
 // الأنفاق: تُختار مرة كل ٥ أمتار (قبل أول ضربة فيها)
 const DG_TUN = { 1: ["نفق الصخر", "صخر أكثر"], 2: ["نفق الجليد", "جليد أكثر (يكسره معول الصقيع)"], 3: ["نفق الكبسولات", "كبسولتان بدل واحدة، وتراب أكثر"] };
 // كبسولة «فارغة… لكن فيها معلومة»: معلومات علمية بسيطة صحيحة (عددها CAP_FACTS_N في السكربت = ١٢)
@@ -3032,7 +3058,7 @@ const CAP_FACTS = [
   "الجاذبية على القمر نحو سدس جاذبية الأرض، فالقفزة هناك أعلى بكثير." ];
 // بئر الفصل: حدث مع كل مرحلة (كل ٤٠ مترًا من مجموع الأعماق)
 const WELL_EVENTS = ["انفتح كهف البلّورات العظيم!", "وجدتم نهرًا جليديًّا تحت الأرض!", "ظهر عِرق حديد عملاق!", "وصلتم إلى قاعة النيازك القديمة!", "انفتح كهف الكوارتز المضيء!", "انكشفت طبقة الصخور الحارّة!"];
-let dgWellSt = null, dgCapSeen = {}, dgGoldEnd = 0, dgCapOv = null, dgCartT = 0;
+let dgWellSt = null, dgCapSeen = {}, dgGoldEnd = 0, dgCapOv = null, dgCartT = 0, dgLampEnd = 0;
 // «الصخرة الكبيرة»: مؤشّر يتحرّك بسرعة ثابتة ذهابًا وإيابًا (دورة كاملة في ثانيتين). الذهبي ×٣ وعرضه ١٥٪ (نحو ١٥٠ مللي ثانية)،
 // والأخضر ×٢ وعرضه ٤٠٪. يُحسب من موضع المؤشّر المرسوم أمام الطفل
 const dgNeedle = now => { const x = (now / 2000) % 1; return x < .5 ? 2 * x : 2 - 2 * x; };
@@ -3045,11 +3071,14 @@ const dgQuakeReady = S => S && (+S.heat || 0) >= (+S.quake || 40);
 function dgApply(S, i, v, gf) {   // ضربة واحدة على حالة: تُرجع المضاعف الذي حُسب (٠ إن لم تُحسب)
   const b = S.blocks[i]; if (!b || !b.can || b.dmg >= b.hp) return 0;
   S.vu = (+S.vu || 0) + 1; S.vb = +S.vb || 0; S.tunAsk = false;
-  if (v === 3 && dgQuakeReady(S) && b.t !== "boulder") { b.dmg = b.hp; S.heat = 0; return 4; }
+  // م٦ (ب) (١٠ ديسمبر): الزلزال كأنه ١٠ ضربات، لا كسر الكتلة كلها
+  if (v === 3 && dgQuakeReady(S) && b.t !== "boulder") { b.dmg = Math.min(b.hp, b.dmg + PICK_INFO[S.pick].power * 10 * (gf ? 2 : 1)); S.heat = 0; return 4; }
+  const lamp = dgLampEnd > Date.now() && b.t !== "soil" && b.t !== "boulder", rule = dgWorld(S.depth).rule;
   let m = dgMult(b.t, v === 3 ? 0 : v);
-  if (m > 1) { if (S.vb < Math.ceil(S.vu / 2)) S.vb++; else m = 1; }
+  if (m > 1 && !(lamp && v === 1)) { if (S.vb < Math.ceil(S.vu / 2)) S.vb++; else m = 1; }
+  if (rule === 1 && S.vu % 5 === 0) m *= 2;   // كهف الصدى
   b.dmg = Math.min(b.hp, b.dmg + PICK_INFO[S.pick].power * m * (gf ? 2 : 1));
-  S.heat = Math.min(+S.quake || 40, (+S.heat || 0) + 1);
+  S.heat = Math.min(+S.quake || 40, (+S.heat || 0) + (rule === 4 ? 2 : 1));
   return m;
 }
 function dgRebuild() {
@@ -3071,7 +3100,8 @@ function pickSVG(lv) {
     <path d="M6 16c8-9 28-9 36 0-9-4-27-4-36 0z" fill="${head}" stroke="#1d2030" stroke-width="1.6"/>${lv > 1 ? `<circle cx="24" cy="12" r="2.4" fill="#fff" opacity=".8"/>` : ""}${lv > 2 ? `<path d="M10 14l-3-3M38 14l3-3" stroke="#fff3b0" stroke-width="2" stroke-linecap="round"/>` : ""}</svg>`;
 }
 const DG_COL = { rock: ["#c9cfdc", "#8e96a8", "#5b6274"], ice: ["#e9fbff", "#8fe0ff", "#3d8fb8"], iron: ["#e3e8f2", "#9ba6ba", "#4c5566"],
-  soil: ["#a8805c", "#7a5638", "#4d3420"], sample: ["#fff1c9", "#d9b36a", "#7c5a2a"], boulder: ["#e2d2bd", "#a48b72", "#5e4a38"], capsule: ["#fff4d0", "#e0a53a", "#7a4b12"] };
+  soil: ["#a8805c", "#7a5638", "#4d3420"], sample: ["#fff1c9", "#d9b36a", "#7c5a2a"], boulder: ["#e2d2bd", "#a48b72", "#5e4a38"], capsule: ["#fff4d0", "#e0a53a", "#7a4b12"],
+  ironv: ["#f0e6d8", "#c79a6a", "#6a4a2e"] };
 // رسم الكتلة: شكل هندسي بلون مادتها، والشقوق تزيد مع الضرر
 function digBlockSVG(b, i) {
   const id = "db" + (uid++), f = b.hp ? Math.min(1, b.dmg / b.hp) : 0, n = Math.ceil(f * 6);
@@ -3079,7 +3109,7 @@ function digBlockSVG(b, i) {
   const shape = b.t === "capsule" ? "M30 12 H70 C88 12 94 30 94 50 C94 70 88 88 70 88 H30 C12 88 6 70 6 50 C6 30 12 12 30 12Z" : b.t === "boulder" ? "M50 4 C78 4 96 22 96 50 C96 80 76 96 50 96 C22 96 4 78 4 50 C4 22 24 4 50 4Z" : ["M8 20 L30 6 L72 8 L94 28 L92 74 L70 94 L26 92 L6 70Z", "M10 14 L60 6 L94 24 L90 82 L48 96 L8 78Z", "M6 30 L28 8 L80 10 L96 46 L84 90 L22 94 L4 64Z", "M12 10 L88 12 L96 58 L74 94 L18 90 L4 50Z"][i % 4];
   const cr = ["M50 50 L30 24", "M50 50 L78 34", "M50 50 L70 80", "M50 50 L24 70", "M50 50 L52 14", "M50 50 L88 60"].slice(0, n);
   const deco = b.t === "ice" ? '<path d="M50 22v56M26 36l48 28M26 64l48-28" stroke="#fff" stroke-width="3" opacity=".55"/>'
-    : b.t === "iron" ? '<path d="M18 40 L82 28M22 62 L78 54M30 80 L70 74" stroke="#ffb05a" stroke-width="3" opacity=".7"/><path d="M24 30 L46 26" stroke="#fff" stroke-width="2" opacity=".6"/>'
+    : b.t === "iron" || b.t === "ironv" ? (b.t === "ironv" ? '<path d="M14 52 C30 40 44 64 60 50 S82 40 88 48" stroke="#ffb05a" stroke-width="5" fill="none" opacity=".9"/>' : "") + '<path d="M18 40 L82 28M22 62 L78 54M30 80 L70 74" stroke="#ffb05a" stroke-width="3" opacity=".7"/><path d="M24 30 L46 26" stroke="#fff" stroke-width="2" opacity=".6"/>'
     : b.t === "soil" ? '<circle cx="30" cy="40" r="4" fill="#5b3d26"/><circle cx="64" cy="34" r="3" fill="#5b3d26"/><circle cx="56" cy="66" r="5" fill="#5b3d26"/><circle cx="34" cy="72" r="3" fill="#5b3d26"/>'
     : b.t === "boulder" ? '<circle cx="50" cy="50" r="40" fill="none" stroke="#ffc94d" stroke-width="2.5" stroke-dasharray="6 6" opacity=".8"/><path d="M26 40 L44 32 L48 46Z M60 64 L78 58 L70 76Z" fill="#fff" opacity=".25"/>'
     : b.t === "capsule" ? '<path d="M50 12v76" stroke="#7a4b12" stroke-width="5"/><path d="M50 12v76" stroke="#ffe7a0" stroke-width="1.6"/><circle cx="30" cy="34" r="3.2" fill="#7a4b12"/><circle cx="30" cy="66" r="3.2" fill="#7a4b12"/><circle cx="70" cy="34" r="3.2" fill="#7a4b12"/><circle cx="70" cy="66" r="3.2" fill="#7a4b12"/><path d="M72 22 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3z" fill="#fffbe0"/><path d="M18 26 C24 18 34 16 42 16" stroke="#fff" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/>'
@@ -3124,33 +3154,39 @@ function renderDG() {
       <span class="dg-depth" aria-live="polite">${ar(DG.depth)}<small>متر في العمق</small></span></div>
     <div class="dg-state ${off || dgNet ? "off" : ""}" id="dgState" aria-live="polite">${dgStateText()}</div>
     ${off ? "" : `<details class="dg-how"><summary>كيف نلعب؟</summary><p>اضربوا الكتل حتى تنكسر. العِرق اللامع ⚡ يضاعف الضربة. «الصخرة الكبيرة»: اضربوها حين يكون المؤشّر في الذهبي (×٣) أو الأخضر (×٢). اكسروا كل ما يكسره معولكم فتنزلوا مترًا، وكلما نزلتم صارت الصخور أصلب. الجليد والحديد يحتاجان معولًا أقوى.</p>
-      <p>كل ضربة تسخّن المعول، وحين يمتلئ عدّاد الحرارة تصير ضربتكم التالية «زلزالًا» يكسر الكتلة كلها. وفي كل ٥ أمتار كبسولة كنز ذهبية: اكسروها وانظروا ما فيها! وكل ٥ أمتار تختارون نفقًا. والخام يتجمّع في عربة المنجم: اضغطوا عليها مطوّلًا لتدفعوها إلى المصفاة. وكل المجموعات تحفر معًا «بئر الفصل».</p></details>`}
+      <p>كل ضربة تسخّن المعول، وحين يمتلئ عدّاد الحرارة تصير ضربتكم التالية «زلزالًا» بقوة ١٠ ضربات. ولكل حصة حدّ: حين تمتلئ «عربة اليوم» ينتهي حفر الحصة. وفي كل ٥ أمتار كبسولة كنز ذهبية: اكسروها وانظروا ما فيها! وكل ٥ أمتار تختارون نفقًا. والخام يتجمّع في عربة المنجم: اضغطوا عليها مطوّلًا لتدفعوها إلى المصفاة. وكل المجموعات تحفر معًا «بئر الفصل».</p></details>`}
     ${DG.gift > 0 && !off ? `<div class="panel dg-sec dg-gift"><h3>كبسولة هدية من «بئر الفصل»${DG.gift > 1 ? ` (${ar(DG.gift)})` : ""}</h3><button class="btn gold" type="button" data-dcap>افتحوا الكبسولة</button></div>` : ""}
-    ${DG.tunAsk && !off ? `<div class="panel dg-sec dg-tunsec"><h3>اختاروا نفقكم للأمتار الخمسة القادمة</h3><div class="dg-tuns">${[1, 3, 2].map(t => `<button class="dg-tun" type="button" data-dtun="${t}">${dgTunSVG(t)}<b>${esc(DG_TUN[t][0])}</b><small>${esc(DG_TUN[t][1])}</small></button>`).join("")}</div>
-      <small class="sub">أو اضربوا الجدار مباشرة فتمضوا في الطريق العادي.</small></div>` : ""}
-    <div class="dg-heat ${heat >= 1 ? "full" : ""}" id="dgHeat"><span>حرارة المعول</span><span class="hb"><i style="width:${Math.round(100 * heat)}%"></i></span><b id="dgGold" ${dgGoldEnd > Date.now() ? "" : "hidden"}>معول ذهبي ×٢</b></div>
+    <div class="dg-today" id="dgToday">${dgTodayHTML()}</div>
+    <div class="dg-heat ${heat >= 1 ? "full" : ""}" id="dgHeat"><span>حرارة المعول</span><span class="hb"><i style="width:${Math.round(100 * heat)}%"></i></span><b id="dgGold" ${dgGoldEnd > Date.now() ? "" : "hidden"}>معول ذهبي ×٢</b><b id="dgLamp" class="lamp" ${dgLampEnd > Date.now() ? "" : "hidden"}>مصباح المنجم</b></div>
+    <div class="dg-depthmsg" id="dgDepthMsg" aria-live="polite"></div>
+    <div class="dg-wallbox">${dgMapHTML()}
     <div class="dg-wall w${W.i} ${off ? "off" : ""} ${heat >= 1 && !off ? "quake" : ""}" id="dgWall" style="--deep:${Math.min(3, W.deep)}">${DG.blocks.map((b, i) => `<button class="dg-b ${!b.can && b.dmg < b.hp ? "lock" : ""}" type="button" data-db="${i}" aria-label="${dgLabel(b)}" ${off || b.dmg >= b.hp ? "disabled" : ""} ${!b.can ? 'aria-disabled="true"' : ""}>${digBlockSVG(b, i)}
         ${b.dmg >= b.hp ? `<span class="gone">انكسرت ✓</span>` : !b.can ? `<span class="hard">${esc(DIG_T[b.t])}: أصلب من معولكم 🔒</span>` : `${b.t === "boulder" && !off ? `<span class="dg-gauge" aria-hidden="true"><i class="z2"></i><i class="z3"></i><b class="ndl"></b></span><span class="dg-tag">اضربوا في الذهبي!</span>` : ""}<span class="bar"><i style="width:${Math.round(100 * b.dmg / b.hp)}%"></i></span>`}</button>`).join("")}</div>
+      ${DG.tunAsk && !off ? `<div class="dg-tunsec" role="dialog" aria-label="اختيار النفق"><h3>اختاروا نفقكم للأمتار الخمسة القادمة</h3><div class="dg-tuns">${[1, 3, 2].map(t => { const lock = t === 2 && DG.pick < 2;
+        return `<button class="dg-tun" type="button" data-dtun="${t}" ${lock ? "disabled" : ""}>${dgTunSVG(t)}<b>${esc(DG_TUN[t][0])}</b><small>${lock ? "🔒 يحتاج معول الصقيع" : esc(DG_TUN[t][1])}</small></button>`; }).join("")}</div>
+        <button class="btn" type="button" data-dtun="0">الطريق العادي (بلا نفق)</button></div>` : ""}</div>
     <div class="dg-cartrow"><button class="dg-cart" id="dgCart" type="button" style="--fill:${dgCartFill()}" aria-label="عربة المنجم: اضغطوا عليها مطوّلًا لتدفعوها إلى المصفاة">${DG_CART_SVG}<span class="ring"></span></button>
       <small id="dgCartTxt">${dgCartText()}</small></div>
     <div class="panel dg-sec"><h3>الخام والمصفاة</h3><small class="sub">الحفر يعطي خامًا. كل ${ar(ORE_PER)} خام تُنقّى في المصفاة إلى مادة واحدة تذهب إلى مخزن القاعدة للبناء (لا تُباع).</small>
       <div class="dg-ore">${["rock", "ice", "iron"].map(k => { const o = +((DG.ore || {})[k]) || 0;
         return `<div class="dg-orow"><span>${MAT[k].svg}<b>خام ${MAT[k].name}: ${ar(o)}</b></span><button class="buy" type="button" data-dref="${k}" ${o >= ORE_PER ? "" : "disabled"}>نقّوا ${ar(ORE_PER)} ← ${ar(1)} ${MAT[k].name}</button></div>`; }).join("")}</div>
       <small class="sub">في مخزنكم الآن: ${matsHTML(inv, false) || "لا شيء"}</small></div>
-    <div class="panel dg-sec"><h3>المعاول</h3><div class="dg-picks">${[1, 2, 3].map(lv => { const I = PICK_INFO[lv], c = I.cost || {}, have = Object.keys(c).every(k => (inv[k] || 0) >= c[k]);
+    <details class="panel dg-sec dg-fold"><summary><h3>المعاول</h3></summary><div class="dg-picks">${[1, 2, 3].map(lv => { const I = PICK_INFO[lv], c = I.cost || {}, have = Object.keys(c).every(k => (inv[k] || 0) >= c[k]);
       return `<div class="dg-pk ${DG.pick === lv ? "on" : ""}">${pickSVG(lv)}<span><b>${esc(I.name)}</b><small>يكسر ${esc(I.breaks)}${lv > 1 ? ` · ${I.power === 2 ? "الضربة أقوى مرّتين" : "الضربة أقوى بالنصف"}` : ""}</small></span>
         ${DG.pick >= lv ? `<span class="done-tag">${DG.pick === lv ? "معكم" : "✓"}</span>` : lv === DG.pick + 1 ? `<button class="buy" type="button" data-dpick="${lv}" ${have ? "" : "disabled"} title="${esc(Object.keys(c).map(k => `${ar(c[k])} ${MAT[k].name}`).join(" و"))}" aria-label="طوّروا المعول بـ${esc(Object.keys(c).map(k => `${ar(c[k])} ${MAT[k].name}`).join(" و"))}">طوّروا: ${Object.keys(c).map(k => `${MAT[k].svg}${ar(c[k])}`).join(" ")}</button>` : `<small>بعد ${esc(PICK_INFO[lv - 1].name)}</small>`}</div>`; }).join("")}</div>
-      ${nx ? `<small class="sub">الترقية بالمواد من مخزنكم، بلا كريستالات.</small>` : ""}</div>
-    <div class="panel dg-sec"><h3>خزانة العيّنات (${ar(DG.samples.length)} من ${ar(SAMPLE_KEYS.length)})</h3><small class="sub">عيّنة نادرة كل ١٠ أمتار، للجمع.</small>
+      ${nx ? `<small class="sub">الترقية بالمواد من مخزنكم، بلا كريستالات.</small>` : ""}</details>
+    <details class="panel dg-sec dg-fold"><summary><h3>خزانة العيّنات (${ar(DG.samples.length)} من ${ar(SAMPLE_KEYS.length)})${(DG.mets || []).length || DG.samples.length >= SAMPLE_KEYS.length ? ` · النيازك (${ar((DG.mets || []).length)} من ${ar(MET_KEYS.length)})` : ""}</h3></summary><small class="sub">عيّنة نادرة كل ١٠ أمتار، للجمع.</small>
       <div class="dg-samples">${SAMPLE_KEYS.map(k => { const S = SAMPLE_INFO[k], has = DG.samples.includes(k);
         return `<button class="dg-smp ${has ? "" : "no"}" type="button" ${has ? "" : "disabled"}><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L34 14 L32 32 L16 37 L6 24 L9 10Z" fill="${has ? S[1] : "#2a2f3d"}" stroke="${has ? "#fff" : "#555"}" stroke-width="1.5"/>${has ? '<path d="M14 14 L22 12 L20 20Z" fill="#fff" opacity=".35"/>' : '<text x="20" y="25" text-anchor="middle" font-size="13" fill="#888">؟</text>'}</svg>${has ? esc(S[0]) : "؟"}</button>`; }).join("")}</div></div>
+      ${dgMetsHTML()}</details>
     ${dgWellHTML()}
-    <div class="panel dg-sec"><h3>أعمق مجموعة</h3><div class="dg-board">${board.map(([x, d]) => `<div><span class="emb" style="--g:${x.color}">${embSVG(embOf(x))}</span>${esc(x.name)}<b>${ar(d)} م</b></div>`).join("")}</div></div>
+    <details class="panel dg-sec dg-fold"><summary><h3>أعمق مجموعة</h3></summary><div class="dg-board">${board.map(([x, d]) => `<div><span class="emb" style="--g:${x.color}">${embSVG(embOf(x))}</span>${esc(x.name)}<b>${ar(d)} م</b></div>`).join("")}</div></details>
     <p style="text-align:center"><button class="btn" type="button" data-dgback data-stuhide>رجوع</button></p>`;
   dgVeinPlace(true);
   dgStartLoop();
 }
-const dgOff = () => !DIGPUB.open ? "الحفريات مغلقة الآن. سيفتحها المعلّم." : DIGPUB.paused || dgErr === "paused" ? "توقّف مؤقت (صلاة أو درس). نكمل بعده إن شاء الله." : "";
+const dgOff = () => !DIGPUB.open ? "الحفريات مغلقة الآن. سيفتحها المعلّم." : DIGPUB.paused || dgErr === "paused" ? "توقّف مؤقت (صلاة أو درس). نكمل بعده إن شاء الله."
+  : DG && DG.full || dgErr === "cap" ? "انتهى حفر اليوم! امتلأت عربة الحصة، أحسنتم. نكمل في الحصة القادمة إن شاء الله." : "";
 const dgStateText = () => dgOff() || (dgNet === "slow" ? "الاتصال بطيء قليلًا… ضرباتكم محفوظة، وسنرسلها وحدها." : dgNet === "fast" ? "مهلًا! الضربات أسرع مما يتّسع له الحفّار، نرسلها بعد لحظة."
   : DG && dgQuakeReady(DG) ? "المعول ساخن! ضربتكم التالية زلزال يكسر الكتلة كلها (إلا الصخرة الكبيرة)."
   : dgGoldEnd > Date.now() ? `معول ذهبي! ضرباتكم أقوى مرّتين، بقي ${ar(Math.ceil((dgGoldEnd - Date.now()) / 1000))} ثانية.` : "اضربوا الكتل! العِرق اللامع ⚡ يضاعف الضربة.");
@@ -3158,7 +3194,7 @@ const dgLabel = b => `${esc(DIG_T[b.t])}${b.dmg >= b.hp ? "، انكسرت" : b.
 // يُعاد رسم الشاشة كلها فقط إن تغيّر ما فيها (العمق، المعول، كتلة انكسرت، المخزن…)، وإلا تُحدَّث الأشرطة في مكانها
 function dgSigOf() {
   if (!DG) return "";
-  return JSON.stringify([dgGroup, DG.depth, DG.pick, dgOff(), dgErr, DG.blocks.map(b => [b.t, b.can, b.dmg >= b.hp]), DG.samples, DG.loot, DG.ore, DIGPUB.depth, invOf(dgGroup), DG.tun, !!DG.tunAsk, DG.gift, (DIGPUB.well || {}).st]);
+  return JSON.stringify([dgGroup, DG.depth, DG.pick, dgOff(), dgErr, DG.blocks.map(b => [b.t, b.can, b.dmg >= b.hp]), DG.samples, DG.loot, DG.ore, DIGPUB.depth, invOf(dgGroup), DG.tun, !!DG.tunAsk, DG.gift, (DIGPUB.well || {}).st, !!DG.full, (DG.mets || []).length]);
 }
 function dgPaint() {
   const wall = $("#dgWall"); if (!wall || !DG) return;
@@ -3182,6 +3218,9 @@ function dgPaintHeat() {
   const gd = $("#dgGold"), left = dgGoldEnd - Date.now();
   if (gd) { gd.hidden = left <= 0; if (left > 0) gd.textContent = `معول ذهبي ×٢ · ${ar(Math.ceil(left / 1000))}`; }
   if (wall) wall.classList.toggle("goldp", left > 0);
+  const lp = $("#dgLamp"), ll = dgLampEnd - Date.now();
+  if (lp) { lp.hidden = ll <= 0; if (ll > 0) lp.textContent = `مصباح المنجم · ${ar(Math.ceil(ll / 1000))}`; }
+  const td = $("#dgToday"); if (td) td.innerHTML = dgTodayHTML();
 }
 setInterval(() => { if (view === "dig" && DG) { dgPaintHeat(); const st = $("#dgState"); if (st && dgGoldEnd > Date.now() - 1500) st.textContent = dgStateText(); } }, 500);
 // رسم النفق: فتحة قوس بلون مادتها (لا ذوات أرواح)
@@ -3201,6 +3240,29 @@ const DG_CART_SVG = `<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M8 22
 function dgPaintCart() {
   const c = $("#dgCart"), t = $("#dgCartTxt"); if (!c) return;
   c.style.setProperty("--fill", dgCartFill()); c.classList.toggle("full", dgOreSum() >= ORE_PER); if (t) t.textContent = dgCartText();
+}
+// م٦ (أ): حصة اليوم (قيمة ما حُفر منذ «افتح الحفريات»)
+function dgTodayHTML() {
+  if (!DG || !DG.cap) return "";
+  const f = Math.min(1, (+DG.today || 0) / DG.cap);
+  return `<span>عربة اليوم</span><span class="hb"><i style="width:${Math.round(100 * f)}%"></i></span><b>${DG.full ? "امتلأت ✓" : ar(Math.round(100 * f)) + "٪"}</b>`;
+}
+// ق١٦: خزانة النيازك المدفونة (بعد اكتمال العيّنات)
+function dgMetsHTML() {
+  const M = DG.mets || []; if (!M.length && DG.samples.length < SAMPLE_KEYS.length) return "";
+  return `<h3 style="margin-top:12px">نيازك مدفونة (${ar(M.length)} من ${ar(MET_KEYS.length)})</h3><small class="sub">اكتملت العيّنات! الآن نيازك حقيقية مدفونة في العمق.</small>
+    <div class="dg-samples">${MET_KEYS.map(k => { const S = MET_INFO[k], has = M.includes(k);
+      return `<button class="dg-smp ${has ? "" : "no"}" type="button" ${has ? "" : "disabled"}><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 C31 5 37 14 35 24 C33 34 24 38 15 35 C6 32 3 22 7 13 C10 7 14 4 20 3Z" fill="${has ? S[1] : "#2a2f3d"}" stroke="${has ? "#fff" : "#555"}" stroke-width="1.5"/>${has ? '<circle cx="14" cy="15" r="3" fill="#000" opacity=".25"/><circle cx="25" cy="24" r="4" fill="#000" opacity=".2"/>' : ""}</svg><small>${has ? esc(S[0]) : "؟"}</small></button>`; }).join("")}</div>`;
+}
+// ق١٣: خريطة النفق بجانب الجدار: العوالم، والكبسولات والعيّنات التي مرّ بها، ومواقع المجموعات
+function dgMapHTML() {
+  if (!DG) return "";
+  const deps = CONFIG.groups.map(x => [x, +(DIGPUB.depth || {})[x.id] || 0]), max = Math.max(20, DG.depth + 6, ...deps.map(x => x[1] + 2));
+  const y = d => (100 * d / max).toFixed(2) + "%", seg = [];
+  for (let k = 0; k * 10 < max; k++) { const W = dgWorld(k * 10); seg.push(`<i class="w${W.i}" style="top:${y(k * 10)};height:${y(Math.min(10, max - k * 10))}" title="${esc(W.name)}"></i>`); }
+  const marks = []; for (let d = 3; d < DG.depth; d += 5) marks.push(`<b class="cap" style="top:${y(d)}"></b>`);
+  for (let d = 9; d < DG.depth; d += 10) marks.push(`<b class="smp" style="top:${y(d)}"></b>`);
+  return `<div class="dg-map" aria-hidden="true">${seg.join("")}${marks.join("")}${deps.map(([x, d]) => `<u style="top:${y(d)};--g:${x.color}" class="${x.id === dgGroup ? "me" : ""}"></u>`).join("")}</div>`;
 }
 // بئر الفصل: كل المجموعات تحفر بئرًا واحدًا
 function dgWellHTML() {
@@ -3266,6 +3328,10 @@ function dgCapText(c) {
   if (c.k === "ore") return [`خام ${MAT[c.mat].name} ×${ar(c.amt)}!`, "ذهب إلى عربة المنجم."];
   if (c.k === "gold") return ["معول ذهبي!", "ضرباتكم أقوى مرّتين ٢٠ ثانية. أسرعوا!"];
   if (c.k === "sample") return [`عيّنة نادرة: ${(SAMPLE_INFO[c.s] || ["؟"])[0]}!`, "دخلت خزانة العيّنات."];
+  if (c.k === "met") return [`نيزك مدفون: ${(MET_INFO[c.s] || ["؟"])[0]}!`, "دخل خزانة النيازك."];
+  if (c.k === "cool") return ["حجر الزلزال!", "امتلأ عدّاد الحرارة: ضربتكم التالية زلزال."];
+  if (c.k === "lamp") return ["مصباح المنجم!", "١٥ ثانية: كل ضربة كأنها على العِرق اللامع."];
+  if (c.k === "well") return ["حجر لبئر الفصل!", "+٣ أمتار للبئر المشترك بين المجموعات."];
   return ["فارغة… لكن فيها معلومة:", CAP_FACTS[c.f] || CAP_FACTS[0]];
 }
 function dgCapShow(c, gift) {
@@ -3347,7 +3413,7 @@ function dgTap(e) {
   if (dgQ.length >= 150) { dgNet = "slow"; dgPaint(); return; }   // الاتصال مقطوع طويلًا: لا نجمع أكثر
   dgLastTap = now; dgLastI = i;
   const quake = b.t !== "boulder" && dgQuakeReady(DG), gf = dgGoldEnd > now ? 1 : 0;
-  const v = quake ? 3 : b.t === "boulder" ? dgZone(dgNdlP) : e.target.closest(".dg-vein") ? 1 : 0;
+  const v = quake ? 3 : b.t === "boulder" ? dgZone(dgNdlP) : e.target.closest(".dg-vein") || (dgLampEnd > now && b.t !== "soil") ? 1 : 0;   // ق١٥: المصباح
   const want = dgMult(b.t, v === 3 ? 0 : v), m = dgApply(DG, i, v, gf);
   dgQ.push({ g: dgGroup, c: dgCode, d: DG.depth, i, v, gf });
   btn.classList.remove("hit"); void btn.offsetWidth; btn.classList.add("hit");
@@ -3432,24 +3498,24 @@ function dgGot(d, fromHit, seq) {
   if (d.dig) { DGS = d.dig; dgGoldEnd = (+d.dig.goldMs || 0) > 0 ? Date.now() + (+d.dig.goldMs) : 0; }
   dgErr = d.ok ? "" : d.error || "";
   if (dgErr !== "net") dgNet = fromHit && d.ok && d.more > 0 ? "fast" : "";
-  if (["stale", "closed", "paused"].includes(dgErr)) dgDrop(dgGroup);
+  if (["stale", "closed", "paused", "cap"].includes(dgErr)) dgDrop(dgGroup);
+  if (d.dig) dgLampEnd = (+d.dig.lampMs || 0) > 0 ? Date.now() + (+d.dig.lampMs) : 0;
   if (DGS) dgDrop(dgGroup, DGS.depth);   // ضربات طبقة انتهت: لا معنى لها
   dgRebuild();
   if (fromHit && d.ok) {
     const got = d.got || {}, parts = ["rock", "ice", "iron"].filter(k => got[k]).map(k => `+${ar(got[k])} خام ${MAT[k].name}`);
     const wall = $("#dgWall"), any = wall && wall.querySelector(".dg-b");
     if (parts.length && any) dgFx(any.parentNode, parts.join(" · "), true);
-    const found = (d.found || []).map(k => SAMPLE_INFO[k]).filter(Boolean);
-    // العيّنة النادرة: معلومتها تبقى وقتًا يكفي للقراءة، وخبر الطبقة الجديدة يأتي بعدها
-    found.forEach(S => toast(`عيّنة نادرة: ${S[0]}!`, null, 4000));
+    const found = (d.found || []).map(k => SAMPLE_INFO[k] ? ["عيّنة نادرة", SAMPLE_INFO[k]] : MET_INFO[k] ? ["نيزك مدفون", MET_INFO[k]] : null).filter(Boolean);
+    found.forEach(([t, S]) => toast(`${t}: ${S[0]}!`, null, 4000));
     if (found.length) SFX.sample();
     if (d.layers) {
-      const msg = `نزلتم إلى عمق ${ar(DG.depth)} م! الصخور هنا أصلب`;
+      // ز١ (ب) (١٠ ديسمبر): خبر العمق سطر صغير فوق الجدار، لا رسالة تغطّيه
       clearTimeout(dgLayerT);
-      if (found.length) dgLayerT = setTimeout(() => { if (view === "dig") toast(msg); }, 4000); else toast(msg);
+      const ln = $("#dgDepthMsg"); if (ln) { ln.textContent = `نزلتم إلى ${ar(DG.depth)} م`; ln.classList.add("on"); dgLayerT = setTimeout(() => { const x = $("#dgDepthMsg"); if (x) x.classList.remove("on"); }, 2500); }
       SFX.descend();
       // عالم جديد كل ١٠ أمتار
-      if (oldDepth != null && dgWorld(oldDepth).k !== dgWorld(DG.depth).k) setTimeout(() => { if (view === "dig") { dgBanner(`دخلتم ${dgWorld(DG.depth).name}!`, "world"); SFX.world(); } }, 300);
+      if (oldDepth != null && dgWorld(oldDepth).k !== dgWorld(DG.depth).k) setTimeout(() => { if (view === "dig") { const W = dgWorld(DG.depth); dgBanner(`دخلتم ${W.name}!${W.rule >= 0 ? " " + DG_RULES[W.rule] : ""}`, "world"); SFX.world(); } }, 300);
     }
     if (d.quakes) SFX.crack();
   }
@@ -3467,13 +3533,15 @@ $("#view-dig").addEventListener("click", async e => {
   if (t.hasAttribute("data-dgretry")) { DG = null; DGS = null; dgErr = ""; renderDG(); return; }
   if (t.id === "dgCart") { if (e.detail === 0) dgCartPush(); return; }   // لوحة المفاتيح: Enter يدفع العربة (واللمس بالضغط المطوّل)
   if (t.dataset.dtun || t.hasAttribute("data-dcap")) {   // اختيار النفق، أو فتح كبسولة الهدية
-    const tun = +t.dataset.dtun || 0; t.disabled = true; await dgSend();
+    const tun = +t.dataset.dtun || 0;
+    if (t.dataset.dtun === "0") { if (DG) DG.tunAsk = false; if (DGS) DGS.tunAsk = false; renderDG(); return; }   // م١٨: أول ضربة تسجّل الطريق العادي
+    t.disabled = true; await dgSend();
     while (dgSending) await dgSending.catch(() => null);
     const seq = ++dgReq; dgHitReq = seq;
     if (!tun) dgCapShow(null, true);
     let d = null;
     try { d = await sheetPost(dgAuth(tun ? { type: "dtun", group: dgGroup, tun } : { type: "dcap", group: dgGroup })); setConn(true); } catch (er) { setConn(false); }
-    if (tun) { if (d && d.ok) { toast(`دخلتم ${DG_TUN[tun][0]}!`); SFX.descend(); } else toast(!d ? "تعذّر الاتصال" : "بدأتم الحفر في الطريق العادي، والنفق يُختار بعد ٥ أمتار"); }
+    if (tun) { if (d && d.ok) { toast(`دخلتم ${DG_TUN[tun][0]}!`); SFX.descend(); } else toast(!d ? "تعذّر الاتصال" : d.error === "pick" ? "نفق الجليد يحتاج معول الصقيع" : "بدأتم الحفر في الطريق العادي، والنفق يُختار بعد ٥ أمتار"); }
     else if (!d || !d.ok) { dgCapClose(); toast(!d ? "تعذّر الاتصال" : "لا كبسولة هدية الآن"); }
     dgGot(d, true, seq); renderDG(); return;
   }
