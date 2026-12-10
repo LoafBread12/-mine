@@ -506,11 +506,11 @@ function qzTotals_(Q, now) {
 }
 // نتيجة المجموعة: النصف الأعلى فاز (٣)، والأدنى خسر (١)، ومن تعادل على الحدّ تعادل (٢). لمن دخل المسابقة فقط
 function qzResults_(Q, tot) {
-  const j = qzJoined_(Q), half = j.length / 2, res = {};
-  j.forEach(g => {
-    const gt = j.filter(h => tot[h] > tot[g]).length, eq = j.filter(h => tot[h] === tot[g]).length;
-    res[g] = gt + eq <= half ? "w" : gt >= half ? "x" : "d";
-  });
+  // م١٥ (١٠ ديسمبر، قرار صاحب المشروع): فائز واحد: الأول «فاز» والبقية «خسر»، إلا إن تعادل أكثر من مجموعة على المركز الأول فكلها «تعادل»
+  const j = qzJoined_(Q), res = {};
+  if (!j.length) return res;
+  const top = Math.max(...j.map(g => tot[g])), firsts = j.filter(g => tot[g] === top);
+  j.forEach(g => { res[g] = tot[g] !== top ? "x" : firsts.length > 1 ? "d" : "w"; });
   return res;
 }
 function publicQuiz_(who) {
