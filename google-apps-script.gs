@@ -1209,6 +1209,7 @@ function meteorPlay_(type, g, d) {
   if (type === "mbuy") {
     const n = n_(d.n, 10), rate = mRate_(c);
     if (n < 1) return mErr_(ms, "bad");
+    if (!W_(G).coreHits && mState_(c, G).layer >= 1) return mErr_(ms, "weapon");   // م٢١ (أ) (١٠ ديسمبر): لا شحنات حين لا يؤثّر السلاح في اللبّ
     if (mAvail_(c) + n * rate > Math.max(mTank_(c), (W_(G).coreCost || 0) + rate - 1)) return mErr_(ms, "tank");   // يُسمح بتجاوز الخزّان قليلًا لتكفي ضربة اللبّ
     if (wallet_(g, ms) < n) return mErr_(ms, "crystals");
     G.bought += n; c.buys += n * rate;

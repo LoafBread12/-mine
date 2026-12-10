@@ -579,6 +579,11 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 .node.open:hover .go{transform:scale(1.06)}
 .map-ws{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:14px 16px}
 body.stu [data-stuhide]{display:none!important}
+.qz-mine{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.05);box-shadow:inset 3px 0 0 var(--g);font-size:13px}
+.qz-mine .bar{flex:1 1 80px;height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}.qz-mine .bar i{display:block;height:100%;background:var(--g)}
+.adv-tools{width:100%;margin-top:6px}.adv-tools>summary{cursor:pointer;color:var(--ink-mut);font-size:13px}.adv-tools[open]>summary{margin-bottom:6px}
+.mk-row.need{box-shadow:inset 3px 0 0 #ffc94d}.mk-want{font-style:normal;font-size:12px;color:#ffc94d;font-weight:400}.mk-ok{font-style:normal;font-size:12px;color:var(--mint);font-weight:400}
+.mk-row.need [data-mk$=":1"]:not(:disabled){box-shadow:0 0 0 2px #ffc94d}
 .qz-peek{font:inherit;font-size:12px;border:1px dashed rgba(255,255,255,.3);background:none;color:var(--ink-mut);border-radius:8px;padding:2px 8px;cursor:pointer;user-select:none;-webkit-user-select:none}
 .qz-peek b{display:none;margin-inline-start:6px;color:var(--gold)}.qz-peek:active b{display:inline}
 .qz-bank{margin:8px 0 12px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04)}.qz-bank summary{cursor:pointer;font-weight:700}
@@ -973,6 +978,9 @@ body.stu [data-stuhide]{display:none!important}
 .mt-sh i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4fe3b5,#6cc4ff);border-radius:99px;transition:width .3s}
 .mt-sh i.low{background:linear-gradient(90deg,#ff6b8b,#ff9a4d)}
 .mt-shard{position:absolute;top:-12%;width:15%;aspect-ratio:1;transform:translateX(-50%);border:0;padding:0;background:none;z-index:3;animation:mtFall linear forwards;touch-action:manipulation}
+.mt-swarn{position:absolute;top:1%;width:9%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;border:3px solid #ff5a4d;box-shadow:0 0 12px #ff5a4d;z-index:3;pointer-events:none;animation:mtWarn .8s ease-out}
+@keyframes mtWarn{0%{transform:translateX(-50%) scale(.3);opacity:0}40%{opacity:1}100%{transform:translateX(-50%) scale(1.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mt-swarn{animation:none}}
 .mt-shard svg{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(255,138,77,.8))}
 @keyframes mtFall{to{top:100%;transform:translateX(-50%) rotate(200deg)}}
 .mt-warn{position:absolute;inset-inline:6%;top:3%;z-index:4;text-align:center;font-weight:800;font-size:16px;color:#fff;background:rgba(255,107,139,.85);border-radius:12px;padding:6px 10px;pointer-events:none;animation:mtBlink .5s infinite}
@@ -1099,7 +1107,10 @@ button.qz-opt:not(:disabled):active{transform:translateY(2px)}
 .qz-c4{padding:12px 14px;display:grid;gap:10px;justify-items:center}
 .qz-c4 h4{margin:0;font-size:15px;color:var(--gold);justify-self:start}
 .qz-c4 svg{width:min(100%,460px);height:auto;overflow:visible}
-.qz-scr .qz-c4.big svg{width:min(100%,70vh)}
+.qz-scr .qz-c4.big svg{width:min(100%,70vh,calc((100vh - 230px) * 1.1))}
+.qz-c4 .c4ln{stroke:#ffd76a;stroke-width:9;stroke-linecap:round;fill:none;filter:drop-shadow(0 0 6px #ffc94d);opacity:.95}
+.qz-c4 .c4ln.new{animation:qzC4ln 1.2s ease-out 2}
+@keyframes qzC4ln{0%{opacity:0;stroke-width:2}50%{opacity:1;stroke-width:14}100%{opacity:.95;stroke-width:9}}
 .qz-c4 .col{cursor:default}
 .qz-c4 .col.can{cursor:pointer}
 .qz-c4 .col.can .hl{stroke:var(--gold);stroke-width:4;fill:rgba(255,201,77,.08);animation:qzC4glow 1.1s ease-in-out infinite}
@@ -1275,7 +1286,7 @@ button.qz-opt:not(:disabled):active{transform:translateY(2px)}
             <input id="baseName" maxlength="24" placeholder="سمّوا قاعدتكم" aria-label="اسم القاعدة" autocomplete="off">
             <div class="emb-pick" id="embPick" role="group" aria-label="شعار المجموعة"></div>
           </div>
-          <button class="btn" type="button" id="wsLeave" style="margin-inline-start:auto">خروج المجموعة</button>
+          <button class="btn" type="button" id="wsLeave" data-stuhide style="margin-inline-start:auto">خروج المجموعة</button>
         </div>
       </div>
       <aside class="panel shop">
@@ -2809,6 +2820,7 @@ const CONFIG = {
 /* وحدات القاعدة الفضائية بترتيب البناء. cost السعر، yield ما تحصده الوحدة في درس حصاد كامل.
    هذه قيم احتياطية فقط: السكربت هو المرجع، والصفحة تأخذ أسعاره حين تتّصل (انظر sim.py لضبطها). */
 /* غاية اللعبة: صاروخ يعيد المجموعة إلى الأرض. الوحدات قبله تهيئة له، وآخرها الصاروخ نفسه، ثم يُملأ بالوقود وينطلق. */
+const bunyat = name => /^(?:منصّة|منصة|الألواح)/.test(name) ? "بُنيت" : "بُني";   // م٣١
 const MODULES = [
   { id: "pad",   name: "منصّة الهبوط",     cost: 13, yield: 2, fact: "" },
   { id: "solar", name: "الألواح الشمسية",  cost: 16, yield: 3, fact: "الألواح الشمسية تحوّل ضوء الشمس إلى كهرباء، وهي مصدر الطاقة في الفضاء." },
@@ -3970,7 +3982,7 @@ function hvDoneCard(g, H) {
   const pa = Object.keys(HV.done || {}).map(Number).filter(a => a < H.act).sort((a, b) => b - a)[0];
   const prev = pa == null ? null : (+(HV.done[pa] || {})[g.id] || 0) + (+((HV.calm[pa] || {})[g.id]) || 0);
   const s = groupStats(g), next = nextModule(bases[g.id]);
-  const nextTxt = !next ? "اكتملت القاعدة كلها" : s.left >= cost(next.id) ? `تستطيعون الآن بناء ${esc(next.name)} ✓` : `الوحدة التالية: ${esc(next.name)} (${ar(cost(next.id))})، بقي ${cnt(cost(next.id) - s.left, "crys")}`;
+  const nextTxt = !next ? "اكتملت القاعدة كلها" : s.left >= cost(next.id) ? (Object.keys(missingOf(g.id, RECIPES[next.id])).length ? `عندكم كريستالات تكفي لـ${esc(next.name)}: اجمعوا موادها من الحفريات أو المتجر` : `تستطيعون الآن بناء ${esc(next.name)} ✓`) : `الوحدة التالية: ${esc(next.name)} (${ar(cost(next.id))})، بقي ${cnt(cost(next.id) - s.left, "crys")}`;
   return `<div class="hvd-g" style="--g:${g.color}">
     <span class="hvd-name"><span class="emb">${embSVG(embOf(g))}</span>${esc(g.name)}${streakChip(g.id)}</span>
     <span class="hvd-plus" data-count="${total}" data-prefix="+">+${ar(reduceMotion() ? total : 0)}</span>
@@ -4138,7 +4150,10 @@ function groupLogout() {
   if (view === "ws") renderWS(); else if (view === "meteor") renderMT();
   toast("خرجت المجموعة من هذا الجهاز");
 }
-$("#meChip").addEventListener("click", groupLogout);
+$("#meChip").addEventListener("click", async () => {   // م٢٢ (١٠ ديسمبر): تأكيد قبل الخروج
+  if (!confirm("خروج المجموعة من هذا الجهاز؟ تحتاجون رمزها لتدخلوا من جديد.")) return;
+  groupLogout();
+});
 function lockWS() { wsUnlocked = null; wsCode = ""; }
 // المجموعة الداخلة تُستعمل في الورشة تلقائيًا
 function wsFromMe() { if (ME && studentSide()) { wsGroup = ME.g; wsUnlocked = ME.g; wsCode = ME.code; } }
@@ -4194,7 +4209,7 @@ function renderWS() {
     const can = isNext && !miss.length && feeOk;
     const why = has ? "" : !isNext ? `تُبنى بعد ${prevName}` : miss.length ? `ينقصكم: ${miss.map(k => `${ar(plan.buy[k])} ${MAT[k].name}`).join("، ")}. احفروها أو اشتروها من متجر المواد${miss.includes("oliv") ? " (والأوليفين من النيزك)" : ""}.` : !feeOk ? `كل المواد في مخزنكم ✓ وينقصكم ${cnt(fee - s.left, "crys")} للتركيب` : "كل المواد في مخزنكم ✓";
     const r = RECIPES[m.id] || {};
-    const recipe = `<span class="recipe">${MAT_KEYS.filter(k => r[k]).map(k => `<span class="${isNext && plan.use[k] ? "have" : ""}" title="${esc(MAT[k].name)}">${MAT[k].svg}${ar(r[k])}${isNext && plan.use[k] ? ` <small>(${ar(plan.use[k])} في المخزن)</small>` : ""}</span>`).join("")}${fee ? `<span class="fee ${isNext && feeOk ? "have" : ""}" title="تكلفة التركيب">+ تركيب ${ICON.crys}${ar(fee)}</span>` : ""}</span>`;
+    const recipe = `<span class="recipe">${MAT_KEYS.filter(k => r[k]).map(k => `<span class="${isNext && plan.use[k] ? "have" : ""}" title="${esc(MAT[k].name)}">${MAT[k].svg}${ar(r[k])}${isNext && plan.use[k] ? ` <small>(${ar(plan.use[k])} في المخزن)</small>` : ""}</span>`).join("")}${fee ? `<span class="fee ${isNext && feeOk ? "have" : ""}" title="أجرة التركيب: يدفعها الفريق لتركيب الوحدة بعد جمع موادها">+ أجرة التركيب ${ICON.crys}${ar(fee)}</span>` : ""}</span>`;
     prevName = m.name;
     return `<div class="item ${has ? "built" : ""} ${isNext ? "next" : ""}"><span class="ic">${modIcon(m.id, g.color)}</span>
       <span><b>${esc(m.name)}</b>${has ? "" : recipe}<small class="yield-line">${ICON.gem}يحصد ${cnt(YIELD[m.id], "crys")} في كل درس</small>${why ? `<small>${esc(why)}</small>` : ""}</span>
@@ -4263,7 +4278,7 @@ $("#shop").addEventListener("click", async e => {
     bases[g.id] = normBase(g, d.base); lsSet(BKEY, bases);
     if (d.eco) ECO[g.id] = d.eco;
     const n = bases[g.id].built.length;
-    toast(n === MODULES.length ? "ما شاء الله! اكتملت قاعدتكم كلها" : `بُنيت ${m.name}! صرتم: ${titleOf(n)}`);
+    toast(n === MODULES.length ? "ما شاء الله! اكتملت قاعدتكم كلها" : `${bunyat(m.name)} ${m.name}! صرتم: ${titleOf(n)}`);
     buildCelebrate(m);
     if (HOOK.afterBuild) HOOK.afterBuild();
     return;
@@ -4284,7 +4299,7 @@ function renderTrip(g, b, inv) {
     <span>${L ? `انطلقتم إلى الأرض! ترتيبكم ${ar(L.order)} بين المجموعات. ما شاء الله` : hasR ? (fuel >= FUEL_NEED ? "الصاروخ جاهز ومملوء بالوقود!" : `الصاروخ مبنيّ. املؤوه بالوقود: ${ar(fuel)} من ${ar(FUEL_NEED)}`) : `بنيتم ${ar(steps)} من ${ar(MODULES.length)}. آخرها «صاروخ العودة»، ثم تملؤونه بالوقود وتنطلقون.`}</span>
     ${hasF && !L ? `<div class="trip-fuel"><span>وقود: <b>${ar(fuel)}</b> / ${ar(FUEL_NEED)} · جليد في المخزن: ${ar(ice)}</span>
       <span class="mk-btns"><button class="buy" type="button" data-fuel="1" ${ice >= 1 ? "" : "disabled"}>جليدة ← +${ar(FUEL_PER_ICE)} وقود</button><button class="buy" type="button" data-fuel="5" ${ice >= 5 ? "" : "disabled"}>٥ جليد ← +${ar(5 * FUEL_PER_ICE)}</button></span>
-      <small>مصنع الوقود يفصل الماء (الجليد بعد ذوبانه) بالكهرباء إلى هيدروجين وأكسجين، وهما وقود الصاروخ. الجليد من متجر المواد.</small></div>` : ""}
+      <small>مصنع الوقود يفصل الماء (الجليد بعد ذوبانه) بالكهرباء إلى هيدروجين وأكسجين، وهما وقود الصاروخ. الجليد من الحفريات (بمعول الصقيع) أو من متجر المواد.</small></div>` : ""}
     ${!L && !ROUTE && (hasF || hasR) ? STORM_HTML : ""}
     ${hasR && !L ? (ROUTE ? `<button class="btn gold launch-btn" type="button" id="launchBtn" ${fuel >= FUEL_NEED ? "" : "disabled"}>انطلقوا إلى الأرض!</button>` : `<button class="btn launch-btn" type="button" disabled>الطريق مغلق بالعاصفة</button>`) : ""}
     ${canWrite && HOOK.routeNote ? HOOK.routeNote() : ""}`;
@@ -4364,8 +4379,10 @@ function renderMarket(g, s, inv, next) {
   mk.innerHTML = `<div class="mk">
     ${next ? `<p class="mk-need">${miss.length ? `لبناء <b>${esc(next.name)}</b> ينقصكم: ${miss.map(k => `${ar(r[k] - inv[k])} ${MAT[k].name}`).join("، ")}. احفروها مجانًا في «الحفريات»، أو اشتروا كل مادة من زرّها أدناه.` : `مواد <b>${esc(next.name)}</b> كلها في مخزنكم ✓ ارجعوا إلى قائمة البناء.`}</p>` : ""}
     ${MAT_KEYS.map(k => { const price = MATVAL[k] || 0, locked = k === "oliv" && !SHIP;
-      return `<div class="mk-row"><span class="ic">${MAT[k].svg}</span><span><b>${esc(MAT[k].name)}</b><small>${locked ? "لا يُباع: يأتي من النيزك" : `القطعة بـ ${cnt(price, "crys")}`} · في مخزنكم ${ar(inv[k] || 0)}</small></span>
-        <span class="mk-btns">${locked ? "" : [1, 5].map(n => `<button class="buy num" type="button" data-mk="${k}:${n}" ${s.left >= n * price ? "" : "disabled"} aria-label="اشتروا ${ar(n)} ${esc(MAT[k].name)}">+${ar(n)} <small>(${ICON.crys}${ar(n * price)})</small></button>`).join("")}
+      // ق٩ (١٠ ديسمبر): قائمة تسوّق: كم تحتاجون للوحدة التالية وكم عندكم (والشراء يبقى مادةً مادة)
+      const need = r[k] || 0, have = inv[k] || 0, short = need > have;
+      return `<div class="mk-row ${short ? "need" : ""}"><span class="ic">${MAT[k].svg}</span><span><b>${esc(MAT[k].name)}${need ? (short ? ` <em class="mk-want">تحتاجون ${ar(need)}، عندكم ${ar(have)}</em>` : ` <em class="mk-ok">✓ يكفي</em>`) : ""}</b><small>${locked ? "لا يُباع: يأتي من النيزك" : `القطعة بـ ${cnt(price, "crys")}`}، في مخزنكم ${ar(have)}</small></span>
+        <span class="mk-btns">${locked ? "" : [1, 5].map(n => `<button class="buy num" type="button" data-mk="${k}:${n}" ${s.left >= n * price ? "" : "disabled"} aria-label="اشتروا ${ar(n)} ${esc(MAT[k].name)}">+${ar(n)} <small>بـ${ar(n * price)} ${ICON.crys}</small></button>`).join("")}
           <button class="buy sell num" type="button" data-sell="${k}:1" ${sellOf(g.id, k) ? "" : "disabled"} aria-label="بيعوا ${esc(MAT[k].name)} واحدة">بيع ١ <small>(+${ar(price)})</small></button></span></div>`; }).join("")}
     <p class="mk-need">للبيع: زرّ «بيع ١» بجانب كل مادة، بسعر الشراء نفسه، فتعود كريستالاتها إلى خزنتكم. يُباع ما اشتريتموه من المتجر فقط، أما ما حفرتموه أو جاء من النيزك فللبناء.</p>
   </div>`;
@@ -4479,6 +4496,7 @@ const SFX = {
   descend: () => { sfxBurst({ type: "lowpass", f: 300, f2: 70, dur: .9, vol: .55, a: .02 }); [.15, .3, .5].forEach(at => sfxBurst({ at, type: "bandpass", f: 900, q: .7, dur: .07, vol: .16 })); },
   sample: () => sfxBurst({ type: "bandpass", f: 1800, f2: 5000, q: .6, a: .08, dur: .6, vol: .2 }),
   refine: () => { sfxBurst({ type: "bandpass", f: 700, q: .6, a: .05, hold: .3, dur: .25, vol: .18 }); sfxBurst({ at: .4, type: "lowpass", f: 220, dur: .25, vol: .4 }); },
+  whistle: () => sfxBurst({ type: "bandpass", f: 2600, f2: 3600, q: 1.5, a: .15, dur: .5, vol: .08 }),   // ق٨: صفير ريح خفيف قبل الشظية
   // ٤ ديسمبر: الكبسولة (اهتزاز ثم انفتاح)، والزلزال، والعالم الجديد، والعربة، وبئر الفصل
   capShake: () => [0, .15, .3, .45, .6, .75, .9].forEach(at => sfxBurst({ at, type: "bandpass", f: 1600, q: 1, dur: .05, vol: .16 })),
   capOpen: () => { sfxBurst({ type: "lowpass", f: 250, dur: .2, vol: .45, a: .01 }); sfxBurst({ at: .05, type: "bandpass", f: 900, f2: 5000, q: .6, a: .06, dur: .7, vol: .22 }); },
@@ -4528,7 +4546,7 @@ function buildCelebrate(m) {
   const art = $("#wsScene"), fx = document.createElement("div"); fx.className = "bc-fx";
   if (art) { fx.style.top = art.offsetTop + "px"; fx.style.height = art.offsetHeight + "px"; fx.style.bottom = "auto"; }
   const dust = reduceMotion() ? "" : Array.from({ length: 10 }, (_, i) => `<i class="bc-dust" style="left:${(30 + Math.random() * 40).toFixed(0)}%;--dx:${((Math.random() - .5) * 160).toFixed(0)}px;animation-delay:${(.35 + Math.random() * .2).toFixed(2)}s"></i>`).join("");
-  fx.innerHTML = `${reduceMotion() ? "" : '<div class="bc-flash"></div>'}${dust}<div class="bc-msg">بُنيت ${esc(m.name)}!<small>+${cnt(YIELD[m.id] || 0, "crys")} في كل حصاد بإذن الله</small></div>`;
+  fx.innerHTML = `${reduceMotion() ? "" : '<div class="bc-flash"></div>'}${dust}<div class="bc-msg">${bunyat(m.name)} ${esc(m.name)}!<small>+${cnt(YIELD[m.id] || 0, "crys")} في كل حصاد بإذن الله</small></div>`;
   box.appendChild(fx); setTimeout(() => fx.remove(), 3400);
   if (!reduceMotion() && art) { art.classList.remove("bc-shake"); void art.offsetWidth; setTimeout(() => art.classList.add("bc-shake"), 450); setTimeout(() => art.classList.remove("bc-shake"), 1200); }
 }
@@ -4555,7 +4573,7 @@ function renderJourney() {
       <span class="jb-end" style="left:-34px;background:radial-gradient(circle at 35% 30%,#b4e6ff,#1f74d6 55%,#0b3a75);box-shadow:inset -6px -4px 0 rgba(62,207,122,.55)" title="الأرض"></span>
       ${rows.map(r => `<span class="jb-mk ${r.fl ? "flash" : ""}" style="--g:${r.g.color};right:${(r.p * 100).toFixed(1)}%;top:calc(50% + ${((r.i - 1.5) * 7).toFixed(0)}px)" title="${esc(r.g.name)}">${embSVG(embOf(r.g), "#fff")}</span>`).join("")}
     </div>
-    <div class="jb-rows">${rows.map(r => `<div class="jb-row ${r.fl ? "flash" : ""}" style="--g:${r.g.color}"><span class="emb">${embSVG(embOf(r.g))}</span><span><b>${esc(r.g.name)}</b><br>${r.L ? `وصلت إلى الأرض (${ordOf(r.L.order)})` : `${ar(r.n)} من ${ar(MODULES.length)} وحدات`} · كسرت ${ar(r.d)}</span></div>`).join("")}</div>`;
+    <div class="jb-rows">${rows.map(r => `<div class="jb-row ${r.fl ? "flash" : ""}" style="--g:${r.g.color}"><span class="emb">${embSVG(embOf(r.g))}</span><span><b>${esc(r.g.name)}</b><br>${r.L ? `وصلت إلى الأرض (${ordOf(r.L.order)})` : `${ar(r.n)} من ${ar(MODULES.length)} وحدات`} · نيازك مكسورة: ${ar(r.d)}</span></div>`).join("")}</div>`;
 }
 
 /* ===================== «كاسر النيزك» (جهاز المجموعة ولوحة السباق) ===================== */
@@ -4707,14 +4725,14 @@ function renderMT() {
   const a = mtActNow(), A = mtA();
   if (!bases[g.id].built.includes("radar")) {   // «كاسر النيزك» يُفتح ببناء رادار النيازك
     mtShell = "locked";
-    game.innerHTML = `<div class="panel mt-top"><span class="emb">${embSVG(embOf(g))}</span><div class="mt-title"><b>${esc(g.name)}</b><small>كاسر النيزك</small></div><button class="btn" type="button" data-mtleave>${ME && studentSide() ? "خروج المجموعة" : "خروج"}</button></div>
+    game.innerHTML = `<div class="panel mt-top"><span class="emb">${embSVG(embOf(g))}</span><div class="mt-title"><b>${esc(g.name)}</b><small>كاسر النيزك</small></div><button class="btn" type="button" data-mtleave ${ME && studentSide() ? "data-stuhide" : ""}>${ME && studentSide() ? "خروج المجموعة" : "خروج"}</button></div>
       <div class="panel lock"><span class="emb">${modIcon("radar", g.color)}</span><b class="h2">ابنوا «رادار النيازك» أولًا</b><p class="sub">لا تستطيعون رؤية النيازك قبل أن يرصدها الرادار. ابنوه في الورشة (هو الوحدة الرابعة)، فيُفتح لكم «كاسر النيزك».</p><button class="btn gold" type="button" data-mtgows data-stuhide>إلى الورشة</button></div>`;
     return;
   }
   if (!A || !A.g[g.id]) {
     if (!mtShell.startsWith("idle")) mtPoll();
     mtShell = "idle";
-    game.innerHTML = `<div class="panel mt-top"><span class="emb">${embSVG(embOf(g))}</span><div class="mt-title"><b>${esc(g.name)}</b><small>كاسر النيزك</small></div><button class="btn" type="button" data-mtleave>${ME && studentSide() ? "خروج المجموعة" : "خروج"}</button></div>
+    game.innerHTML = `<div class="panel mt-top"><span class="emb">${embSVG(embOf(g))}</span><div class="mt-title"><b>${esc(g.name)}</b><small>كاسر النيزك</small></div><button class="btn" type="button" data-mtleave ${ME && studentSide() ? "data-stuhide" : ""}>${ME && studentSide() ? "خروج المجموعة" : "خروج"}</button></div>
       <div class="panel lock"><b class="h2">لحظة…</b><p class="sub">نتّصل بالسكربت لنحضر نيزككم.</p></div>`;
     return;
   }
@@ -4725,7 +4743,7 @@ function renderMT() {
     mtShell = shell;
     game.innerHTML = `<div class="panel mt-top"><span class="emb">${embSVG(embOf(g))}</span>
         <div class="mt-title"><b>${esc(bases[g.id].name || g.name)}</b><small>النيزك رقم ${ar(A.g[g.id].n || 1)} · نيزك ${esc(mtType(A.g[g.id]).kind)}</small></div>
-        <span class="mt-rank" data-mt="rank" hidden></span><span class="mt-clock" data-mt="clock"></span><button class="btn" type="button" data-mtleave>${ME && studentSide() ? "خروج المجموعة" : "خروج"}</button></div>
+        <span class="mt-rank" data-mt="rank" hidden></span><span class="mt-clock" data-mt="clock"></span><button class="btn" type="button" data-mtleave ${ME && studentSide() ? "data-stuhide" : ""}>${ME && studentSide() ? "خروج المجموعة" : "خروج"}</button></div>
       <div class="panel mt-layer"><div class="mt-layer-h"><b data-mt="lname"></b><span data-mt="lnum"></span></div><div data-mt="lbar"></div>
         <div class="mt-layer-h mt-shield-h"><b>درع مجموعتكم</b><span data-mt="shnum"></span></div><div class="mt-sh"><i data-mt="shbar"></i></div><div class="mt-ups" data-mt="ups"></div></div>
       <div class="panel mt-mission" data-mt="mission" hidden></div>
@@ -4779,16 +4797,18 @@ function mtUpdate() {
   if (rock.dataset.k !== rkey + ":" + (s.mt || 0)) { rock.dataset.k = rkey + ":" + (s.mt || 0); rock.innerHTML = rockSVG(v.dmg / v.hp, stage, g.color, mtType(s)); }
   // الخزّان والشراء
   const avail = Math.max(0, v.avail), wallet = groupStats(g).left;
-  set("avail", ar(avail)); set("tankof", avail > s.tank ? `شحنة (منها ${ar(avail - s.tank)} هدية فوق الخزّان)` : `من ${ar(s.tank)} شحنة`);
+  set("avail", ar(avail)); set("tankof", avail > s.tank ? `شحنة (فيها هدية)` : `من ${ar(s.tank)} شحنة`);
   const chainOn = Date.now() < mtChainUntil, cd = chainOn || (s.crackDmg || 3) >= 4 ? 4 : 3;
-  set("tip", stage === "tap" ? `النقر على الشقّ المضيء يضرب ${ar(cd)} بشحنة واحدة، فوفّروا شحناتكم. وخمسة شقوق متتالية = «سلسلة» ×٤` : ""); set("wallet", `${ar(wallet)} في خزنتكم`);
+  set("tip", stage === "tap" ? `انقروا الشقّ المضيء: ضربته أقوى بالشحنة نفسها.` : "");   // ز٢ (١٠ ديسمبر): جملة قصيرة بدل الفقرة set("wallet", `${ar(wallet)} في خزنتكم`);
   const cells = Math.max(s.tank, Math.min(avail, 60));
   set("cells", Array.from({ length: cells }, (_, i) => `<i class="${i < avail ? "on" : ""}"></i>`).join(""));
-  const run = A.phase === "run" && !v.broken, lim = Math.max(s.tank, (s.coreCost || 0) + s.rate - 1), fillN = Math.floor((lim - avail) / s.rate), can1 = run && avail + s.rate <= lim && wallet >= 1;
+  const run = A.phase === "run" && !v.broken, lim = Math.max(s.tank, (s.coreCost || 0) + s.rate - 1), fillN = Math.floor((lim - avail) / s.rate);
+  const coreNo = stage === "core" && !s.coreHits;   // م٢١ (أ) (١٠ ديسمبر): لا شحنات حين لا يؤثّر السلاح في اللبّ
+  const can1 = run && !coreNo && avail + s.rate <= lim && wallet >= 1;
   const b1 = game.querySelector('.mt-buy [data-mtbuy="1"]'), bf = game.querySelector('[data-mtbuy="fill"]'), qb = game.querySelector(".mt-qbuy");
   if (b1) { b1.disabled = !can1; b1.innerHTML = `${ICON.gem}اشترِ ${ar(s.rate)} شحنات بكريستالة`; }
   if (qb) { qb.hidden = !(run && stage === "tap" && avail <= 12); qb.disabled = !can1; const qh = `+${ar(s.rate)} شحنات ${ICON.gem}١`; if (qb._h !== qh) { qb._h = qh; qb.innerHTML = qh; } }
-  if (bf) { const n = Math.min(fillN, wallet); bf.disabled = !run || n < 1; bf.textContent = n >= 1 ? `املأ الخزّان (${cnt(n, "crys")})` : "املأ الخزّان"; }
+  if (bf) { const n = Math.min(fillN, wallet); bf.disabled = !run || coreNo || n < 1; bf.textContent = n >= 1 ? `املأ الخزّان (${cnt(n, "crys")})` : "املأ الخزّان"; }
   // السلاح: يبقى مع المجموعة، ويُطوَّر بمواد من المخزن
   const inv = invOf(g.id), nx = s.next, lacks = nx ? MAT_KEYS.filter(k => ((nx.cost || {})[k] || 0) > (inv[k] || 0)) : [];
   set("weapon", `<div class="mt-wcur"><div class="mt-wimg">${weaponSVG(Math.min(3, Math.max(1, s.weapon || 1)), "wc")}</div><div><div class="mt-layer-h"><b>سلاحكم: ${esc(s.wname || "")} (المستوى ${ar(s.weapon || 1)} من ٣)</b></div>
@@ -4819,7 +4839,7 @@ function mtUpdate() {
   const msg = game.querySelector('[data-mt="msg"]');
   let m = "";
   if (run && v.layer === 0 && avail < 1) m = "الخزّان فارغ: اشتروا شحنات بالكريستالات";
-  else if (run && stage === "core") m = !s.coreHits ? "مدفعكم لا يؤثّر في اللبّ! طوّروا سلاحكم إلى المستوى ٢" : avail < v.cost ? `تحتاجون ${ar(v.cost)} شحنة لكل ضربة جماعية: اشتروا أولًا` : "ثلاثة منكم: ضعوا أصابعكم على الدوائر الثلاث معًا ٣ ثوانٍ";
+  else if (run && stage === "core") m = !s.coreHits ? "مدفعكم لا يؤثّر في اللبّ! طوّروا السلاح إلى «مدفع البلازما»: ٤ صخر و٦ حديد-نيكل. (شراء الشحنات متوقّف حتى تطوّروه)" : avail < v.cost ? `تحتاجون ${ar(v.cost)} شحنة لكل ضربة جماعية: اشتروا أولًا` : "ثلاثة منكم: ضعوا أصابعكم على الدوائر الثلاث معًا ٣ ثوانٍ";
   if (msg) { msg.hidden = !m; if (msg.textContent !== m) msg.textContent = m; }
   let over = "";
   const fact = (v.lay[Math.min(v.layer, v.lay.length) - 1] || {}).fact;
@@ -4956,13 +4976,19 @@ function mtCombatTick() {
   if (now < mtNextAttack) { if (mtNextAttack - now < 1500 && w) { w.hidden = false; mtWarnUntil = mtNextAttack + 1200; } return; }
   mtNextAttack = now + (core ? 6500 : 9500) + Math.random() * 2500;
   const n = core ? 4 : 3, dur = core ? 2300 : 2900, hit = core ? 15 : 10;
-  for (let i = 0; i < n; i++) setTimeout(() => mtShard(arena, dur, hit), i * 380);
+  // ق٨ (١٠ ديسمبر): ومضة إنذار حمراء في مكان كل شظية قبلها بـ٠٫٨ ثانية، ومعها صفير ريح خفيف (صوت طبيعي)
+  for (let i = 0; i < n; i++) { const left = (12 + Math.random() * 76).toFixed(0) + "%"; setTimeout(() => mtShardWarn(arena, left), i * 380); setTimeout(() => mtShard(arena, dur, hit, left), i * 380 + 800); }
 }
-function mtShard(arena, dur, hit) {
+function mtShardWarn(arena, left) {
+  if (!arena.isConnected || mtHealed) return;
+  const w = document.createElement("i"); w.className = "mt-swarn"; w.style.left = left; arena.appendChild(w);
+  if (SFX.whistle) SFX.whistle(); setTimeout(() => w.remove(), 850);
+}
+function mtShard(arena, dur, hit, left) {
   if (!arena.isConnected || mtHealed) return;
   const b = document.createElement("button");
   b.type = "button"; b.className = "mt-shard"; b.setAttribute("aria-label", "شظية: انقروها");
-  b.style.left = (12 + Math.random() * 76).toFixed(0) + "%"; b.style.animationDuration = dur + "ms";
+  b.style.left = left || (12 + Math.random() * 76).toFixed(0) + "%"; b.style.animationDuration = dur + "ms";
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 6-3 13H8L5 8z" fill="#ff8a4d" stroke="#ffd2a8" stroke-width="1.5"/><path d="M12 2l3 7-3 12-3-12z" fill="#ffb36e"/></svg>';
   b.addEventListener("pointerdown", e => {
     e.preventDefault(); e.stopPropagation();
@@ -5033,7 +5059,7 @@ async function mtPost(body, okMsg) {
   try { d = await sheetPost(mtAuth(Object.assign({ group: mtGroup }, body))); setConn(true); } catch (e) { setConn(false); }
   mtGot(d);
   if (d && d.ok) { if (okMsg) toast(okMsg); return true; }
-  if (d && d.error !== "code") toast({ mats: "المواد في مخزنكم لا تكفي", max: "سلاحكم في أعلى مستوى", weapon: "مدفعكم لا يؤثّر في اللبّ", tank: "الخزّان ممتلئ", crystals: "الكريستالات لا تكفي", paused: "السباق متوقّف الآن", ended: "انتهى السباق", star: "فاتكم الشهاب هذه المرة", offer: "اختيرت الترقية من جهاز آخر", broken: "كسرتم نيزككم" }[d.error] || "لم يُنفَّذ الطلب");
+  if (d && d.error !== "code") toast({ mats: "المواد في مخزنكم لا تكفي", max: "سلاحكم في أعلى مستوى", weapon: "مدفعكم لا يؤثّر في اللبّ: طوّروا السلاح أولًا (٤ صخر و٦ حديد-نيكل)", tank: "الخزّان ممتلئ", crystals: "الكريستالات لا تكفي", paused: "السباق متوقّف الآن", ended: "انتهى السباق", star: "فاتكم الشهاب هذه المرة", offer: "اختيرت الترقية من جهاز آخر", broken: "كسرتم نيزككم" }[d.error] || "لم يُنفَّذ الطلب");
   else if (!d) toast("تعذّر الاتصال. حاولوا مرة أخرى.");
   return false;
 }
@@ -5105,7 +5131,9 @@ function qzRanking() {
   const gs = CONFIG.groups.filter(g => J.includes(g.id)).sort((a, b) => key(b.id) - key(a.id));
   return gs.map(g => ({ g, s: T[g.id] || 0, ln: C ? C.lines[g.id] || 0 : null, dc: C ? C.discs[g.id] || 0 : null, r: 1 + gs.filter(h => key(h.id) > key(g.id)).length }));
 }
-const qzScoreTxt = x => x.ln != null ? `${ar(x.ln)} صفّ · ${ar(x.dc)} قرص` : ar(x.s);
+// م٣١ (١٠ ديسمبر): «بُني» للمذكّر و«بُنيت» للمؤنّث، و«أقراص» للجمع
+const discs = n => n === 1 ? "قرص واحد" : n === 2 ? "قرصان" : n >= 3 && n <= 10 ? `${ar(n)} أقراص` : `${ar(n)} قرصًا`;
+const qzScoreTxt = x => x.ln != null ? `${ar(x.ln)} صفّ، ${discs(x.dc)}` : ar(x.s);
 const QZ_RES = { w: "فازت", d: "تعادلت", x: "خسرت" };
 function qzBoardHTML(title) {
   const R = qzRanking();
@@ -5118,7 +5146,16 @@ let qzOrbPrev = {}, qzOrbId = "";
 const QZ_LAP = 800;
 const qzMode = () => (QZ && QZ.mode) || "orbit";
 // العمود الجانبي حسب نوع المسابقة: سباق المدار، أو لوحة «أربعة في صفّ»، أو لا شيء (العادي)
-function qzSideHTML(big) { return qzMode() === "four" ? qzC4HTML(big) : qzMode() === "orbit" ? qzOrbitHTML(big) : ""; }
+function qzSideHTML(big) { return qzMode() === "four" ? qzC4HTML(big) : qzMode() === "orbit" ? qzOrbitHTML(big) : big ? qzBoardHTML("الترتيب الآن") : ""; }   // ق٥ (١٠ ديسمبر)
+// ق٢ (١٠ ديسمبر): سطر ثابت على جهاز المجموعة: أين مركبتهم/لوحتهم الآن
+function qzMineLineHTML() {
+  if (!qzGroup || qzScreen() || !QZ || QZ.phase === "off") return "";
+  const R = qzRanking(), me = R.find(x => x.g.id === qzGroup); if (!me) return "";
+  const rate = Math.max(1, QZ.rate || 500), crys = Math.floor(me.s / rate);
+  const lap = qzMode() === "orbit" ? Math.min(100, Math.round(100 * me.s / Math.max(1, (QZ.n || 1) * QZ_LAP))) : null;
+  return `<div class="qz-mine" style="--g:${grpById(qzGroup).color}">${lap != null ? `<span class="bar"><i style="width:${lap}%"></i></span><span>مركبتكم: ${ar(lap)}٪</span>` : ""}
+    ${me.ln != null ? `<span>${ar(me.ln)} صفّ، ${discs(me.dc)}</span>` : ""}<span>المركز ${ar(me.r)}</span><span>${cnt(crys, "crys")}</span></div>`;
+}
 function qzOrbitHTML(big) {
   if (qzMode() !== "orbit") return "";
   const J = CONFIG.groups.filter(g => (QZ.joined || []).includes(g.id));
@@ -5166,6 +5203,14 @@ function qzC4Turn() {
   return { g: t.order[t.k], k: t.k, order: t.order, ready: now >= t.starts, left: Math.max(0, t.ends - now), starts: t.starts };
 }
 const qzC4Mine = () => { const t = qzC4Turn(); return !!(t && t.ready && t.left > 0 && !qzScreen() && t.g === qzGroup); };
+let qzC4LnSeen = null;
+// كل أربعة متتالية لمجموعة (أفقيًّا أو رأسيًّا أو مائلًا): [عمود، صفّ، عمود، صفّ، المجموعة] بترتيب ثابت
+function qzC4Segs(b) {
+  const at = (c, r) => (b[c] || [])[r] || null, out = [];
+  for (let c = 0; c < 7; c++) for (let r = 0; r < 6; r++) { const g = at(c, r); if (!g) continue;
+    [[1, 0], [0, 1], [1, 1], [1, -1]].forEach(([dc, dr]) => { if ([1, 2, 3].every(k => at(c + k * dc, r + k * dr) === g)) out.push([c, r, c + 3 * dc, r + 3 * dr, g]); }); }
+  return out;
+}
 function qzC4HTML(big) {
   if (qzMode() !== "four" || !QZ.c4) return "";
   const C = QZ.c4, b = C.b, t = qzC4Turn(), mine = qzC4Mine() && !qzDropBusy, X = c => 60 + c * 80, Y = r => 470 - r * 76;
@@ -5184,6 +5229,12 @@ function qzC4HTML(big) {
     }
     s += `</g>`;
   }
+  // ق١ (١٠ ديسمبر): الصفّ يلمع بخطّ ذهبي على أقراصه الأربعة
+  const segs = qzC4Segs(b), keyOf = x => x.join(","), old = qzC4LnSeen || new Set(), first = qzC4LnSeen == null;
+  segs.forEach(x => { s += `<line class="c4ln ${!first && !old.has(keyOf(x)) ? "new" : ""}" x1="${X(x[0])}" y1="${Y(x[1])}" x2="${X(x[2])}" y2="${Y(x[3])}"/>`; });
+  const fresh2 = first ? [] : segs.filter(x => !old.has(keyOf(x)));
+  if (fresh2.length) { const g = grpById(fresh2[fresh2.length - 1][4]); if (g) setTimeout(() => { toast(`صفّ لمجموعة ${g.name}!`, null, 2500); if (SFX.correct) SFX.correct(); }, 50); }
+  qzC4LnSeen = new Set(segs.map(keyOf));
   s += `</svg>`;
   let turn = "";
   if (t) {
@@ -5259,7 +5310,7 @@ function qzGameHTML() {
   const g = qzScreen() ? null : grpById(qzGroup);
   const head = (sub) => `<div class="panel qz-top" ${g ? `style="--g:${g.color}"` : ""}>${g ? `<span class="emb">${embSVG(embOf(g))}</span>` : ""}
     <div class="t"><b>${g ? `مجموعة ${esc(g.name)}` : "شاشة العرض"}</b><small>${sub}</small></div>${qzTimeHTML()}
-    <button class="btn" type="button" data-qzleave>${g && ME && studentSide() ? "خروج المجموعة" : "رجوع"}</button></div>`;
+    <button class="btn" type="button" data-qzleave ${g && ME && studentSide() ? "data-stuhide" : ""}>${g && ME && studentSide() ? "خروج المجموعة" : "رجوع"}</button></div>`;
   if (!SYNC) return head("") + `<section class="panel qz-msg"><b>المسابقة تحتاج اتصالًا بجدول Google</b></section>`;
   if (!QZ) return head("") + `<section class="panel qz-msg"><b>لحظة…</b></section>`;
   const joined = QZ.joined || [];
@@ -5269,7 +5320,7 @@ function qzGameHTML() {
   if (QZ.phase === "end" && (!QZ.q || QZ.q.closed)) {
     const R = qzRanking(), mine = g && R.find(x => x.g.id === g.id);
     return head("انتهت المسابقة") + `<section class="panel qz-end"><b class="h">انتهت المسابقة!</b>
-      ${mine ? `<span class="sub">مجموعتكم في المركز <b>${ar(mine.r)}</b> بـ${mine.ln != null ? `${ar(mine.ln)} صفّ و${ar(mine.dc)} قرص` : `${ar(mine.s)} نقطة`}.${QZ.applied && QZ.applied.crys ? ` وأضيفت إلى خزنتكم ${cnt(QZ.applied.crys[g.id] || 0, "crys")}.` : ""}</span>` : R[0] ? `<span class="sub">المركز الأول: مجموعة <b>${esc(R[0].g.name)}</b>. بارك الله في الجميع.</span>` : ""}</section>` + qzSideHTML(!g) + qzBoardHTML("الترتيب النهائي");
+      ${mine ? `<span class="sub">مجموعتكم في المركز <b>${ar(mine.r)}</b> بـ${mine.ln != null ? `${ar(mine.ln)} صفّ و${discs(mine.dc)}` : `${ar(mine.s)} نقطة`}.${QZ.applied && QZ.applied.crys ? ` وأضيفت إلى خزنتكم ${cnt(QZ.applied.crys[g.id] || 0, "crys")}.` : ""}</span>` : R[0] ? `<span class="sub">المركز الأول: مجموعة <b>${esc(R[0].g.name)}</b>. بارك الله في الجميع.</span>` : ""}</section>` + qzSideHTML(!g) + qzBoardHTML("الترتيب النهائي");
   }
   const q = QZ.q;
   if (!q) return head("") + `<section class="panel qz-msg"><b>لحظة…</b></section>`;
@@ -5277,9 +5328,9 @@ function qzGameHTML() {
   const can = !qzScreen() && qzOpen() && !mine && !q.answered.includes(qzGroup) && joined.includes(qzGroup) && qzLeft() > 0;
   if (qzScreen()) return head(`السؤال ${ar(q.i + 1)} من ${ar(QZ.n)}`) + `<div class="qz-scr"><div class="qz-scr-main">` +
     `<section class="panel qz-q"><span class="n">${q.k === "tf" ? "صح أم خطأ؟" : q.k === "essay" ? "سؤال مقالي: اكتبوا الإجابة" : "اختاروا الإجابة الصحيحة"}</span><h3>${esc(q.q)}</h3></section>` +
-    qzOptsHTML(q, null, false) + qzResultHTML(q, null) + qzBoardHTML("الترتيب حتى الآن") + `</div>` + qzSideHTML(true) + `</div>`;
+    qzOptsHTML(q, null, false) + qzResultHTML(q, null) + (qzMode() === "orbit" || qzMode() === "four" ? qzBoardHTML("الترتيب حتى الآن") : "") + `</div>` + qzSideHTML(true) + `</div>`;
   return head(`السؤال ${ar(q.i + 1)} من ${ar(QZ.n)}`) +
-    `<section class="panel qz-q"><span class="n">${q.k === "tf" ? "صح أم خطأ؟" : q.k === "essay" ? "سؤال مقالي: اكتبوا الإجابة" : "اختاروا الإجابة الصحيحة"}</span><h3>${esc(q.q)}</h3></section>` +
+    qzMineLineHTML() + `<section class="panel qz-q"><span class="n">${q.k === "tf" ? "صح أم خطأ؟" : q.k === "essay" ? "سؤال مقالي: اكتبوا الإجابة" : "اختاروا الإجابة الصحيحة"}</span><h3>${esc(q.q)}</h3></section>` +
     (q.closed && qzMode() === "four" && qzC4Turn() && qzC4Turn().g === qzGroup ? qzC4HTML(false) + qzOptsHTML(q, mine, can) + qzResultHTML(q, mine) + qzBoardHTML("الترتيب حتى الآن")
       : qzOptsHTML(q, mine, can) + qzResultHTML(q, mine) + (q.closed ? qzSideHTML(false) + qzBoardHTML("الترتيب حتى الآن") : ""));
 }
