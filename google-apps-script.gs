@@ -325,7 +325,7 @@ function handle_(d) {
     write_("ship", { on: false });
     write_("dig", { open: false, g: {} });
     const Q = quizStore_();   // المسابقة: تبقى الأسئلة، وتُمسح الإجابات والنتائج
-    write_("quiz", { qs: Q.qs, secs: Q.secs, rate: Q.rate, act: Q.act, run: { phase: "off", i: -1, shown: [] }, joined: {}, ans: {}, marks: {}, applied: null });
+    write_("quiz", { qs: Q.qs, secs: Q.secs, rate: Q.rate, act: Q.act, run: { phase: "off", i: -1, shown: [] }, joined: {}, ans: {}, marks: {}, applied: null, banks: Q.banks, kept: {} });
     const p = read_("public") || {};
     write_("public", cleanPublic_({ open: p.open, titles: [], earned: {} }));
     return { ok: true };
@@ -439,7 +439,7 @@ function quizTick_() {
   if (c4Advance_(Q, now, false)) write_("quiz", Q);
   return qzReply_(null);
 }
-const QZ_KINDS = ["mc", "tf", "essay"];
+const QZ_KINDS = ["mc", "tf", "essay"], QZ_BANKS = 20;
 
 function cleanQText_(s, max) { return String(s == null ? "" : s).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, max); }
 function cleanQs_(qs) {
@@ -452,7 +452,8 @@ function cleanQs_(qs) {
       const a = Math.round(Number(x.a)); return q ? { k: k, q: q, o: o, a: a >= 0 && a < o.length ? a : 0 } : null;
     }
     if (k === "tf") return q ? { k: k, q: q, a: Number(x.a) === 1 ? 1 : 0 } : null;   // ٠ صح، ١ خطأ
-    return q ? { k: k, q: q } : null;
+    const m = cleanQText_(x.m, QZ_TEXT);   // ق٢٣: إجابة نموذجية للمقالي (للمعلّم وحده)
+    return q ? (m ? { k: k, q: q, m: m } : { k: k, q: q }) : null;
   }).filter(Boolean);
 }
 function quizStore_() {
@@ -469,7 +470,9 @@ function quizStore_() {
     joined: o.joined && typeof o.joined === "object" ? o.joined : {},
     ans: o.ans && typeof o.ans === "object" ? o.ans : {},
     marks: o.marks && typeof o.marks === "object" ? o.marks : {},
-    applied: o.applied && typeof o.applied === "object" ? o.applied : null
+    applied: o.applied && typeof o.applied === "object" ? o.applied : null,
+    banks: (() => { const b = {}; Object.keys(o.banks || {}).slice(0, QZ_BANKS).forEach(n => { const k = cleanQText_(n, 40); if (k) b[k] = cleanQs_(o.banks[n]); }); return b; })(),   // ق٢٤: بنوك الأسئلة
+    kept: (() => { const k = {}; GIDS.forEach(g => { k[g] = Math.max(0, Math.round(Number((o.kept || {})[g]) || 0)); }); return k; })()   // كريستالات جولات سابقة معتمدة (١٠ ديسمبر، م٢)
   };
 }
 const qzJoined_ = Q => GIDS.filter(g => Q.joined[g]);
@@ -527,7 +530,7 @@ function publicQuiz_(who) {
       if (closed) { o.q.a = q.k === "essay" ? null : q.a; o.q.pts = qzQuestionPts_(Q, i); }
     }
   }
-  if (all) { o.qs = Q.qs; o.ans = Q.ans; o.marks = Q.marks; o.results = qzResults_(Q, qzRankKey_(Q, o.totals)); }
+  if (all) { o.qs = Q.qs; o.ans = Q.ans; o.marks = Q.marks; o.results = qzResults_(Q, qzRankKey_(Q, o.totals)); o.kept = Q.kept; o.banks = Object.keys(Q.banks).map(n => ({ name: n, n: Q.banks[n].length })); }
   return o;
 }
 function qzReply_(who) { return { ok: true, quiz: publicQuiz_(who), now: Date.now() }; }
@@ -587,10 +590,20 @@ function quizOp_(d) {
     if (d.mode != null && QZ_MODES.indexOf(d.mode) >= 0) Q.mode = d.mode;
     return save();
   }
+  if (op === "bank") {   // ق٢٤: بنوك الأسئلة (حفظ الأسئلة الحالية باسم، أو تحميل بنك مكانها، أو حذفه)
+    const name = cleanQText_(d.name, 40), act = String(d.act || "");
+    if (!name) return { ok: false, error: "bad" };
+    if (act === "save") { if (!Q.banks[name] && Object.keys(Q.banks).length >= QZ_BANKS) return { ok: false, error: "banks" }; Q.banks[name] = Q.qs.slice(); return save(); }
+    if (act === "load") { if (!Q.banks[name] || (R.phase !== "off" && R.phase !== "end")) return { ok: false, error: "bad" }; Q.qs = Q.banks[name].slice(); return save(); }
+    if (act === "del") { delete Q.banks[name]; return save(); }
+    return { ok: false, error: "bad" };
+  }
   if (op === "open") {   // مسابقة جديدة: تُمسح الإجابات السابقة، وتبقى الأسئلة
     if (!Q.qs.length) return { ok: false, error: "empty" };
     if (d.mode != null && QZ_MODES.indexOf(d.mode) >= 0) Q.mode = d.mode;
     Q.run = { id: newId_().slice(0, 8), phase: "lobby", i: -1, at: 0, until: 0, shown: [], mode: Q.mode, closedAt: 0 };
+    // م٢ (١٠ ديسمبر): كريستالات الجولة المعتمدة قبلها لا تُمحى، بل تُحفظ في «kept»
+    if (Q.applied && Q.applied.crys) GIDS.forEach(g => { Q.kept[g] += Math.max(0, Math.round(Number(Q.applied.crys[g]) || 0)); });
     Q.joined = {}; Q.ans = {}; Q.marks = {}; Q.applied = null; Q.c4 = c4Clean_(null);
     return save();
   }
@@ -639,6 +652,11 @@ function quizOp_(d) {
       GIDS.forEach(g => { crys[g] = Math.floor(tot[g] / Q.rate); if (res[g]) merge_(st, ["g:" + act + ":" + g, res[g], now]); });
       Q.applied = { crys: crys, res: res, act: act, at: now };
     } else {
+      // م٢: لا تراجع إن كانت مجموعة صرفت من كريستالات هذه الجولة ما يجعل خزنتها سالبة
+      if (Q.applied && Q.applied.crys) {
+        const ms = meteorStore_(), short = GIDS.filter(g => (Number(Q.applied.crys[g]) || 0) > 0 && wallet_(g, ms) - (Number(Q.applied.crys[g]) || 0) < 0);
+        if (short.length) return { ok: false, error: "spent", groups: short };
+      }
       if (Q.applied) Object.keys(Q.applied.res || {}).forEach(g => merge_(st, ["g:" + Q.applied.act + ":" + g, null, now]));
       Q.applied = null;
     }
@@ -649,7 +667,10 @@ function quizOp_(d) {
   return { ok: false, error: "op" };
 }
 // كريستالات المسابقة المعتمدة لمجموعة
-function quizCrys_(g) { const a = (read_("quiz") || {}).applied; return a && a.crys ? Math.max(0, Math.round(Number(a.crys[g]) || 0)) : 0; }
+function quizCrys_(g) {
+  const o = read_("quiz") || {}, a = o.applied;
+  return (a && a.crys ? Math.max(0, Math.round(Number(a.crys[g]) || 0)) : 0) + Math.max(0, Math.round(Number((o.kept || {})[g]) || 0));
+}
 
 /* ---------------- الدخول والتذاكر ---------------- */
 

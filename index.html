@@ -579,6 +579,11 @@ dialog::backdrop{background:rgba(4,7,22,.78);backdrop-filter:blur(4px)}
 .node.open:hover .go{transform:scale(1.06)}
 .map-ws{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:14px 16px}
 body.stu [data-stuhide]{display:none!important}
+.qz-peek{font:inherit;font-size:12px;border:1px dashed rgba(255,255,255,.3);background:none;color:var(--ink-mut);border-radius:8px;padding:2px 8px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.qz-peek b{display:none;margin-inline-start:6px;color:var(--gold)}.qz-peek:active b{display:inline}
+.qz-bank{margin:8px 0 12px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04)}.qz-bank summary{cursor:pointer;font-weight:700}
+.qz-bank-list>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.qz-bank-new{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.qz-bank-new input{flex:1;min-width:160px}
+#qzPasteTxt{width:100%;margin:4px 0}
 .play-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;margin-bottom:10px}
 .play-bar .orb{width:40px;height:40px}
 .play-bar .t{min-width:0;flex:1}
@@ -5369,10 +5374,22 @@ async function qzAnswer(a) {
   let d = null;
   try { d = await sheetPost(qzAuth({ type: "qans", i, a, ms })); setConn(true); } catch (e) { setConn(false); }
   qzBusy = false;
-  if (!d) { ssSet("qzAns", null); toast("لم تصل الإجابة. تأكّدوا من الاتصال وأعيدوا الضغط بسرعة."); renderQZ(true); return; }
+  // م٥ (١٠ ديسمبر): انقطع الاتصال؟ تبقى الإجابة محفوظة على الجهاز وتُعاد بوقتها الأصلي ما دام السؤال مفتوحًا
+  if (!d) { toast("لم تُرسل الإجابة بعد… نحاول من جديد، ابقوا في الصفحة", null, 4000); qzRetry({ i, a, ms, id: QZ.id, n: 0 }); return; }
   if (!d.ok && d.error === "late") toast("انتهى وقت هذا السؤال");
   else if (!d.ok && d.error !== "done") { ssSet("qzAns", null); toast("لم تُقبل الإجابة، حاولوا مرة أخرى"); }
   qzGot(d); renderQZ(true);
+}
+function qzRetry(P) {
+  setTimeout(async () => {
+    if (!QZ || QZ.id !== P.id || QZ.i !== P.i || !qzOpen()) { if (ssGet("qzAns") != null) { ssSet("qzAns", null); toast("انتهى الوقت ولم تصل إجابتكم بسبب الاتصال. أخبروا المعلّم."); renderQZ(true); } return; }
+    let d = null;
+    try { d = await sheetPost(qzAuth({ type: "qans", i: P.i, a: P.a, ms: P.ms })); setConn(true); } catch (e) { setConn(false); }
+    if (!d) { P.n++; qzRetry(P); return; }
+    if (d.ok || d.error === "done") toast("وصلت إجابتكم ✓");
+    else if (d.error === "late") { ssSet("qzAns", null); toast("انتهى الوقت ولم تصل إجابتكم بسبب الاتصال. أخبروا المعلّم."); }
+    qzGot(d); renderQZ(true);
+  }, 1500);
 }
 $("#qzGame").addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t || t.disabled) return;
