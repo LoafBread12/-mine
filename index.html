@@ -694,6 +694,117 @@ body.stu [data-stuhide]{display:none!important}
   .hv.on{border-color:#8fe9ff}
   .hv.warn,.hvf-warn{animation:none!important;box-shadow:0 0 0 2px rgba(255,201,77,.6)}
 }
+
+/* ===== م٨: ستار «إيقاف كل الأجهزة» ===== */
+.frz{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:#070d26;text-align:center}
+.frz[hidden],.frz-bar[hidden],.lcard[hidden],.live[hidden]{display:none}
+.frz-box{display:grid;gap:14px;justify-items:center;max-width:640px}
+.frz-box svg{width:84px;height:84px;color:var(--gold)}
+.frz-box b{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,8vw,72px);line-height:1.25;color:#fff}
+.frz-box p{margin:0;font-size:clamp(18px,4vw,30px);color:var(--ink-mut);font-weight:600}
+.frz-box p em{display:block;font-style:normal;color:var(--gold);font-size:1.3em}
+.frz-bar{position:sticky;top:0;z-index:35;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;max-width:1200px;margin:0 auto 10px;padding:10px 14px;border-radius:14px;border:1px solid var(--gold);background:#1d1a35;font-weight:700}
+/* ===== ق١٩: بطاقة ختام الحصّة ===== */
+.lcard{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(4,8,24,.86);overflow:auto}
+.lcard-box{width:min(440px,100%);display:grid;gap:12px;padding:20px;border-radius:20px;border:1px solid var(--g,var(--gold));background:#0f1838;text-align:center}
+.lcard-box h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:30px;color:var(--g,var(--gold))}
+.lc-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lc-stats div{padding:8px;border-radius:12px;background:rgba(255,255,255,.06)}
+.lc-stats b{display:block;font-family:var(--f-display);font-weight:400;font-size:28px;color:var(--gold)}
+.lc-stats span{font-size:13px;color:var(--ink-mut)}
+.lc-goal{margin:0;padding:10px;border-radius:12px;border:1px dashed var(--line-2);font-weight:600}
+/* ===== ق١٠: قاعدة حيّة تُلمس ===== */
+.ws-scene-art .mod{cursor:pointer;outline:none}
+.ws-scene-art .mod:focus-visible{filter:drop-shadow(0 0 6px var(--gold))}
+.ws-scene-art .lv-dish{transform-box:view-box;transform-origin:45px 191px;animation:lvDish 7s ease-in-out infinite}
+.ws-scene-art .lv-glint{animation:lvGlint 4.5s ease-in-out infinite}
+.ws-scene-art .lv-bub{animation:lvBub 2.6s ease-in infinite}
+@keyframes lvDish{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}
+@keyframes lvGlint{0%,70%,100%{opacity:0}80%{opacity:.75}}
+@keyframes lvBub{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-34px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ws-scene-art .lv-dish,.ws-scene-art .lv-glint,.ws-scene-art .lv-bub{animation:none;opacity:0}.ws-scene-art .lv-dish{opacity:1}}
+.ws-info{display:flex;gap:10px;align-items:center;margin:8px 0 0;padding:10px 12px;border-radius:14px;border:1px solid var(--line-2);background:rgba(108,196,255,.1)}
+.ws-info[hidden]{display:none}
+.ws-info svg{width:36px;height:36px;flex:none}
+.ws-info p{margin:0;flex:1;font-size:14px;line-height:1.6}
+.ws-info .btn{height:32px;padding:0 10px}
+/* ===== ق٢٠: «الآن»، وق١٨: شاشة الفصل ===== */
+.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.now-p{padding:14px;display:grid;gap:10px;align-content:start}
+.now-p.wide{grid-column:1/-1}
+.now-p h3{margin:0;font-size:17px;color:var(--gold)}
+.now-p p{margin:0;line-height:1.7}
+.now-b{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.now-b select,.now-b input{height:40px;max-width:100%}
+.now .btn.big{height:54px;font-size:18px;padding-inline:22px}
+.now-frz.on{border-color:var(--gold)}
+.now-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.now-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-radius:12px;border:1px solid var(--line-2)}
+.now-g .lg-head{flex:1 1 100%}
+.now-g .hv-since{flex:1 1 100%;min-height:20px;font-size:13px}
+.now-log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.now-log li{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.04)}
+.now-log li span{flex:1}
+.now-log li.done span{opacity:.55;text-decoration:line-through}
+.now-log time{color:var(--ink-mut);font-size:13px}
+.live{position:fixed;inset:0;z-index:40;overflow:auto;padding:14px 18px;background:#070d26}
+.live-top{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:20px;font-weight:700}
+.live-top b{font-family:var(--f-display);font-weight:400;font-size:32px;color:var(--gold)}
+.live-top .btn{margin-inline-start:auto}
+.live-bases{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.live-g{border:2px solid var(--g);border-radius:16px;padding:10px;text-align:center;background:#0f1838}
+.live-g h3{display:flex;gap:8px;justify-content:center;align-items:center;margin:0 0 6px;color:var(--g)}
+.live-g h3 .emb{width:26px;height:26px}
+.live-g svg{max-width:100%}
+.live-g p{margin:6px 0 0;font-weight:600}
+.live-low{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
+.live-box{border:1px solid var(--line-2);border-radius:16px;padding:12px;font-size:18px}
+.live-box h3{margin:0 0 8px;color:var(--gold)}
+.live-box p{margin:6px 0 0}
+.live-box ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.live-box li{border-inline-start:4px solid var(--g);padding-inline-start:8px}
+.live-bar{height:18px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.live-bar i{display:block;height:100%;background:#6cc4ff}
+/* ===== ق٢٢: تقييم مختصر وبحث بالاسم ===== */
+.eval-find{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.eval-find input[type=search]{height:42px;flex:1 1 220px;max-width:360px}
+#view-eval{padding-bottom:90px}
+.ev.ev-hide,.ev-gone{display:none!important}
+.ev-group.finding .cards[hidden]{display:grid!important}
+#evalGroups.compact .ev{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 10px}
+#evalGroups.compact .ev-head{flex:1 1 100%;margin:0}
+#evalGroups.compact .crit{display:block;margin:0;flex:0 0 auto}
+#evalGroups.compact .seg{width:186px}
+#evalGroups.compact .crit-l,#evalGroups.compact .mor-word,#evalGroups.compact .crit:last-child{display:none}
+/* ===== م١٢: الجوالات الصغيرة (٣٦٠×٦٤٠) ===== */
+@media (max-width:480px){
+  body{overflow-x:clip}
+  body.stu .top{padding:8px 0 6px;gap:6px}
+  body.stu .top .kicker{display:none}
+  body.stu .brand{gap:8px}
+  body.stu .brand svg{width:30px;height:30px}
+  body.stu .brand h1{font-size:20px}
+  body.stu .top > div:last-child{width:100%;justify-items:stretch!important}
+  body.stu #tabsS .tab{min-width:0;padding:7px 2px;font-size:12px;gap:3px}
+  body.stu #tabsS .tab svg{width:14px;height:14px;flex:none}
+  body.stu .me-chip{padding-block:4px;min-height:0;font-size:12px}
+  body.stu #view-quiz>.sec{margin:0}
+  body.stu #view-quiz>.sec h2{font-size:18px;margin:0}
+  body.stu #qzSub{display:none}
+  body.stu .qz{gap:8px}
+  body.stu .qz-top{padding:6px 10px}
+  body.stu .qz-q{padding:10px 12px}
+  body.stu .qz-q h3{font-size:19px;line-height:1.4}
+  body.stu .qz-opts{gap:8px}
+  body.stu .qz-opt{min-height:54px;font-size:16px;padding:8px 10px}
+}
+@media (max-width:480px) and (max-height:760px){
+  body.stu .qz-opts{grid-template-columns:1fr 1fr}
+  body.stu .qz-opt{min-height:64px;gap:7px}
+  body.stu .qz-opt svg{width:20px;height:20px}
+  body.stu .qz-c4 svg{max-height:62vh;margin:0 auto}
+  body.stu .mt-rock{max-width:min(100%,52vh);margin-inline:auto}
+}
 @media print{
   body{background:#fff!important;color:#000;padding:0}
   .sky,.tabs,.tools,.no-print,.toast,.codes-wrap{display:none!important}
@@ -1280,6 +1391,7 @@ button.qz-opt:not(:disabled):active{transform:translateY(2px)}
         </div>
         <div id="wsHarvest" aria-live="off"></div>
         <div id="wsScene" class="ws-scene-art"></div>
+        <div class="ws-info" id="wsInfo" aria-live="polite" hidden></div>
         <div class="ws-foot">
           <span class="title-chip" id="wsTitleChip"></span>
           <div class="custom">
@@ -1303,6 +1415,8 @@ button.qz-opt:not(:disabled):active{transform:translateY(2px)}
 </main>
 
 <div class="hvdone" id="hvDone" hidden role="dialog" aria-modal="false" aria-labelledby="hvDoneTitle"></div>
+<div class="frz" id="frz" role="alertdialog" aria-live="assertive" aria-label="إيقاف كل الأجهزة" hidden></div>
+<div class="lcard" id="lcard" role="dialog" aria-modal="true" aria-label="حصيلة اليوم" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -2964,16 +3078,71 @@ function setConn(ok) {
   $("#statusTxt").textContent = { none: "غير مربوط بالجدول", on: "متّصل بجدول Google", lost: "انقطع الاتصال، نحاول من جديد", off: "غير متّصل" }[st];
 }
 
+/* ===================== م٨ وق١٩: إيقاف كل الأجهزة، وختام الحصّة ===================== */
+let FREEZE = { on: false }, LESSON = { at: 0, start: 0, cards: null }, TLOG = [], frzSig = "", lessonAsk = 0;
+// كل ردّ من السكربت (خفيفًا كان أو كاملًا) يحمل حال الإيقاف
+function sniffFreeze(d) {
+  if (!d || typeof d !== "object") return;
+  const f = d.freeze || (d.digPub && d.digPub.fz) || (d.dig && d.dig.fz);
+  if (!f) return;
+  FREEZE = f; freezeSync();
+  // انتهى الدرس ونحن في شاشة لا تحمل البطاقة (الحفريات مثلًا): نجلب الحال الكاملة مرة واحدة
+  if (f.lesson > LESSON.at && f.lesson > lessonAsk && !d.lesson) { lessonAsk = f.lesson; sheetGet("action=state").then(x => { if (x && x.lesson) { LESSON = x.lesson; lessonSync(); } }).catch(() => {}); }
+}
+const FRZ_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8.2" y="7.5" width="2.6" height="9" rx="1" fill="currentColor"/><rect x="13.2" y="7.5" width="2.6" height="9" rx="1" fill="currentColor"/></svg>';
+const frzText = () => FREEZE.kind === "prayer" ? { t: "وقت الصلاة", p: FREEZE.place ? `توجّهوا إلى<em>${esc(FREEZE.place)}</em>` : "ضعوا الأجهزة وتوجّهوا إلى الصلاة" } : { t: "المعلّم يتكلّم الآن", p: "ضعوا الأجهزة وانتبهوا" };
+function freezeSync() {
+  const el = $("#frz"); if (!el) return;
+  const student = studentSide(), projector = !!HOOK.projector && HOOK.projector();
+  const on = !!FREEZE.on && (student || projector);
+  const sig = JSON.stringify([on, FREEZE.on, FREEZE.kind, FREEZE.place, student]);
+  if (sig !== frzSig) {
+    frzSig = sig;
+    el.hidden = !on;
+    if (on) { const x = frzText(); el.innerHTML = `<div class="frz-box">${FRZ_ICON}<b>${x.t}</b><p>${x.p}</p>${!student ? '<button class="btn gold" type="button" data-unfreeze>ارفعوا الإيقاف</button>' : '<p style="font-size:15px">لا يضيع شيء مما فعلتم</p>'}</div>`; }
+    document.querySelectorAll("body>header, body>main").forEach(x => { x.inert = on && student; });
+    if (on && document.activeElement) document.activeElement.blur();
+  }
+  if (HOOK.frzBar) HOOK.frzBar();
+  lessonSync();
+}
+const lessonSeen = () => +(lsGet("mohimmat-lesson-seen") || 0);
+function lessonCardHTML(g, c) {
+  const next = MODULES.find(m => !bases[g.id].built.includes(m.id));
+  const miss = next ? missingOf(g.id, RECIPES[next.id]) : {}, ks = Object.keys(miss);
+  const built = c.built.map(id => (MODULES.find(m => m.id === id) || {}).name).filter(Boolean);
+  const stat = (n, label) => `<div><b>${ar(n)}</b><span>${label}</span></div>`;
+  return `<div class="lcard-box" style="--g:${g.color}"><h3>حصيلة اليوم: ${esc(g.name)}</h3>
+    <div class="lc-stats">${stat(c.crys, "كريستالة كسبتموها")}${stat(c.depth, "متر حفرتموه")}${stat(c.caps, "كبسولة فتحتموها")}${stat(c.met, "نيزك كسرتموه")}</div>
+    ${built.length ? `<p style="margin:0">بنيتم: <b>${built.map(esc).join("، ")}</b>. ما شاء الله!</p>` : ""}
+    <p class="lc-goal">${next ? `المرة القادمة: ${esc(next.name)}${ks.length ? `، وينقصكم ${ks.map(k => `${ar(miss[k])} ${MAT[k].name}`).join("، ")}` : "، وموادها جاهزة"}` : "قاعدتكم مكتملة. بارك الله فيكم!"}</p>
+    <button class="btn gold" type="button" data-lcclose>تمّ</button></div>`;
+}
+function lessonSync() {
+  const el = $("#lcard"); if (!el) return;
+  const g = ME && studentSide() ? CONFIG.groups.find(x => x.id === ME.g) : null;
+  const c = g && LESSON.cards && !FREEZE.on && LESSON.at > lessonSeen() ? LESSON.cards[g.id] : null;
+  if (!c) { el.hidden = true; el.dataset.at = ""; return; }
+  if (el.dataset.at === String(LESSON.at)) return;
+  el.dataset.at = String(LESSON.at); el.innerHTML = lessonCardHTML(g, c); el.hidden = false;
+}
+$("#lcard").addEventListener("click", e => { if (e.target.closest("[data-lcclose]")) { lsSet("mohimmat-lesson-seen", LESSON.at); lessonSync(); } });
+// م١٢: على الجوال الصغير ننزل إلى ما يُضغط مباشرة
+function smallScroll(sel) {
+  if (!studentSide() || innerWidth > 600 || innerHeight > 760) return;
+  setTimeout(() => { const el = document.querySelector(sel); if (el && el.offsetParent) el.scrollIntoView({ block: "start", behavior: reduceMotion() ? "auto" : "smooth" }); }, 450);
+}
+
 async function sheetGet(q) {
   const r = await fetch(SYNC + (SYNC.includes("?") ? "&" : "?") + q + "&t=" + Date.now(), { cache: "no-store" });
-  return r.json();
+  const d = await r.json(); sniffFreeze(d); return d;
 }
 async function sheetPost(body) {
   const ctl = typeof AbortController === "function" ? new AbortController() : null;
   const timer = ctl ? setTimeout(() => ctl.abort(), 25000) : 0;
   try {
     const r = await fetch(SYNC, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined });
-    return await r.json();
+    const d = await r.json(); sniffFreeze(d); return d;
   } finally { clearTimeout(timer); }
 }
 // البيانات العامة من السكربت (للطلاب والمعلّم): الأسعار، الملخّص، القواعد، الحصاد
@@ -2993,6 +3162,8 @@ function gotPublic(d) {
   if (d.recipes && typeof d.recipes === "object") RECIPES = d.recipes;
   if (d.fees && typeof d.fees === "object") FEES = d.fees;
   if (d.dig && typeof d.dig === "object") { DIGPUB = d.dig; dgWellCheck(); }
+  if (d.lesson && typeof d.lesson === "object") LESSON = d.lesson;
+  if (Array.isArray(d.log)) TLOG = d.log;
   if (d.matVal && typeof d.matVal === "object") MATVAL = d.matVal;
   if (d.eco && typeof d.eco === "object") ECO = d.eco;
   if (d.quiz && typeof d.quiz === "object") QZ = d.quiz;
@@ -3020,7 +3191,7 @@ let lastSig = "";
 const harvestSig = h => { if (!h) return null; const L = h.live; return [h.done, h.calm, h.lit, L && [L.act, L.start, L.running, L.yield, L.amounts, L.calm]]; };
 // ساعة النيزك تتغيّر في كل طلب، فلا تدخل في التوقيع (تُحدَّث في مكانها كل ثانية)
 const meteorSig = m => m ? [m.cur, Object.keys(m.acts || {}).map(a => { const A = m.acts[a]; return [a, A.phase, A.ranked, A.star, A.g]; })] : null;
-function changedSig(d) { const sig = JSON.stringify([d.public, d.bases, harvestSig(d.harvest), d.eco, d.ship, meteorSig(d.meteor), d.launches, d.quiz, d.dig, d.route]); if (sig === lastSig) return false; lastSig = sig; return true; }
+function changedSig(d) { const sig = JSON.stringify([d.public, d.bases, harvestSig(d.harvest), d.eco, d.ship, meteorSig(d.meteor), d.launches, d.quiz, d.dig, d.route, d.lesson && [d.lesson.start, d.lesson.at], d.log]); if (sig === lastSig) return false; lastSig = sig; return true; }
 async function pollPublic() {
   if (!SYNC) return;
   if (view === "meteor" && mtUnlocked) { if (Date.now() - mtNetAt >= 2500) await mtPoll(); return; }   // جهاز المجموعة يسأل برمزه
@@ -3481,7 +3652,7 @@ async function dgSend() {
   if (mine) dgGot(d, true, seq);
   else {
     if (d.eco && ECO) ECO[h0.g] = d.eco;
-    if (!d.ok) { if (["stale", "closed", "paused", "code", "wait", "locked", "group", "token"].includes(d.error)) dgDrop(h0.g, d.dig && d.error === "stale" ? d.dig.depth : null); }
+    if (!d.ok) { if (["stale", "closed", "paused", "freeze", "code", "wait", "locked", "group", "token"].includes(d.error)) dgDrop(h0.g, d.dig && d.error === "stale" ? d.dig.depth : null); }
     else if (d.dig) dgDrop(h0.g, d.dig.depth);
   }
   if (dgQ.length) dgQueue(d.more > 0 ? 900 : !dgQ.length || !DG || dgLive(DG) ? 1800 : 0);
@@ -3510,7 +3681,7 @@ function dgGot(d, fromHit, seq) {
   if (d.dig) { DGS = d.dig; dgGoldEnd = (+d.dig.goldMs || 0) > 0 ? Date.now() + (+d.dig.goldMs) : 0; }
   dgErr = d.ok ? "" : d.error || "";
   if (dgErr !== "net") dgNet = fromHit && d.ok && d.more > 0 ? "fast" : "";
-  if (["stale", "closed", "paused", "cap"].includes(dgErr)) dgDrop(dgGroup);
+  if (["stale", "closed", "paused", "freeze", "cap"].includes(dgErr)) dgDrop(dgGroup);
   if (d.dig) dgLampEnd = (+d.dig.lampMs || 0) > 0 ? Date.now() + (+d.dig.lampMs) : 0;
   if (DGS) dgDrop(dgGroup, DGS.depth);   // ضربات طبقة انتهت: لا معنى لها
   dgRebuild();
@@ -3664,11 +3835,13 @@ function show(v) {
   if (v !== "dig" && view === "dig") { dgSend(); DG = null; DGS = null; dgErr = ""; dgNet = ""; dgSig = ""; if (studentSide()) dgGroup = null; }
   view = v;
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.view === v));
-  ["map", "play", "hq", "ws", "eval", "report", "meteor", "quiz", "dig"].forEach(x => setHidden("#view-" + x, x !== v));
+  ["map", "play", "now", "hq", "ws", "eval", "report", "meteor", "quiz", "dig"].forEach(x => setHidden("#view-" + x, x !== v));
   if (v !== "play") { const f = $("#playFrame"); if (f.getAttribute("src")) f.removeAttribute("src"); }
   (RENDER[v] || (() => {}))();
   hvLast = hvSig();
   window.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
+  freezeSync();
+  if (v === "dig") smallScroll(".dg-wallbox"); else if (v === "meteor") smallScroll("#mtArena");
 }
 // يرجع false إن لم يُعَد الرسم (اللعبة مفتوحة، أو المستعمل يكتب في خانة)
 function rerender() {
@@ -3687,14 +3860,14 @@ function applyRole() {
   $("#kicker").textContent = st ? `رحلة الفصل – ${cnt(N_ACT, "planet")}` : `لوحة المعلّم – ${cnt(CONFIG.groups.length, "grp")}، ${cnt(N_ACT, "planet")}`;
   if (!st && typeof closeHvDone === "function") closeHvDone();   // نافذة «اكتمل الحصاد» للطلاب وحدهم
   if (HOOK.applyRole) HOOK.applyRole(st);
-  const okViews = st ? ["map", "play", "ws", "meteor", "quiz", "dig"] : ["hq", "ws", "eval", "report", "play", "meteor", "quiz", "dig"];
+  const okViews = st ? ["map", "play", "ws", "meteor", "quiz", "dig"] : ["now", "hq", "ws", "eval", "report", "play", "meteor", "quiz", "dig"];
   if (!okViews.includes(view)) show(st ? "map" : "hq");
 }
 
 /* ===================== القاعدة الفضائية (رسم) ===================== */
 function baseSVG(g, built, opts = {}) {
   const has = id => built.includes(id), c = g.color, p = "b" + (uid++), fresh = opts.fresh;
-  const cls = id => `mod${fresh === id ? " new" : ""}`;
+  const cls = id => `mod${fresh === id ? " new" : ""}${opts.mini ? "" : `" data-mod="${id}" tabindex="0" role="button" aria-label="${esc((MODULES.find(m => m.id === id) || {}).name || id)}`}`;
   const ghost = !opts.mini ? MODULES.filter(m => !has(m.id)).map(m => GHOST[m.id] || "").join("") : "";
   let stars = ""; for (let k = 0; k < (opts.mini ? 18 : 40); k++) stars += `<circle cx="${(k * 97) % 800}" cy="${(k * 53) % 250}" r="${k % 5 ? 1 : 1.8}" fill="#fff" opacity="${.3 + (k % 4) * .15}"/>`;
   // أثناء الحصاد تصعد بلّورات من قمّة كل وحدة مبنيّة نحو الخزنة، وتومض الوحدة حين تخرج منها البلّورة.
@@ -3726,8 +3899,8 @@ function baseSVG(g, built, opts = {}) {
   <path d="M0 352 Q400 318 800 352 V420 H0Z" fill="url(#${p}gr)"/>
   <ellipse cx="160" cy="380" rx="34" ry="7" fill="#1c1f30" opacity=".7"/><ellipse cx="620" cy="392" rx="46" ry="8" fill="#1c1f30" opacity=".7"/><ellipse cx="420" cy="402" rx="22" ry="5" fill="#1c1f30" opacity=".7"/>
   ${ghost}
-  ${has("radar") ? `<g class="${cls("radar")}"><path d="M44 348V200M30 348l14-40 14 40" stroke="#c9d1e6" stroke-width="4" fill="none"/><path d="M14 176 A34 34 0 0 0 76 206Z" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2.5"/><path d="M45 191 L66 168" stroke="#7a84a6" stroke-width="3"/><circle cx="68" cy="165" r="5" fill="${c}"/><path class="beam" d="M68 165 L120 110 M68 165 L130 140" stroke="${c}" stroke-width="2" opacity=".5" fill="none" stroke-dasharray="4 6"/></g>` : ""}
-  ${has("solar") ? `<g class="${cls("solar")}"><path d="M95 346v-36M155 346v-36" stroke="#8a93b2" stroke-width="4"/><path d="M70 312 L120 296 L120 278 L70 294Z M130 312 L180 296 L180 278 L130 294Z" fill="#1f4fa8" stroke="#9ec6ff" stroke-width="2"/><path d="M78 302l34-11M138 302l34-11M95 289v20M155 289v20" stroke="#9ec6ff" stroke-width="1.2" opacity=".7"/><circle class="blink" cx="125" cy="342" r="3" fill="${c}"/></g>` : ""}
+  ${has("radar") ? `<g class="${cls("radar")}"><path d="M44 348V200M30 348l14-40 14 40" stroke="#c9d1e6" stroke-width="4" fill="none"/><g class="lv-dish"><path d="M14 176 A34 34 0 0 0 76 206Z" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2.5"/><path d="M45 191 L66 168" stroke="#7a84a6" stroke-width="3"/><circle cx="68" cy="165" r="5" fill="${c}"/></g><path class="beam" d="M68 165 L120 110 M68 165 L130 140" stroke="${c}" stroke-width="2" opacity=".5" fill="none" stroke-dasharray="4 6"/></g>` : ""}
+  ${has("solar") ? `<g class="${cls("solar")}"><path d="M95 346v-36M155 346v-36" stroke="#8a93b2" stroke-width="4"/><path d="M70 312 L120 296 L120 278 L70 294Z M130 312 L180 296 L180 278 L130 294Z" fill="#1f4fa8" stroke="#9ec6ff" stroke-width="2"/><path d="M78 302l34-11M138 302l34-11M95 289v20M155 289v20" stroke="#9ec6ff" stroke-width="1.2" opacity=".7"/><circle class="blink" cx="125" cy="342" r="3" fill="${c}"/><path class="lv-glint" d="M92 303l12-16M152 303l12-16" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0"/></g>` : ""}
   ${has("tank") ? `<g class="${cls("tank")}"><rect x="196" y="272" width="46" height="76" rx="22" fill="#dfe4ef" stroke="#7a84a6" stroke-width="2"/><rect x="196" y="300" width="46" height="10" fill="${c}"/><rect x="204" y="282" width="6" height="52" rx="3" fill="#fff" opacity=".6"/><path d="M219 272v-10" stroke="#7a84a6" stroke-width="3"/></g>` : ""}
   ${has("tower") ? `<g class="${cls("tower")}"><path d="M256 348V160M292 348V160" stroke="#c9d1e6" stroke-width="4"/><path d="M256 340l36-24M292 340l-36-24M256 310l36-24M292 310l-36-24M256 280l36-24M292 280l-36-24M256 250l36-24M292 250l-36-24M256 220l36-24M292 220l-36-24M256 190l36-24M292 190l-36-24" stroke="#8a93b2" stroke-width="2"/><path d="M292 230 H376" stroke="#8a93b2" stroke-width="3"/><rect x="368" y="226" width="10" height="8" fill="#8a93b2"/></g>` : ""}
   ${has("pad") ? `<g class="${cls("pad")}"><ellipse cx="400" cy="350" rx="118" ry="15" fill="#2f3550"/><ellipse cx="400" cy="346" rx="108" ry="11" fill="#59627a"/><path d="M322 346h156" stroke="${c}" stroke-width="3" stroke-dasharray="12 8"/><circle class="blink" cx="300" cy="348" r="4" fill="${c}"/><circle class="blink" cx="500" cy="348" r="4" fill="${c}" style="animation-delay:-.7s"/></g>` : ""}
@@ -3735,7 +3908,7 @@ function baseSVG(g, built, opts = {}) {
   ${has("rocket") ? `<g class="${cls("rocket")}"><path d="M378 192 Q400 120 422 192Z" fill="${c}" stroke="#5b6390" stroke-width="2.5"/><path d="M384 340 h32 l-4 14 h-24Z" fill="#5b6390"/><path class="flame" d="M390 356 Q400 384 410 356Z" fill="#ffb22e" opacity=".85"/><path d="M372 330 h56" stroke="#7fe06a" stroke-width="4"/><text x="400" y="110" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="18" fill="${c}">إلى الأرض</text></g>` : ""}
   ${has("antenna") ? `<g class="${cls("antenna")}"><path d="M506 348V236" stroke="#c9d1e6" stroke-width="4"/><path d="M494 348l12-30 12 30" fill="none" stroke="#8a93b2" stroke-width="3"/><path d="M482 222 A28 28 0 0 0 530 250" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2"/><path d="M506 236l14-16" stroke="#7a84a6" stroke-width="2"/><circle class="blink" cx="521" cy="219" r="4" fill="${c}"/><path class="beam" d="M528 210q14-8 24 0M532 200q20-12 34 0" stroke="${c}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>` : ""}
   ${has("lab") ? `<g class="${cls("lab")}"><path d="M472 336h70" stroke="#8a93b2" stroke-width="8"/><rect x="540" y="296" width="100" height="52" rx="10" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2"/><rect x="540" y="296" width="100" height="10" rx="5" fill="${c}"/><path d="M556 316h16v16h-16zM584 316h16v16h-16z" fill="#2a3150"/><path d="M620 296l8-22 8 22z M612 296l6-14 6 14z" fill="#8fe9ff" stroke="#4cc3e8" stroke-width="1.5"/><circle class="blink" cx="628" cy="330" r="3" fill="${c}"/></g>` : ""}
-  ${has("fuel") ? `<g class="${cls("fuel")}"><rect x="660" y="300" width="90" height="48" rx="6" fill="#dfe4ef" stroke="#7a84a6" stroke-width="2"/><rect x="668" y="252" width="22" height="50" rx="11" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2"/><rect x="716" y="262" width="22" height="40" rx="11" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2"/><text x="679" y="282" text-anchor="middle" font-family="Readex Pro,sans-serif" font-size="12" font-weight="700" fill="#2f7fd6">H</text><text x="727" y="288" text-anchor="middle" font-family="Readex Pro,sans-serif" font-size="12" font-weight="700" fill="#d64f4f">O</text><path d="M660 330 H560" stroke="#8a93b2" stroke-width="5"/><rect x="672" y="318" width="66" height="8" rx="4" fill="${c}"/></g>` : ""}
+  ${has("fuel") ? `<g class="${cls("fuel")}"><rect x="660" y="300" width="90" height="48" rx="6" fill="#dfe4ef" stroke="#7a84a6" stroke-width="2"/><rect x="668" y="252" width="22" height="50" rx="11" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2"/><rect x="716" y="262" width="22" height="40" rx="11" fill="#e8ecf6" stroke="#7a84a6" stroke-width="2"/><text x="679" y="282" text-anchor="middle" font-family="Readex Pro,sans-serif" font-size="12" font-weight="700" fill="#2f7fd6">H</text><text x="727" y="288" text-anchor="middle" font-family="Readex Pro,sans-serif" font-size="12" font-weight="700" fill="#d64f4f">O</text><path d="M660 330 H560" stroke="#8a93b2" stroke-width="5"/><rect x="672" y="318" width="66" height="8" rx="4" fill="${c}"/>${[0, 1, 2].map(k => `<circle class="lv-bub" cx="${679 + k * 24}" cy="296" r="${3 - k % 2}" fill="#bfe6ff" opacity="0" style="animation-delay:${-k * .85}s"/>`).join("")}</g>` : ""}
 
   ${rise}${streak}
   ${built.length === MODULES.length ? `<g><text x="560" y="44" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="28" fill="${c}">${opts.launched ? "انطلقتم إلى الأرض!" : "الصاروخ جاهز: املؤوه بالوقود!"}</text></g>` : ""}
@@ -4190,6 +4363,7 @@ function renderWS() {
   if (running) $("#wsLive").textContent = `+${ar(plan.live)} قيد الحصاد`;
   $("#wsScene").innerHTML = baseSVG(g, b.built, { fresh, harvest: running && hv.yld > 0, yld: hv ? hv.yld : 0, streak: calmStreak(g.id), launched: !!LAUNCH[g.id] });
   $("#wsScene").dataset.hvscene = g.id;
+  if ($("#wsInfo").dataset.g !== g.id) { $("#wsInfo").hidden = true; $("#wsInfo").dataset.g = g.id; }
   $("#wsScene").classList.toggle("paused", !!(running && hv.paused));
   $("#wsTitleChip").innerHTML = esc(titleOf(s.built)) + (calmStreak(g.id) >= 2 ? ` · سلسلة الهدوء ${ar(calmStreak(g.id))}` : "");
   if (document.activeElement !== $("#baseName")) $("#baseName").value = b.name;
@@ -4535,6 +4709,15 @@ function sfxLaunch() {
 }
 
 /* ---------- ما ينقص الوحدة التالية (الشراء من المتجر مادةً مادة) ---------- */
+function wsModInfo(id) {
+  const m = MODULES.find(x => x.id === id), el = $("#wsInfo"); if (!m || !el) return;
+  const yld = m.yield || m.yld || 0;
+  el.innerHTML = `<p><b>${esc(m.name)}</b>${yld ? ` · محصولها ${ar(yld)} في الحصاد` : ""}${m.fact ? `<br>${esc(m.fact)}` : ""}</p><button class="btn" type="button" data-wsx aria-label="إغلاق">✕</button>`;
+  el.hidden = false;
+}
+$("#wsScene").addEventListener("click", e => { const g = e.target.closest("[data-mod]"); if (g) wsModInfo(g.dataset.mod); });
+$("#wsScene").addEventListener("keydown", e => { const g = (e.key === "Enter" || e.key === " ") && e.target.closest("[data-mod]"); if (g) { e.preventDefault(); wsModInfo(g.dataset.mod); } });
+$("#wsInfo").addEventListener("click", e => { if (e.target.closest("[data-wsx]")) $("#wsInfo").hidden = true; });
 function missingOf(gid, need) { const inv = invOf(gid), out = {}; MAT_KEYS.forEach(k => { const m = ((need || {})[k] || 0) - (inv[k] || 0); if (m > 0) out[k] = m; }); return out; }
 
 /* ---------- لحظة البناء: الوحدة تنزل، وغبار ووميض واهتزاز ---------- */
@@ -5059,7 +5242,7 @@ async function mtPost(body, okMsg) {
   try { d = await sheetPost(mtAuth(Object.assign({ group: mtGroup }, body))); setConn(true); } catch (e) { setConn(false); }
   mtGot(d);
   if (d && d.ok) { if (okMsg) toast(okMsg); return true; }
-  if (d && d.error !== "code") toast({ mats: "المواد في مخزنكم لا تكفي", max: "سلاحكم في أعلى مستوى", weapon: "مدفعكم لا يؤثّر في اللبّ: طوّروا السلاح أولًا (٤ صخر و٦ حديد-نيكل)", tank: "الخزّان ممتلئ", crystals: "الكريستالات لا تكفي", paused: "السباق متوقّف الآن", ended: "انتهى السباق", star: "فاتكم الشهاب هذه المرة", offer: "اختيرت الترقية من جهاز آخر", broken: "كسرتم نيزككم" }[d.error] || "لم يُنفَّذ الطلب");
+  if (d && d.error !== "code") toast({ mats: "المواد في مخزنكم لا تكفي", max: "سلاحكم في أعلى مستوى", weapon: "مدفعكم لا يؤثّر في اللبّ: طوّروا السلاح أولًا (٤ صخر و٦ حديد-نيكل)", tank: "الخزّان ممتلئ", crystals: "الكريستالات لا تكفي", paused: "السباق متوقّف الآن", freeze: "الأجهزة موقوفة الآن", ended: "انتهى السباق", star: "فاتكم الشهاب هذه المرة", offer: "اختيرت الترقية من جهاز آخر", broken: "كسرتم نيزككم" }[d.error] || "لم يُنفَّذ الطلب");
   else if (!d) toast("تعذّر الاتصال. حاولوا مرة أخرى.");
   return false;
 }
@@ -5123,7 +5306,9 @@ const qzKey = () => QZ ? QZ.id + ":" + QZ.i : "";
 function qzMine() { return (ssGet("qzAns") || {})[qzKey()] || null; }
 function qzSaveMine(a) { const o = {}; o[qzKey()] = { a: a, g: qzGroup }; ssSet("qzAns", o); }
 const qzOpen = () => !!(QZ && QZ.phase === "q" && QZ.q && !QZ.q.closed);
-const qzLeft = () => QZ ? Math.max(0, QZ.until - snow()) : 0;
+// م٨: مع «إيقاف الأجهزة» يقف وقت السؤال والدور حيث هو
+const tnow = () => FREEZE.on && FREEZE.at ? Math.min(snow(), FREEZE.at) : snow();
+const qzLeft = () => QZ ? Math.max(0, QZ.until - tnow()) : 0;
 const grpChip = (gid, on) => { const g = grpById(gid); return g ? `<span class="qz-chip ${on ? "on" : ""}" style="--g:${g.color}"><span class="emb">${embSVG(embOf(g))}</span>${esc(g.name)}</span>` : ""; };
 function qzRanking() {
   const T = (QZ && QZ.totals) || {}, J = (QZ && QZ.joined) || [], C = qzMode() === "four" && QZ.c4 ? QZ.c4 : null;
@@ -5199,7 +5384,7 @@ let qzC4Last = "", qzC4Seen = null, qzTickAt = 0, qzDropBusy = false;
 function qzC4Turn() {
   const t = QZ && QZ.c4 && QZ.c4.turn;
   if (!t || t.k >= t.order.length || t.i !== QZ.i) return null;
-  const now = snow();
+  const now = tnow();
   return { g: t.order[t.k], k: t.k, order: t.order, ready: now >= t.starts, left: Math.max(0, t.ends - now), starts: t.starts };
 }
 const qzC4Mine = () => { const t = qzC4Turn(); return !!(t && t.ready && t.left > 0 && !qzScreen() && t.g === qzGroup); };
@@ -5261,7 +5446,7 @@ async function qzDrop(col) {
 // دور انتهى وقته: أي جهاز يطلب من السكربت إكماله (مرة كل ثانيتين على الأكثر)
 async function qzC4Tick() {
   const t = QZ && QZ.c4 && QZ.c4.turn;
-  if (!SYNC || view !== "quiz" || qzMode() !== "four" || !t || t.k >= t.order.length || snow() < t.ends + 300 || Date.now() - qzTickAt < 2000) return;
+  if (!SYNC || view !== "quiz" || qzMode() !== "four" || FREEZE.on || !t || t.k >= t.order.length || snow() < t.ends + 300 || Date.now() - qzTickAt < 2000) return;
   qzTickAt = Date.now();
   try { const d = await sheetPost({ type: "qtick" }); setConn(true); if (canWrite && token && !preview && typeof pollTeacher === "function") { await pollTeacher(); renderQZ(); } else qzGot(d); } catch (e) { setConn(false); }
 }
@@ -5368,6 +5553,10 @@ function renderQZ(force) {
   game.innerHTML = qzGameHTML();
   qzOrbitAnimate();
   if (g && QZ && QZ.phase !== "off" && !(QZ.joined || []).includes(g.id)) qzJoin();
+  const qk = g && QZ && QZ.q && !QZ.q.closed ? QZ.id + ":" + QZ.q.i : "";
+  if (qk && qk !== qzScrolled) { qzScrolled = qk; smallScroll("#qzGame .qz-top"); }
+  const ck = g && qzC4Mine() ? QZ.id + ":" + QZ.i : "";
+  if (ck && ck !== qzC4Scrolled) { qzC4Scrolled = ck; smallScroll("#qzGame .qz-c4"); }
 }
 function qzAuth(body) { if (canWrite && token && !preview) body.token = token; else body.code = qzCode; body.group = qzGroup; return body; }
 async function qzJoin() {
@@ -5377,7 +5566,7 @@ async function qzJoin() {
   qzJoining = false;
 }
 // صوت النتيجة: مرة واحدة لكل سؤال، حين يُكشف صواب إجابة مجموعتي أو خطؤها
-let qzSfxSeen = "";
+let qzSfxSeen = "", qzScrolled = "", qzC4Scrolled = "";
 function qzSfxResult() {
   if (!QZ || !QZ.q || !QZ.q.closed || !qzGroup || qzScreen() || view !== "quiz") return;
   const p = (QZ.q.pts || {})[qzGroup], k = qzKey();
@@ -5445,7 +5634,7 @@ async function qzmLoad() {
   qzmRender(); qzmSync();
 }
 function qzmPref() { try { localStorage.setItem("qzmPref", JSON.stringify({ on: QZM.on, vol: QZM.vol })); } catch (e) {} }
-function qzmPlaying() { return view === "quiz" && qzScreen() && QZM.on && qzOpen() && qzLeft() > 0; }
+function qzmPlaying() { return !FREEZE.on && view === "quiz" && qzScreen() && QZM.on && qzOpen() && qzLeft() > 0; }
 function qzmSync() {
   const a = QZM.a; if (!a || !QZM.url) return;
   a.volume = QZM.vol;
@@ -5493,6 +5682,7 @@ async function qzAnswer(a) {
   let d = null;
   try { d = await sheetPost(qzAuth({ type: "qans", i, a, ms })); setConn(true); } catch (e) { setConn(false); }
   qzBusy = false;
+  if (d && d.error === "freeze") { qzRetry({ i, a, ms, id: QZ.id, n: 0 }); return; }
   // م٥ (١٠ ديسمبر): انقطع الاتصال؟ تبقى الإجابة محفوظة على الجهاز وتُعاد بوقتها الأصلي ما دام السؤال مفتوحًا
   if (!d) { toast("لم تُرسل الإجابة بعد… نحاول من جديد، ابقوا في الصفحة", null, 4000); qzRetry({ i, a, ms, id: QZ.id, n: 0 }); return; }
   if (!d.ok && d.error === "late") toast("انتهى وقت هذا السؤال");
@@ -5504,7 +5694,7 @@ function qzRetry(P) {
     if (!QZ || QZ.id !== P.id || QZ.i !== P.i || !qzOpen()) { if (ssGet("qzAns") != null) { ssSet("qzAns", null); toast("انتهى الوقت ولم تصل إجابتكم بسبب الاتصال. أخبروا المعلّم."); renderQZ(true); } return; }
     let d = null;
     try { d = await sheetPost(qzAuth({ type: "qans", i: P.i, a: P.a, ms: P.ms })); setConn(true); } catch (e) { setConn(false); }
-    if (!d) { P.n++; qzRetry(P); return; }
+    if (!d || d.error === "freeze") { P.n++; qzRetry(P); return; }
     if (d.ok || d.error === "done") toast("وصلت إجابتكم ✓");
     else if (d.error === "late") { ssSet("qzAns", null); toast("انتهى الوقت ولم تصل إجابتكم بسبب الاتصال. أخبروا المعلّم."); }
     qzGot(d); renderQZ(true);

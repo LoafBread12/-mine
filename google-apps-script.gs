@@ -129,7 +129,7 @@ function publicData_(who) {
   GIDS.forEach(g => { eco[g] = eco_(g, ms); });
   return { ok: true, public: read_("public") || null, bases: bases, harvest: publicHarvest_(),
     prices: COSTS, yields: YIELDS, order: ORDER, recipes: RECIPES, matVal: MAT_VAL, eco: eco,
-    meteor: publicMeteor_(ms, who || null), ship: !!(read_("ship") || {}).on, sfx: !!(read_("sfx") || {}).on, launches: launches_(), route: routeOpen_(), fees: FEES, dig: publicDig_(), fuelNeed: FUEL_NEED, fuelPerIce: FUEL_PER_ICE, quiz: publicQuiz_(who === "all" ? "all" : null), now: Date.now() };
+    meteor: publicMeteor_(ms, who || null), ship: !!(read_("ship") || {}).on, sfx: !!(read_("sfx") || {}).on, launches: launches_(), route: routeOpen_(), fees: FEES, dig: publicDig_(), fuelNeed: FUEL_NEED, fuelPerIce: FUEL_PER_ICE, quiz: publicQuiz_(who === "all" ? "all" : null), freeze: freeze_(), lesson: publicLesson_(), log: who === "all" ? publicLog_() : undefined, now: Date.now() };
 }
 
 function doPost(e) {
@@ -146,8 +146,12 @@ function doPost(e) {
   }
 }
 
+// م٨: أفعال الطلاب التي تُرفض وقت «إيقاف كل الأجهزة» (الدخول وقراءة الحال تبقى)
+const FREEZE_BLOCK = ["build", "style", "shop", "sell", "makeFuel", "launch", "mhit", "mfail", "mbuy", "mupg", "mstar", "mweapon", "mmission", "dhit", "dpick", "drefine", "dtun", "dcap", "qans", "qdrop"];
+
 function handle_(d) {
   const type = String(d.type || "");
+  if (FREEZE_BLOCK.indexOf(type) >= 0 && freeze_().on && !(d.token && checkToken_(d.token))) return { ok: false, error: "freeze", freeze: freeze_() };
 
   /* ---- المعلّم: الدخول بكلمة السر (في جسم الطلب، لا في الرابط) ---- */
   if (type === "login") return login_(d.pass);
@@ -244,31 +248,56 @@ function handle_(d) {
     return { ok: true, applied: applied, rev: st.rev, epoch: st.epoch, full: since === 0, changes: since_(st, since), reportOk: reportOk, now: Date.now() };
   }
 
-  if (type === "harvest") return harvestOp_(d);
-  if (type === "meteor") return meteorOp_(d);
+  if (type === "freeze") { setFreeze_(!!d.on, d.kind, d.place); return Object.assign(publicData_("all"), { ok: true }); }
+  if (type === "lesson") return lessonOp_(d);
+  if (type === "undo") return undo_(d);
+  if (type === "harvest") {   // ق٢٥: إيقاف حصاد مجموعة واستئنافه يُسجَّلان ليُتراجع عنهما
+    const op = String(d.op || ""), g = String(d.group || ""), before = harvestStore_().live;
+    const r = harvestOp_(d);
+    if (r.ok && (op === "pause" || op === "resume") && GROUP_CODES[g] && before) {
+      const list = (before.paused || {})[g] || [], after = ((harvestStore_().live || {}).paused || {})[g] || [];
+      if (JSON.stringify(list) !== JSON.stringify(after)) addLog_((op === "pause" ? "أُوقف حصاد " : "استؤنف حصاد ") + gName_(g), { k: "hv", g: g, start: before.start, list: list, after: after });
+    }
+    return r;
+  }
+  if (type === "meteor") {
+    const op = String(d.op || ""), g = String(d.group || ""), ms0 = meteorStore_();
+    const r = meteorOp_(d);
+    if (r.ok && op === "pause" && ms0.phase === "run") addLog_("أوقف سباق النيزك", { k: "meteor", phase: "run" });
+    if (r.ok && op === "resume" && ms0.phase === "pause") addLog_("استؤنف سباق النيزك", { k: "meteor", phase: "pause" });
+    if (r.ok && op === "disc") addLog_("شحنة انضباط لمجموعة " + gName_(g), { k: "disc", g: g });
+    if (r.ok && op === "loan") addLog_("قرض الكوكب لمجموعة " + gName_(g), { k: "loan", g: g });
+    if (r.ok && (op === "disc" || op === "loan" || op === "pause" || op === "resume")) r.log = publicLog_();
+    return r;
+  }
   if (type === "quiz") return quizOp_(d);
   if (type === "dig") {   // المعلّم: افتح الحفريات أو أغلقها
-    const D = digStore_();
+    const D = digStore_(), wasOpen = D.open;
     if (d.op === "open") { if (!D.open) D.sess++; D.open = true; } else if (d.op === "close") D.open = false;   // م٦ (أ): كل «افتح» حصة جديدة
     else if (d.op === "reset") { const g = String(d.group || ""); if (!GROUP_CODES[g]) return { ok: false, error: "group" }; digReset_(g); return Object.assign(publicData_("all"), { ok: true }); }
     else if (d.op === "pickreset") {   // المعلّم: يعيد معول مجموعة إلى «معول الصخر»، وتعود مواد الترقيات إلى مخزنها
       const g = String(d.group || ""); if (!GROUP_CODES[g]) return { ok: false, error: "group" };
-      const G = D.g[g]; G.pick = 1; ["rock", "iron", "ice"].forEach(k => { G.used[k] = 0; });
+      const G = D.g[g], was = { pick: G.pick, used: Object.assign({}, G.used) };
+      G.pick = 1; ["rock", "iron", "ice"].forEach(k => { G.used[k] = 0; });
       write_("dig", D);
+      if (was.pick > 1) addLog_("إعادة معول " + gName_(g), { k: "pick", g: g, pick: was.pick, used: was.used });
       return Object.assign(publicData_("all"), { ok: true });
     }
     else return { ok: false, error: "op" };
     write_("dig", D);
+    if (D.open !== wasOpen) addLog_(D.open ? "فُتحت الحفريات" : "أُغلقت الحفريات", { k: "dig", open: wasOpen });
     return Object.assign(publicData_("all"), { ok: true });
   }
-  if (type === "ship") { write_("ship", { on: !!d.on }); return Object.assign(publicData_("all"), { ok: true }); }
+  if (type === "ship") { const was = !!(read_("ship") || {}).on; write_("ship", { on: !!d.on }); if (was !== !!d.on) addLog_(d.on ? "فُعّلت سفينة الإمداد" : "أُوقفت سفينة الإمداد", { k: "ship", on: was }); return Object.assign(publicData_("all"), { ok: true }); }
   if (type === "sfx") { write_("sfx", { on: !!d.on }); return Object.assign(publicData_("all"), { ok: true }); }
   if (type === "crysAdj") {   // المعلّم: منحة كريستالات للتجربة (موجبة أو سالبة)، تُحفظ وحدها في «bonus»
     const g = String(d.group || "");
     if (!GROUP_CODES[g]) return { ok: false, error: "group" };
     const B = read_("bonus") || {}, n = Math.round(Number(d.n) || 0);
-    B[g] = Math.max(-999, Math.min(999, (Number(B[g]) || 0) + n));
+    const was = Number(B[g]) || 0;
+    B[g] = Math.max(-999, Math.min(999, was + n));
     write_("bonus", B);
+    if (B[g] !== was) addLog_((n > 0 ? "منحة +" : "سحب ") + (B[g] - was) + " كريستالة: " + gName_(g), { k: "crys", g: g, n: B[g] - was });
     return Object.assign(publicData_("all"), { ok: true });
   }
   if (type === "unlaunch") {   // المعلّم (للتجربة): يُلغى انطلاق مجموعة ويعود وقودها، فتنطلق مرة أخرى
@@ -276,40 +305,45 @@ function handle_(d) {
     if (!GROUP_CODES[g]) return { ok: false, error: "group" };
     const L = read_("launch") || {};
     if (!L[g]) return { ok: false, error: "none" };
+    const wasL = L[g];
     delete L[g];
     write_("launch", L);
-    const m = matStore_(g);
-    m.fuelUsed = Math.max(0, (m.fuelUsed || 0) - FUEL_NEED);
+    const m = matStore_(g), wasF = m.fuelUsed || 0;
+    m.fuelUsed = Math.max(0, wasF - FUEL_NEED);
     write_("mat:" + g, m);
+    addLog_("أُلغي انطلاق " + gName_(g), { k: "unlaunch", g: g, launch: wasL, fuelUsed: wasF });
     return Object.assign(publicData_("all"), { ok: true });
   }
   if (type === "baseRefund") {   // المعلّم: تُزال كل الوحدات، وتعود كل كريستالات المتجر والورشة والوقود. مواد النيزك وتصحيح المعلّم والسلاح تبقى
     const g = String(d.group || "");
     if (!GROUP_CODES[g]) return { ok: false, error: "group" };
-    const b = base_(g), m = matStore_(g);
+    const b = base_(g), m = matStore_(g), wasB = b.built.slice(), L = read_("launch") || {}, wasL = L[g] || null;
     b.built = [];
     write_("base:" + g, b);
     write_("mat:" + g, { v: 2, adj: m.adj });
-    const L = read_("launch") || {};
     if (L[g]) { delete L[g]; write_("launch", L); }
+    if (wasB.length) addLog_("استرداد وحدات " + gName_(g), { k: "refund", g: g, built: wasB, mat: m, launch: wasL, after: JSON.stringify(matStore_(g)) });
     return Object.assign(publicData_("all"), { ok: true });
   }
   if (type === "matAdj") {   // «تصحيح المخزن»: يضيف أو ينقص مواد مجموعة
     const g = String(d.group || "");
     if (!GROUP_CODES[g]) return { ok: false, error: "group" };
     const m = matStore_(g);
-    MATS.forEach(k => { const v = Math.round(Number((d.adj || {})[k]) || 0); if (v) m.adj[k] = Math.max(-200, Math.min(200, (m.adj[k] || 0) + v)); });
+    const delta = {};
+    MATS.forEach(k => { const v = Math.round(Number((d.adj || {})[k]) || 0); if (v) { const was = m.adj[k] || 0; m.adj[k] = Math.max(-200, Math.min(200, was + v)); delta[k] = m.adj[k] - was; } });
     write_("mat:" + g, m);
+    if (Object.keys(delta).length) addLog_("تصحيح مخزن " + gName_(g), { k: "mat", g: g, adj: delta });
     return Object.assign(publicData_("all"), { ok: true });
   }
 
   if (type === "baseSet") {
     const g = String(d.group || "");
     if (!GROUP_CODES[g]) return { ok: false, error: "group" };
-    const b = base_(g);
+    const b = base_(g), was = { built: b.built.slice(), name: b.name, emblem: b.emblem };
     if (Array.isArray(d.built)) b.built = legacy_({ v: d.v }, d.built).filter((x, i, a) => COSTS[x] != null && a.indexOf(x) === i);
     if (d.resetStyle) { b.name = ""; b.emblem = ""; }
     write_("base:" + g, b);
+    addLog_((d.resetStyle ? "إعادة اسم وشعار " : "تعديل وحدات ") + gName_(g), { k: "base", g: g, was: was, after: JSON.stringify([b.built, b.name, b.emblem]) });
     return { ok: true, base: b };
   }
 
@@ -324,6 +358,9 @@ function handle_(d) {
     write_("meteor", { cur: null, acts: {} });
     write_("ship", { on: false });
     write_("dig", { open: false, g: {} });
+    write_("freeze", { on: false });
+    write_("lesson", {});
+    write_("log", []);
     const Q = quizStore_();   // المسابقة: تبقى الأسئلة، وتُمسح الإجابات والنتائج
     write_("quiz", { qs: Q.qs, secs: Q.secs, rate: Q.rate, act: Q.act, run: { phase: "off", i: -1, shown: [] }, joined: {}, ans: {}, marks: {}, applied: null, banks: Q.banks, kept: {} });
     const p = read_("public") || {};
@@ -417,6 +454,7 @@ function c4Turn_(Q, now) {
 }
 // تُسقط الأدوار التي انتهى وقتها (أو كل الباقي إن all)، وتحفظ الدور. يرجع true إن تغيّر شيء
 function c4Advance_(Q, now, all) {
+  if (!all && freeze_().on) return false;
   const t = c4Turn_(Q, now);
   if (!t) return false;
   let ch = !Q.c4.t[t.i];
@@ -478,7 +516,8 @@ function quizStore_() {
 const qzJoined_ = Q => GIDS.filter(g => Q.joined[g]);
 // السؤال الحالي يُغلق إذا انتهى وقته، أو أجابت كل المجموعات الداخلة
 function qzClosed_(Q, i, now) {
-  const R = Q.run;
+  const R = Q.run, fz = read_("freeze");
+  if (fz && fz.on && fz.at) now = Math.min(now, fz.at);   // م٨: الوقت واقف ما دام الإيقاف الشامل
   if (R.phase !== "q" || i !== R.i) return true;
   if (now > R.until) return true;
   const j = qzJoined_(Q), A = Q.ans[i] || {};
@@ -533,7 +572,7 @@ function publicQuiz_(who) {
   if (all) { o.qs = Q.qs; o.ans = Q.ans; o.marks = Q.marks; o.results = qzResults_(Q, qzRankKey_(Q, o.totals)); o.kept = Q.kept; o.banks = Object.keys(Q.banks).map(n => ({ name: n, n: Q.banks[n].length })); }
   return o;
 }
-function qzReply_(who) { return { ok: true, quiz: publicQuiz_(who), now: Date.now() }; }
+function qzReply_(who) { return { ok: true, quiz: publicQuiz_(who), freeze: freeze_(), now: Date.now() }; }
 
 // الطلاب: دخول المسابقة، والإجابة
 function quizPlay_(type, g, d) {
@@ -598,6 +637,7 @@ function quizOp_(d) {
     if (act === "del") { delete Q.banks[name]; return save(); }
     return { ok: false, error: "bad" };
   }
+  if ((op === "open" || op === "show" || op === "stop" || op === "end") && freeze_().on) return { ok: false, error: "freeze" };
   if (op === "open") {   // مسابقة جديدة: تُمسح الإجابات السابقة، وتبقى الأسئلة
     if (!Q.qs.length) return { ok: false, error: "empty" };
     if (d.mode != null && QZ_MODES.indexOf(d.mode) >= 0) Q.mode = d.mode;
@@ -1256,7 +1296,7 @@ function meteorOp_(d) {
   MWHO = "all";
   const ms = meteorStore_(), now = Date.now(), op = String(d.op || "");
   if (op === "pause") { if (ms.phase === "run") { ms.acc += now - ms.since; ms.phase = "pause"; } }
-  else if (op === "resume") { if (ms.phase === "pause") { ms.phase = "run"; ms.since = now; } }
+  else if (op === "resume") { if (freeze_().on) return { ok: false, error: "freeze" }; if (ms.phase === "pause") { ms.phase = "run"; ms.since = now; } }
   else if (op === "star") { if (ms.phase !== "run") return { ok: false, error: "notrunning" }; ms.star = { id: (ms.star ? ms.star.id : 0) + 1, at: now }; }
   else if (op === "disc" || op === "loan") {
     const g = String(d.group || "");
@@ -1369,7 +1409,7 @@ function publicDig_(D, ms) {
   let sum = 0;
   GIDS.forEach(g => { depth[g] = D.g[g].depth; sum += D.g[g].depth; }); sum += D.wbonus;
   const lim = {}; GIDS.forEach(g => { const G = D.g[g]; lim[g] = G.sess === D.sess ? Math.round(G.sv * 10) / 10 : 0; });
-  return { open: D.open, paused: ms.phase === "pause", depth: depth, well: { sum: sum, st: D.wst, step: WELL_STEP, at: D.wat }, cap: DIG_SESSION_CAP, today: lim };
+  return { open: D.open, paused: ms.phase === "pause", depth: depth, well: { sum: sum, st: D.wst, step: WELL_STEP, at: D.wat }, cap: DIG_SESSION_CAP, today: lim, fz: freeze_() };
 }
 // بئر الفصل: كل WELL_STEP متر من مجموع الأعماق مرحلة، ومع كل مرحلة كبسولة هدية لكل مجموعة (لا تتكرّر إن نقص المجموع ثم عاد)
 function digWell_(D, now) {
@@ -1533,6 +1573,127 @@ function digReset_(g) {
   N.gift = G.gift; N.giftN = G.giftN; N.capN = G.capN;   // كبسولات الهدية من «بئر الفصل» تبقى
   D.g[g] = N;
   write_("dig", D);
+}
+
+/* ---------------- م٨: «إيقاف كل الأجهزة» ---------------- */
+// ستار هادئ على شاشات الطلاب (المعلّم يتكلّم، أو وقت الصلاة ومكانها). يوقف سباق النيزك والحفر، ويقف وقت سؤال المسابقة وأدوار «أربعة في صفّ»
+function freeze_() { const f = read_("freeze") || {}; return { on: !!f.on, kind: f.kind === "prayer" ? "prayer" : "talk", place: cleanName_(f.place || ""), at: Number(f.at) || 0, lesson: Number((read_("lesson") || {}).at) || 0 }; }
+function setFreeze_(on, kind, place) {
+  const f = read_("freeze") || {}, now = Date.now();
+  kind = kind === "prayer" ? "prayer" : "talk";
+  if (on) {
+    if (f.on) { f.kind = kind; f.place = cleanName_(place || ""); write_("freeze", f); return; }
+    const o = { on: true, kind: kind, place: cleanName_(place || ""), at: now };
+    const Q = quizStore_(), R = Q.run;
+    if (R.phase === "q" && !qzClosed_(Q, R.i, now)) o.q = R.i;
+    const t = c4Turn_(Q, now);
+    if (t && t.k < t.order.length) { c4Advance_(Q, now, false); const u = c4Turn_(Q, now); if (u && u.k < u.order.length) { Q.c4.t[u.i] = { order: u.order, k: u.k, at: u.at }; o.c4 = u.i; write_("quiz", Q); } }
+    const ms = meteorStore_();
+    if (ms.phase === "run") { ms.acc += now - ms.since; ms.phase = "pause"; write_("meteor", ms); o.meteor = true; }
+    write_("freeze", o);
+    return;
+  }
+  if (!f.on) return;
+  const dt = now - (Number(f.at) || now);
+  write_("freeze", { on: false });
+  const Q = quizStore_(), R = Q.run;
+  let ch = false;
+  if (f.q != null && R.phase === "q" && R.i === f.q) { Q.run.at += dt; Q.run.until += dt; ch = true; }
+  if (f.c4 != null && Q.c4.t[f.c4]) { Q.c4.t[f.c4].at += dt; ch = true; }
+  if (ch) write_("quiz", Q);
+  const ms = meteorStore_();
+  if (f.meteor && ms.phase === "pause") { ms.phase = "run"; ms.since = now; write_("meteor", ms); }
+}
+
+/* ---------------- ق١٩: «ختام الحصّة» وبطاقة كل مجموعة ---------------- */
+const LESSON_SHOW = 3 * 3600 * 1000;   // تبقى البطاقة ظاهرة للطلاب ٣ ساعات
+function lessonSnap_() {
+  const D = digStore_(), ms = meteorStore_(), pub = read_("public") || {}, hv = harvestTotals_(), out = {};
+  GIDS.forEach(g => {
+    const e = eco_(g, ms);
+    out[g] = { depth: D.g[g].depth, caps: D.g[g].capN, built: base_(g).built.slice(), met: ms.g[g].done,
+      crys: (Number((pub.earned || {})[g]) || 0) + (hv[g] || 0) + e.quiz + e.bonus };
+  });
+  return out;
+}
+function lessonCards_(from, to) {
+  const out = {};
+  GIDS.forEach(g => {
+    const a = from[g] || {}, b = to[g];
+    out[g] = { depth: Math.max(0, b.depth - (a.depth || 0)), caps: Math.max(0, b.caps - (a.caps || 0)), met: Math.max(0, b.met - (a.met || 0)),
+      built: b.built.filter(u => (a.built || []).indexOf(u) < 0), crys: Math.max(0, b.crys - (a.crys || 0)) };
+  });
+  return out;
+}
+function publicLesson_() {
+  const L = read_("lesson") || {};
+  return { start: Number(L.start) || 0, at: Number(L.at) || 0, cards: L.cards && Date.now() - L.at < LESSON_SHOW ? L.cards : null };
+}
+function lessonOp_(d) {
+  const op = String(d.op || ""), now = Date.now(), L = read_("lesson") || {};
+  if (op === "start") { write_("lesson", { start: now, base: lessonSnap_() }); return Object.assign(publicData_("all"), { ok: true }); }
+  if (op !== "end") return { ok: false, error: "op" };
+  setFreeze_(false);
+  const h = harvestStore_().live;
+  if (h && h.running) harvestOp_({ op: "stop" });
+  const D = digStore_(); if (D.open) { D.open = false; write_("dig", D); }
+  const R = quizStore_().run;
+  if (R.phase === "q" || R.phase === "lobby") quizOp_({ op: "end" });
+  const ms = meteorStore_(); if (ms.phase === "run") { ms.acc += now - ms.since; ms.phase = "pause"; write_("meteor", ms); }
+  const snap = lessonSnap_();
+  write_("lesson", { start: 0, at: now, base: snap, cards: L.base ? lessonCards_(L.base, snap) : null });
+  return Object.assign(publicData_("all"), { ok: true });
+}
+
+/* ---------------- ق٢٥: سجلّ أفعال المعلّم مع «تراجع» ---------------- */
+const LOG_MAX = 20;
+const GNAMES = { g1: "الشهاب", g2: "المجرّة", g3: "النيزك", g4: "السديم" };
+const gName_ = g => GNAMES[g] || g;
+function addLog_(text, undo) {
+  const L = read_("log") || [];
+  L.unshift({ id: newId_().slice(0, 8), at: Date.now(), text: text, u: undo });
+  write_("log", L.slice(0, LOG_MAX));
+}
+function publicLog_() { return (read_("log") || []).map(x => ({ id: x.id, at: x.at, text: x.text, done: !!x.done })); }
+function undo_(d) {
+  const L = read_("log") || [], x = L.filter(e => e.id === d.id)[0];
+  if (!x || x.done) return { ok: false, error: "gone" };
+  const u = x.u || {}, g = u.g, changed = { ok: false, error: "changed" };
+  if (u.k === "crys") { const B = read_("bonus") || {}; B[g] = (Number(B[g]) || 0) - u.n; write_("bonus", B); }
+  else if (u.k === "mat") { const m = matStore_(g); Object.keys(u.adj).forEach(k => { m.adj[k] = (m.adj[k] || 0) - u.adj[k]; }); write_("mat:" + g, m); }
+  else if (u.k === "meteor") {
+    const ms = meteorStore_(), now = Date.now();
+    if (u.phase === "run") { if (freeze_().on) return { ok: false, error: "freeze" }; if (ms.phase === "pause") { ms.phase = "run"; ms.since = now; } }
+    else if (ms.phase === "run") { ms.acc += now - ms.since; ms.phase = "pause"; }
+    write_("meteor", ms);
+  } else if (u.k === "disc") { const ms = meteorStore_(); if (ms.g[g].cur.disc < 1) return changed; ms.g[g].cur.disc--; write_("meteor", ms); }
+  else if (u.k === "loan") { const ms = meteorStore_(); if (!ms.g[g].loans.length) return changed; ms.g[g].loans.pop(); write_("meteor", ms); }
+  else if (u.k === "pick") {
+    const D = digStore_(), G = D.g[g], inv = eco_(g, meteorStore_()).inv;
+    if (G.pick !== 1 || Object.keys(u.used).some(k => (inv[k] || 0) < u.used[k] - (G.used[k] || 0))) return changed;
+    G.pick = u.pick; G.used = u.used; write_("dig", D);
+  } else if (u.k === "dig") { const D = digStore_(); D.open = !!u.open; write_("dig", D); }
+  else if (u.k === "ship") write_("ship", { on: !!u.on });
+  else if (u.k === "hv") {
+    const h = harvestStore_(), H = h.live;
+    if (!H || !H.running || H.start !== u.start || JSON.stringify((H.paused || {})[g] || []) !== JSON.stringify(u.after)) return changed;
+    H.paused[g] = u.list; write_("harvest", h);
+  } else if (u.k === "base") {
+    const b = base_(g);
+    if (JSON.stringify([b.built, b.name, b.emblem]) !== u.after) return changed;
+    b.built = u.was.built; b.name = u.was.name; b.emblem = u.was.emblem; write_("base:" + g, b);
+  } else if (u.k === "refund") {
+    const b = base_(g);
+    if (b.built.length || JSON.stringify(matStore_(g)) !== u.after) return changed;
+    b.built = u.built; write_("base:" + g, b); write_("mat:" + g, u.mat);
+    if (u.launch) { const La = read_("launch") || {}; La[g] = u.launch; write_("launch", La); }
+  } else if (u.k === "unlaunch") {
+    const La = read_("launch") || {}, m = matStore_(g);
+    if (La[g]) return changed;
+    La[g] = u.launch; write_("launch", La); m.fuelUsed = u.fuelUsed; write_("mat:" + g, m);
+  } else return { ok: false, error: "op" };
+  x.done = true; write_("log", L);
+  return Object.assign(publicData_("all"), { ok: true });
 }
 
 /* ---------------- جدول «تقييم الفصل» ---------------- */
