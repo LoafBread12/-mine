@@ -5777,5 +5777,24 @@ if (SYNC) {
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !polling) once(); });
 }
 </script>
+<script>
+(function(){
+  var V="460ffef420a9", busy=false;
+  function check(){
+    if(busy||document.visibilityState!=="visible") return;
+    busy=true;
+    fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){
+      busy=false; t=t.trim();
+      if(!/^[0-9a-f]{12}$/.test(t)||t===V) return;
+      var a=document.activeElement;
+      if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.value) return;
+      try{ if(sessionStorage.getItem("app-ver")===t) return; sessionStorage.setItem("app-ver",t); }catch(e){ return; }
+      fetch(location.href,{cache:"reload"}).then(function(){ location.reload(); }).catch(function(){});
+    }).catch(function(){ busy=false; });
+  }
+  document.addEventListener("visibilitychange",check);
+  window.addEventListener("pageshow",check);
+})();
+</script>
 </body>
 </html>
